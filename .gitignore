@@ -1,1 +1,21 @@
+*.pyc
+__pycache__/
+*.pyo
+*.egg-info/
 venv/
+.venv/
+.env
+*.db-journal
+*.db-wal
+*.db-shm
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Keep the database and data
+!data/tngazette.db
+!data/*.csv
+!data/wayback_snapshots/

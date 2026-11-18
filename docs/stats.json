@@ -3,9 +3,9 @@
   "totals": {
     "gazette_parts": 7125,
     "gazette_issues": 820,
-    "extraordinary": 7334,
+    "extraordinary": 7338,
     "part_years": 17,
-    "markdown_docs": 14047
+    "markdown_docs": 14051
   },
   "latest_issue": 46,
   "ordinary_years": [
@@ -287,9 +287,9 @@
     },
     {
       "year": 2026,
-      "rows": 490,
+      "rows": 494,
       "first_date": "2026-01-02",
-      "last_date": "2026-11-13"
+      "last_date": "2026-11-17"
     }
   ],
   "years": [
@@ -531,9 +531,9 @@
       "year": 2026,
       "parts": 325,
       "issues": 48,
-      "extraordinary": 490,
+      "extraordinary": 494,
       "ordinary_md": 0,
-      "extra_md": 484,
+      "extra_md": 488,
       "files": {
         "parts": "Gazattes_2026.csv",
         "issues": "GazatteIssues_2026.csv",
@@ -543,8 +543,8 @@
   ],
   "markdown": {
     "ordinary": 6475,
-    "extraordinary": 7572,
-    "total": 14047,
+    "extraordinary": 7576,
+    "total": 14051,
     "first_year": 2008,
     "last_year": 2026,
     "ordinary_years": [
@@ -688,7 +688,7 @@
       },
       {
         "year": 2026,
-        "docs": 484
+        "docs": 488
       }
     ]
   }

@@ -69,9 +69,10 @@ def parse_gazette_number(gazette_number: str) -> Optional[GazettePartSection]:
     # Normalize: handle various separators
     gn = gazette_number.strip()
 
-    # Patterns like "Part IV-Section 2", "Part IV-Section 1a", "Part IV - Section 2"
+    # Patterns like "Part IV-Section 2", "Part IV - Section 2",
+    # "Part II--Section 2", "Part III-Section 1(a)".
     m = re.match(
-        r"Part\s+([IVXL]+)\s*[-—]\s*Section\s+(\d+(?:\w|\(\w\))?)",
+        r"Part\s+([IVXL]+)\s*[-—–_]+\s*(?:Section\s*)?(\d+(?:\w|\(\w\))?)",
         gn, re.IGNORECASE
     )
     if m:
@@ -79,31 +80,6 @@ def parse_gazette_number(gazette_number: str) -> Optional[GazettePartSection]:
             part=m.group(1).upper(),
             section=m.group(2).lower(),
             is_extraordinary=False,
-        )
-
-    # Patterns like "Part VI—Section 1" (em-dash)
-    m = re.match(
-        r"Part\s+([IVXL]+)\s*[—–-]\s*Section\s+(\d+(?:\w|\(\w\))?)",
-        gn, re.IGNORECASE
-    )
-    if m:
-        return GazettePartSection(
-            part=m.group(1).upper(),
-            section=m.group(2).lower(),
-            is_extraordinary=False,
-        )
-
-    # Extraordinary patterns
-    # "Part IV-Section 2" but marked as extraordinary via context
-    m = re.match(
-        r"Part\s+([IVXL]+)\s*[-—–]\s*Section\s+(\d+(?:\w|\(\w\))?)",
-        gn, re.IGNORECASE
-    )
-    if m:
-        return GazettePartSection(
-            part=m.group(1).upper(),
-            section=m.group(2).lower(),
-            is_extraordinary=True,
         )
 
     # Try abbreviated: "II-1", "VI-2", "IV-2"
@@ -316,7 +292,7 @@ def construct_extraordinary_url(
     part: str,
     section: str,
     year: int,
-    base_url: str = "http://www.stationeryprinting.tn.gov.in",
+    base_url: str = "https://www.stationeryprinting.tn.gov.in",
     era: Optional[str] = None,
 ) -> list[str]:
     """
@@ -365,7 +341,7 @@ def construct_gazette_url(
     part: str,
     section: str,
     year: int,
-    base_url: str = "http://www.stationeryprinting.tn.gov.in",
+    base_url: str = "https://www.stationeryprinting.tn.gov.in",
     era: Optional[str] = None,
     include_tamil: bool = True,
 ) -> list[str]:
@@ -444,7 +420,8 @@ def try_decode_base64_param(value: str) -> str:
 def parse_listing_url_params(url: str) -> dict:
     """
     Parse listing page URLs that might have base64-encoded parameters.
-    E.g. 'extraord_list.php?year=MjAyNQ==' or 'gazette_det.php?issueno=MTY='
+    E.g. 'extra_ordinary_lists.php?id=MjAyNg==' or
+    'gazette_list_details.php?id=NDk=&date=MjAyNi0xMi0wOQ=='
     """
     from urllib.parse import urlparse, parse_qs
 
@@ -464,49 +441,57 @@ def parse_listing_url_params(url: str) -> dict:
     return result
 
 
-def generate_listing_page_urls(year: Optional[int] = None, base_url: str = "http://www.stationeryprinting.tn.gov.in"):
+def generate_listing_page_urls(
+    year: Optional[int] = None,
+    page_type: str = "extraordinary",
+    base_url: str = "https://www.stationeryprinting.tn.gov.in",
+):
     """
     Generate all possible listing page URLs for a given year.
-    Handles both plain and base64-encoded parameter variants.
+
+    The site was redesigned in 2024-2025. The current pages live at the site
+    root and take a base64-encoded year id:
+
+        /extra_ordinary_lists.php?id=MjAyNg==
+        /Gazette_Publications_2008.php?id=MjAyNg==
+
+    The older paths are kept as fallbacks (they still resolve in the Wayback
+    Machine even though the live server no longer serves them).
     """
     year_str = str(year) if year else ""
+    year_b64 = (
+        base64.b64encode(year_str.encode()).decode() if year_str else ""
+    )
 
-    # Base64 of common year values
-    year_b64 = {}
-    for y in range(2008, 2027):
-        year_b64[str(y)] = base64.b64encode(str(y).encode()).decode().rstrip('=')
+    urls: list[str] = []
 
-    urls = []
-
-    # Extraordinary listing pages
-    if year:
-        urls.append(f"{base_url}/extraordinary/extraord_list{year}.php")
-        urls.append(f"{base_url}/extraordinary/extraord_list.php?year={year}")
-        # Base64 variant
-        if year_str in year_b64:
-            urls.append(f"{base_url}/extraordinary/extraord_list.php?year={year_b64[year_str]}")
-    else:
+    if page_type == "extraordinary":
+        if year:
+            urls.extend([
+                f"{base_url}/extra_ordinary_lists.php?id={year_b64}",
+                f"{base_url}/extraordinary/extraord_list{year}.php",
+                f"{base_url}/extraordinary/extraord_list.php?year={year}",
+                f"{base_url}/extraordinary/extraord_list.php?year={year_b64}",
+            ])
         urls.append(f"{base_url}/extraordinary/extraord_list.php")
+        return urls
 
-    # Gazette listing pages
-    if year:
-        urls.append(f"{base_url}/gazette/gazette_list{year}.php")
-        urls.append(f"{base_url}/gazette/gazette_list.php?year={year}")
-        if year_str in year_b64:
-            urls.append(f"{base_url}/gazette/gazette_list.php?year={year_b64[year_str]}")
-    else:
-        urls.append(f"{base_url}/gazette/gazette_list.php")
+    if page_type == "gazette":
+        if year:
+            urls.extend([
+                f"{base_url}/Gazette_Publications_2008.php?id={year_b64}",
+                f"{base_url}/gazette.php?id={year_b64}",
+                f"{base_url}/gazette/gazette_list{year}.php",
+                f"{base_url}/gazette/gazette_list.php?year={year}",
+                f"{base_url}/gazette/gazette_list.php?year={year_b64}",
+            ])
+        urls.extend([
+            f"{base_url}/Gazette_Publications_2008.php",
+            f"{base_url}/gazette/gazette_list.php",
+        ])
+        return urls
 
-    # Gazette detail pages
-    if year:
-        urls.append(f"{base_url}/gazette/gazette_det{year}.php")
-        urls.append(f"{base_url}/gazette/gazette_det.php?year={year}")
-        if year_str in year_b64:
-            urls.append(f"{base_url}/gazette/gazette_det.php?year={year_b64[year_str]}")
-    else:
-        urls.append(f"{base_url}/gazette/gazette_det.php")
-
-    return urls
+    raise ValueError(f"Unknown page_type: {page_type!r}")
 
 
 def extract_roman_to_int(roman: str) -> int:

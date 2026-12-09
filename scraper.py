@@ -34,7 +34,15 @@ from typing import Optional
 import requests
 from bs4 import BeautifulSoup
 
-from gazette_db import get_db, init_db, import_csvs, export_csvs, get_stats, DATA_DIR
+from gazette_db import (
+    get_db,
+    init_db,
+    import_csvs,
+    export_csvs,
+    get_stats,
+    make_extraordinary_uid,
+    DATA_DIR,
+)
 from url_patterns import (
     parse_gazette_number,
     parse_extraordinary_url,
@@ -45,9 +53,18 @@ from url_patterns import (
     try_decode_base64_param,
 )
 
-SITE_URL = "http://www.stationeryprinting.tn.gov.in"
-SITE_URL_HTTPS = "https://www.stationeryprinting.tn.gov.in"
+SITE_URL = "https://www.stationeryprinting.tn.gov.in"
+SITE_URL_HTTP = "http://www.stationeryprinting.tn.gov.in"
 WAYBACK_BASE = "https://web.archive.org/web"
+
+
+def make_soup(content, parser: str = "lxml") -> BeautifulSoup:
+    """Parse HTML, preferring lxml because it repairs the site's malformed tables."""
+    try:
+        return BeautifulSoup(content, parser)
+    except Exception:
+        return BeautifulSoup(content, "html.parser")
+
 
 # Request session with retry
 def get_session(timeout: int = 30) -> requests.Session:
@@ -176,7 +193,7 @@ def fetch_wayback_listing(
         wb_url = f"{WAYBACK_BASE}/{timestamp}/{original_url}"
         resp = session.get(wb_url, timeout=60)
         if resp and resp.status_code == 200 and len(resp.content) > 500:
-            return BeautifulSoup(resp.content, "html.parser")
+            return make_soup(resp.content)
     except Exception:
         pass
 
@@ -196,41 +213,70 @@ def fetch_listing_page(
     if session is None:
         session = get_session()
 
-    urls = generate_listing_page_urls(year)
-
-    if page_type == "extraordinary":
-        urls = [u for u in urls if "extraordinary" in u]
-    else:
-        urls = [u for u in urls if "/gazette/" in u and "det" not in u]
+    urls = generate_listing_page_urls(year, page_type)
 
     for url in urls:
         if mode in ("live", "auto"):
             resp = fetch_url(session, url)
             if resp and resp.status_code == 200 and len(resp.content) > 500:
-                return (url, BeautifulSoup(resp.content, "html.parser"))
+                return (url, make_soup(resp.content))
 
         if mode in ("wayback", "auto"):
-            # Try CDX-based Wayback fetch for each URL
-            for wb_url in urls:
-                soup = fetch_wayback_listing(wb_url, year or 0, session)
-                if soup:
-                    return (wb_url, soup)
+            soup = fetch_wayback_listing(url, year or 0, session)
+            if soup:
+                return (url, soup)
 
     return None
+
+
+def find_listing_table(soup: BeautifulSoup, required: tuple[str, ...]):
+    """Find the table whose header row contains all the required labels."""
+    for table in soup.find_all("table"):
+        rows = table.find_all("tr")
+        if len(rows) < 2:
+            continue
+        header = rows[0].get_text(" ", strip=True).lower()
+        if all(label.lower() in header for label in required):
+            # Ignore layout tables where rows have a single cell.
+            widths = [len(r.find_all("td")) for r in rows[1:6]]
+            if widths and max(widths) >= 2:
+                return table
+    return None
+
+
+
+def _normalize_pdf_url(href: str) -> str:
+    """Turn a scraped href (quoted, unquoted, backslash or relative) into a URL."""
+    if not href:
+        return ""
+    href = href.strip().replace("\\", "/")
+    if href.startswith("//"):
+        return "https:" + href
+    if href.startswith("http"):
+        if href.startswith(SITE_URL_HTTP):
+            href = SITE_URL + href[len(SITE_URL_HTTP):]
+        return href
+    return f"{SITE_URL}/{href.lstrip('/')}"
 
 
 def parse_extraordinary_listing(soup: BeautifulSoup, year: int) -> list[dict]:
     """
     Parse the extraordinary gazette listing page HTML table.
-    Returns a list of dicts with: issue_no, issue_date, gazette_number, category, department, url
+
+    Current layout (2024+):
+        Issue No | Issue Date | Part & Section | Type | Subject | Department | G.O No
+    Older layout (2008-2023):
+        Issue No | Issue Date | Gazette Number | Category | Department
+
+    The old pages have malformed (unclosed) table cells; lxml repairs them.
+    Returns a list of dicts with: issue_no, issue_date, gazette_number,
+    category, department, subject, notification_no, url.
     """
     entries = []
 
-    # Find the table with border="1"
-    table = soup.find("table", attrs={"border": "1"})
+    table = find_listing_table(soup, ("Issue No", "Issue Date"))
     if not table:
-        # Try any table
-        table = soup.find("table")
+        table = soup.find("table", attrs={"border": "1"}) or soup.find("table")
     if not table:
         return entries
 
@@ -238,49 +284,55 @@ def parse_extraordinary_listing(soup: BeautifulSoup, year: int) -> list[dict]:
     if len(rows) < 2:
         return entries
 
-    # Skip header row
+    header = rows[0].get_text(" ", strip=True).lower()
+    modern_layout = "part" in header and "extraordinary" in header
+
     for row in rows[1:]:
         cells = row.find_all("td")
-        if len(cells) < 5:
+        if len(cells) < 4:
             continue
 
-        # Extract issue number and URL
-        issue_cell = cells[0]
-        issue_link = issue_cell.find("a")
-        issue_no = issue_cell.get_text(strip=True)
-        url = ""
+        issue_text = cells[0].get_text(" ", strip=True)
+        date_str = cells[1].get_text(" ", strip=True)
 
-        if issue_link and issue_link.get("href"):
-            href = issue_link["href"]
-            if href.startswith("http"):
-                url = href
-            elif href.endswith(".pdf"):
-                url = f"{SITE_URL}/extraordinary/{year}/{href}"
-            else:
-                url = href
-
-        # Check if the link points to a PDF or another page
-        is_pdf_link = url.endswith(".pdf")
-
-        date_str = cells[1].get_text(strip=True)
-        gazette_number = cells[2].get_text(strip=True)
-        category = cells[3].get_text(strip=True) if len(cells) > 3 else ""
-        department = cells[4].get_text(strip=True) if len(cells) > 4 else ""
-
-        # Parse the date
         issue_date = None
-        for fmt in ["%d-%m-%Y", "%d/%m/%Y", "%Y-%m-%d"]:
+        for fmt in ("%d-%m-%Y", "%d/%m/%Y", "%Y-%m-%d"):
             try:
                 issue_date = datetime.strptime(date_str, fmt).strftime("%Y-%m-%d")
                 break
             except ValueError:
                 continue
 
-        # Try to parse issue_no as integer
         try:
-            issue_int = int(issue_no)
+            issue_int = int(issue_text)
         except ValueError:
-            issue_int = 0
+            continue
+        if not issue_date:
+            continue
+
+        if modern_layout:
+            gazette_number = cells[2].get_text(" ", strip=True)
+            category = cells[3].get_text(" ", strip=True) if len(cells) > 3 else ""
+            subject = cells[4].get_text(" ", strip=True) if len(cells) > 4 else ""
+            department = cells[5].get_text(" ", strip=True) if len(cells) > 5 else ""
+            notification_no = cells[6].get_text(" ", strip=True) if len(cells) > 6 else ""
+        else:
+            gazette_number = cells[2].get_text(" ", strip=True)
+            category = cells[3].get_text(" ", strip=True) if len(cells) > 3 else ""
+            department = cells[4].get_text(" ", strip=True) if len(cells) > 4 else ""
+            subject = ""
+            notification_no = ""
+
+        # Prefer a direct PDF link anywhere in the row. Some rows point at a
+        # bare directory (e.g. "extraordinary/2023/") or a PDF without the
+        # extension; those are repaired below from a sibling row.
+        href = ""
+        for link in row.find_all("a", href=True):
+            candidate = link["href"]
+            if candidate.lower().split("?")[0].endswith(".pdf"):
+                href = candidate
+                break
+        url = _normalize_pdf_url(href)
 
         entry = {
             "issue_no": issue_int,
@@ -288,35 +340,56 @@ def parse_extraordinary_listing(soup: BeautifulSoup, year: int) -> list[dict]:
             "gazette_number": gazette_number,
             "category": category,
             "department": department,
-            "url": url if is_pdf_link else "",
-            "url_source": "scraped" if is_pdf_link else "listing_only",
+            "subject": subject,
+            "notification_no": notification_no,
+            "url": url,
+            "url_source": "scraped" if url.lower().endswith(".pdf") else "listing_only",
+            "uid": make_extraordinary_uid(
+                issue_int, issue_date, gazette_number, subject, notification_no
+            ),
             "year": year,
         }
-
-        # If no PDF link, try to construct URL from metadata
-        if not is_pdf_link and issue_date and gazette_number:
-            ps = parse_gazette_number(gazette_number)
-            if ps:
-                constructed = construct_extraordinary_url(
-                    issue_int, ps.part, ps.section, year
-                )
-                entry["constructed_urls"] = constructed
-
         entries.append(entry)
+
+    # Repair rows whose own link is broken by borrowing the PDF URL from a
+    # sibling notification in the same issue/part.
+    by_issue_part = {}
+    by_issue = {}
+    for entry in entries:
+        if entry["url"].lower().endswith(".pdf"):
+            by_issue_part.setdefault(
+                (entry["issue_no"], entry["issue_date"], entry["gazette_number"]),
+                entry["url"],
+            )
+            by_issue.setdefault((entry["issue_no"], entry["issue_date"]), entry["url"])
+
+    for entry in entries:
+        if not entry["url"].lower().endswith(".pdf"):
+            fallback = by_issue_part.get(
+                (entry["issue_no"], entry["issue_date"], entry["gazette_number"])
+            ) or by_issue.get((entry["issue_no"], entry["issue_date"]))
+            if fallback:
+                entry["url"] = fallback
+                entry["url_source"] = "scraped"
 
     return entries
 
 
+
 def parse_gazette_listing(soup: BeautifulSoup, year: int) -> list[dict]:
     """
-    Parse the regular gazette listing page (issue list).
-    Returns list of dicts with: issue_no, issue_date, url
+    Parse the regular gazette issue list.
+    Current layout: "49<br>dated:09-12-2026" | particulars
+    Old layout:     "16 - dt. 19-04-2023"     | particulars
+    Returns list of dicts with: issue_no, issue_date, url, particulars
     """
     entries = []
 
-    table = soup.find("table", attrs={"border": "1"})
+    table = find_listing_table(soup, ("Issue No", "Particulars"))
     if not table:
-        table = soup.find("table")
+        table = find_listing_table(soup, ("Issue",))
+    if not table:
+        table = soup.find("table", attrs={"border": "1"}) or soup.find("table")
     if not table:
         return entries
 
@@ -326,13 +399,17 @@ def parse_gazette_listing(soup: BeautifulSoup, year: int) -> list[dict]:
         if len(cells) < 2:
             continue
 
-        text = cells[0].get_text(strip=True)
-        link = cells[0].find("a")
+        text = cells[0].get_text(" ", strip=True)
+        link = cells[0].find("a", href=True)
 
-        # Parse issue number and date from text like "16 - dt. 19-04-2023"
-        m = re.match(r"(\d+)\s*-\s*(?:dt\.?)?\s*(\d{1,2}[-/]\d{1,2}[-/]\d{4})", text)
+        m = re.search(
+            r"(\d+)\s*dated\s*:?\s*(\d{1,2}[-/]\d{1,2}[-/]\d{2,4})", text, re.IGNORECASE
+        )
         if not m:
-            m = re.match(r"(\d+)\s*-\s*(\d{1,2}[-/]\d{1,2}[-/]\d{2,4})", text)
+            m = re.search(
+                r"(\d+)\s*-\s*(?:dt\.?)?\s*(\d{1,2}[-/]\d{1,2}[-/]\d{2,4})",
+                text, re.IGNORECASE,
+            )
         if not m:
             continue
 
@@ -340,22 +417,17 @@ def parse_gazette_listing(soup: BeautifulSoup, year: int) -> list[dict]:
         date_str = m.group(2)
 
         issue_date = None
-        for fmt in ["%d-%m-%Y", "%d/%m/%Y", "%d-%m-%y"]:
+        for fmt in ("%d-%m-%Y", "%d/%m/%Y", "%d-%m-%y"):
             try:
                 issue_date = datetime.strptime(date_str, fmt).strftime("%Y-%m-%d")
                 break
             except ValueError:
                 continue
+        if not issue_date:
+            continue
 
-        url = ""
-        if link and link.get("href"):
-            href = link["href"]
-            if href.startswith("http"):
-                url = href
-            else:
-                url = f"{SITE_URL}/gazette/{href}"
-
-        particulars = cells[1].get_text(strip=True) if len(cells) > 1 else ""
+        url = _normalize_pdf_url(link["href"]) if link else ""
+        particulars = cells[1].get_text(" ", strip=True) if len(cells) > 1 else ""
 
         entries.append({
             "issue_no": issue_no,
@@ -371,13 +443,16 @@ def parse_gazette_listing(soup: BeautifulSoup, year: int) -> list[dict]:
 def parse_gazette_detail(soup: BeautifulSoup) -> list[dict]:
     """
     Parse a gazette detail page that lists individual parts/sections.
-    Returns list of dicts with: part, content, url
+    The new site emits unquoted hrefs with backslashes, e.g.
+        href=gazette\\2026\\49_VI_4_2026.pdf
+    BeautifulSoup normalises those to 'gazette\\2026\\49_VI_4_2026.pdf'.
+    Returns list of dicts with: part, content, url.
     """
     entries = []
 
-    table = soup.find("table", attrs={"border": "1"})
+    table = find_listing_table(soup, ("Content",))
     if not table:
-        table = soup.find("table")
+        table = soup.find("table", attrs={"border": "1"}) or soup.find("table")
     if not table:
         return entries
 
@@ -387,23 +462,17 @@ def parse_gazette_detail(soup: BeautifulSoup) -> list[dict]:
         if len(cells) < 2:
             continue
 
-        part_text = cells[0].get_text(strip=True)
-        content_text = cells[1].get_text(strip=True) if len(cells) > 1 else ""
+        part_text = re.sub(r"^\s*\d+\s*-\s*", "", cells[0].get_text(" ", strip=True))
+        content_text = cells[1].get_text(" ", strip=True)
 
-        link = cells[0].find("a") or (cells[1].find("a") if len(cells) > 1 else None)
-        url = ""
-        if link and link.get("href"):
-            href = link["href"]
-            if href.startswith("http"):
-                url = href
-            else:
-                url = f"{SITE_URL}/gazette/{href}"
+        link = cells[0].find("a", href=True) or cells[1].find("a", href=True)
+        url = _normalize_pdf_url(link["href"]) if link else ""
 
         entries.append({
             "part": part_text,
             "content": content_text,
             "url": url,
-            "url_source": "scraped" if url.endswith(".pdf") else "listing_only",
+            "url_source": "scraped" if url.lower().endswith(".pdf") else "listing_only",
         })
 
     return entries
@@ -435,6 +504,13 @@ def scrape_extraordinary(
 
         url, soup = result
         entries = parse_extraordinary_listing(soup, year)
+
+        # Guard against a redirect/fallback page that ignored the year id.
+        matching = [e for e in entries if e["issue_date"].startswith(str(year))]
+        if entries and not matching:
+            print(f"    Listing page did not contain {year} data; skipping")
+            continue
+        entries = matching
         print(f"    Found {len(entries)} entries")
 
         for entry in entries:
@@ -455,14 +531,21 @@ def scrape_extraordinary(
                 cur.execute("""
                     INSERT OR IGNORE INTO extraordinary
                     (issue_no, issue_date, gazette_number, category, department,
-                     url, url_source, first_seen)
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                     subject, notification_no, uid, url, url_source, first_seen)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """, (
                     entry["issue_no"],
                     entry["issue_date"],
                     entry["gazette_number"],
                     entry["category"],
                     entry["department"],
+                    entry.get("subject", ""),
+                    entry.get("notification_no", ""),
+                    entry.get("uid") or make_extraordinary_uid(
+                        entry["issue_no"], entry["issue_date"],
+                        entry["gazette_number"], entry.get("subject", ""),
+                        entry.get("notification_no", ""),
+                    ),
                     pdf_url,
                     entry["url_source"],
                     now,
@@ -504,6 +587,7 @@ def scrape_gazettes(
 
         url, soup = result
         issues = parse_gazette_listing(soup, year)
+        issues = [i for i in issues if i["issue_date"].startswith(str(year))]
         print(f"    Found {len(issues)} issues")
 
         for issue in issues:
@@ -519,25 +603,30 @@ def scrape_gazettes(
                 ))
                 if cur.rowcount > 0:
                     total_issues += 1
+                cur.execute("""
+                    UPDATE gazette_issues
+                    SET url = COALESCE(NULLIF(url, ''), ?),
+                        particulars = COALESCE(NULLIF(particulars, ''), ?)
+                    WHERE year = ? AND issue_no = ? AND issue_date = ?
+                """, (
+                    issue["url"], issue["particulars"],
+                    year, issue["issue_no"], issue["issue_date"],
+                ))
             except Exception:
                 pass
 
             # Get the issue_id
             cur.execute(
-                "SELECT id FROM gazette_issues WHERE year = ? AND issue_no = ?",
-                (year, issue["issue_no"])
+                "SELECT id FROM gazette_issues WHERE year = ? AND issue_no = ? AND issue_date = ?",
+                (year, issue["issue_no"], issue["issue_date"])
             )
             row = cur.fetchone()
             issue_id = row["id"] if row else None
 
-            # Fetch detail page
+            # Fetch detail page. The listing links to gazette_list_details.php.
             detail_url = issue["url"]
             if not detail_url:
-                # Construct detail URL
-                if year >= 2022:
-                    detail_url = f"{SITE_URL}/gazette/gazette_det{year}.php?issueno={issue['issue_no']}"
-                else:
-                    detail_url = f"{SITE_URL}/gazette/gazette_det.php?issueno={issue['issue_no']}"
+                detail_url = f"{SITE_URL}/Gazette_Publications_2008.php"
 
             if detail_url:
                 if mode in ("live", "auto"):
@@ -546,17 +635,15 @@ def scrape_gazettes(
                     resp = fetch_wayback_url(detail_url)
 
                 if resp and resp.status_code == 200:
-                    detail_soup = BeautifulSoup(resp.content, "html.parser")
+                    detail_soup = make_soup(resp.content)
                     parts = parse_gazette_detail(detail_soup)
 
                     for part in parts:
                         pdf_url = part["url"]
 
-                        # Construct URL if not directly available
-                        if not pdf_url.endswith(".pdf") and issue["issue_date"]:
-                            # Try to parse the part text to construct URL
+                        # Construct URL if not directly available (old snapshots)
+                        if not pdf_url.lower().endswith(".pdf") and issue["issue_date"]:
                             part_text = part["part"]
-                            # Patterns like "4. Part III--Section 1b"
                             m = re.match(
                                 r"[\d.]*\s*Part\s+([IVXL]+)\s*[-–—]+\s*(?:Section\s*)?([\d\w()]+)",
                                 part_text, re.IGNORECASE
@@ -583,10 +670,10 @@ def scrape_gazettes(
                         except Exception as e:
                             print(f"      Error: {e}")
 
-                    time.sleep(0.5)
+                    time.sleep(0.3)
 
         conn.commit()
-        time.sleep(1)
+        time.sleep(0.5)
 
     conn.close()
     return total_issues, total_gazettes
@@ -705,6 +792,7 @@ def check_urls(
     limit: Optional[int] = None,
     only_unchecked: bool = True,
     check_wayback: bool = True,
+    years: Optional[list[int]] = None,
 ) -> dict:
     """
     Check HTTP status of all PDF URLs in a table.
@@ -717,19 +805,23 @@ def check_urls(
     now = datetime.utcnow().isoformat()
     session = get_session(timeout=10)
 
-    # Get URLs to check
+    where = ["url IS NOT NULL", "url != ''"]
+    params: list = []
     if only_unchecked:
-        cur.execute(f"""
-            SELECT id, url FROM {table}
-            WHERE url IS NOT NULL AND url != '' AND http_status IS NULL
-            ORDER BY id
-        """)
-    else:
-        cur.execute(f"""
-            SELECT id, url FROM {table}
-            WHERE url IS NOT NULL AND url != ''
-            ORDER BY id
-        """)
+        where.append("http_status IS NULL")
+    if years:
+        placeholders = ",".join("?" for _ in years)
+        if table == "gazettes":
+            where.append(f"year IN ({placeholders})")
+        else:
+            where.append(f"substr(issue_date, 1, 4) IN ({placeholders})")
+        params.extend(str(y) for y in years)
+
+    cur.execute(f"""
+        SELECT id, url FROM {table}
+        WHERE {' AND '.join(where)}
+        ORDER BY id
+    """, params)
 
     rows = cur.fetchall()
     if limit:
@@ -844,7 +936,7 @@ def generate_report(fmt: str = "text") -> str:
     lines.append(f"  Unchecked:        {stats['extraordinary_unchecked']}")
     lines.append("  By year:")
     for year, count in sorted(stats['extraordinary_by_year'].items()):
-        status = "✓" if year >= "2024" else ""
+        status = "✓" if int(year) >= 2024 else ""
         lines.append(f"    {year}: {count} {status}")
 
     lines.append("")
@@ -857,7 +949,7 @@ def generate_report(fmt: str = "text") -> str:
     lines.append(f"  Gazette issues:   {stats['gazette_issues_total']}")
     lines.append("  By year:")
     for year, count in sorted(stats['gazettes_by_year'].items()):
-        status = "✓" if year >= "2024" else ""
+        status = "✓" if int(year) >= 2024 else ""
         lines.append(f"    {year}: {count} {status}")
 
     return "\n".join(lines)
@@ -870,10 +962,11 @@ def parse_year_range(years_str: str) -> list[int]:
     years = []
     for part in years_str.split(","):
         part = part.strip()
-        if "-" in part and not part.startswith("20"):
-            # Range
-            start, end = part.split("-")
-            years.extend(range(int(start), int(end) + 1))
+        if not part:
+            continue
+        m = re.fullmatch(r"(\d{4})\s*-\s*(\d{4})", part)
+        if m:
+            years.extend(range(int(m.group(1)), int(m.group(2)) + 1))
         else:
             years.append(int(part))
     return sorted(set(years))
@@ -915,6 +1008,7 @@ Examples:
     check_parser.add_argument("--limit", type=int, default=None)
     check_parser.add_argument("--all", action="store_true", help="Re-check all, not just unchecked")
     check_parser.add_argument("--no-wayback", action="store_true", help="Skip Wayback availability check")
+    check_parser.add_argument("--years", default=None, help="Only check rows from these years, e.g. 2023-2026")
 
     # construct
     construct_parser = subparsers.add_parser("construct", help="Construct missing URLs from metadata")
@@ -975,7 +1069,11 @@ Examples:
 
     elif args.command == "check":
         init_db()
-        check_urls(args.table, args.concurrency, args.limit, not args.all, not args.no_wayback)
+        years = parse_year_range(args.years) if args.years else None
+        check_urls(
+            args.table, args.concurrency, args.limit,
+            not args.all, not args.no_wayback, years,
+        )
 
     elif args.command == "construct":
         init_db()

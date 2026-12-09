@@ -22,7 +22,7 @@ jobs:
           cache: 'pip'
 
       - name: Install dependencies
-        run: pip install requests beautifulsoup4 pandas
+        run: pip install -r requirements.txt
 
       - name: Initialize database
         run: python scraper.py init
@@ -33,23 +33,22 @@ jobs:
       - name: Check source site availability
         id: site_check
         run: |
-          STATUS=$(curl -sI --connect-timeout 10 --max-time 15 \
-            http://www.stationeryprinting.tn.gov.in/extraordinary/extraord_list.php \
+          STATUS=$(curl -sIL --connect-timeout 10 --max-time 20 \
+            https://www.stationeryprinting.tn.gov.in/ \
             -o /dev/null -w '%{http_code}')
           echo "status=$STATUS" >> $GITHUB_OUTPUT
           echo "Source site status: $STATUS"
 
-      - name: Scrape extraordinary (live mode)
+      - name: Scrape latest years (live mode)
         if: steps.site_check.outputs.status == '200'
         run: |
-          python scraper.py scrape --years 2024-2026 --mode live --type extraordinary
-          python scraper.py scrape --years 2024-2026 --mode live --type gazettes
+          python scraper.py scrape --years 2023-2026 --mode live --type extraordinary
+          python scraper.py scrape --years 2023-2026 --mode live --type gazettes
 
       - name: Scrape from Wayback
         if: steps.site_check.outputs.status != '200'
         run: |
-          python download_wayback_direct.py 2024 2025 2026 || true
-          # Import any new snapshots
+          python download_wayback_direct.py 2023 2024 2025 2026 || true
           for f in data/wayback_snapshots/extraordinary_*.html; do
             YEAR=$(echo "$f" | grep -oP '\d{4}' | head -1)
             python batch_import.py "$f" "$YEAR" || true
@@ -60,10 +59,10 @@ jobs:
 
       - name: Check URL availability
         run: |
-          # Quick source check (with timeout)
+          # Check unchecked rows against the live site only (fast).
           python scraper.py check --table extraordinary --concurrency 25 --no-wayback || true
           python scraper.py check --table gazettes --concurrency 25 --no-wayback || true
-          # Bulk Wayback check (if site is down)
+          # Fill in Wayback backups for anything still dead.
           python check_404_bulk.py extraordinary --wayback-only || true
           python check_404_bulk.py gazettes --wayback-only || true
 
@@ -81,6 +80,6 @@ jobs:
         run: |
           git config user.name "TNGazette Bot"
           git config user.email "bot@digitalindiaarchiver.github.io"
-          git add data/ data/REPORT.txt
+          git add data/
           git diff --staged --quiet || git commit -m "Auto-refresh: $(date -u +%Y-%m-%d)"
           git push

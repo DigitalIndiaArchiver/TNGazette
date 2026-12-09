@@ -17,15 +17,32 @@ The 2023 effort (v1) used CSV files and a single monolithic scraper. This versio
 - **Incremental**: run any time, only fetches new/unchecked data
 - **Automated**: GitHub Actions workflow runs weekly
 
+### 2026 site redesign
+
+The TN Stationery & Printing site was unavailable for a while and returned in 2026 with a
+new layout and HTTPS-only pages. The scraper was updated for it:
+
+- Listing pages now use base64-encoded year ids:
+  - Extraordinary: `https://www.stationeryprinting.tn.gov.in/extra_ordinary_lists.php?id=MjAyNg==`
+  - Regular gazettes: `https://www.stationeryprinting.tn.gov.in/Gazette_Publications_2008.php?id=MjAyNg==`
+- The extraordinary table gained `Subject`, `Notification No`, `Part & Section` and
+  `Extraordinary Type` columns, and **one PDF can cover many notifications**. Rows are therefore
+  keyed by a content hash (`uid`) instead of `(issue_no, issue_date, gazette_number)`.
+- Detail pages link to PDFs with unquoted backslash paths
+  (`href=gazette\2026\49_VI_4_2026.pdf`); the parser normalises these to HTTPS URLs.
+- Pages are parsed with **lxml**, which repairs the site's malformed/nested table markup
+  (`html.parser` silently drops rows).
+
 ## Current Data
 
-| Type | Total | On Wayback | Unreachable |
-|------|-------|------------|-------------|
-| Extraordinary | 6,160 | 5,978 (97%) | 6,160 (site down) |
-| Regular Gazettes | 6,557 | 6,474 (99%) | 6,557 (site down) |
-| Gazette Issues | 746 | — | — |
+| Type | Total | Live (HTTP 200) | Dead links | Wayback backup |
+|------|-------|-----------------|------------|----------------|
+| Extraordinary | 12,162 | 11,728 | 434 | 311 of the dead links |
+| Regular Gazettes | 8,182 | 8,112 | 66 | 28 of the dead links |
+| Gazette Issues | 932 | — | — | — |
 
-Years covered: **2008–2024** (site down since ~2024, no 2025–2026 data)
+Overall 12,039 extraordinary rows (99.0%) and 8,140 gazette rows (99.5%) are reachable from the
+live site or the Wayback Machine. Years covered: **2008–2026** (19 years).
 
 ## URL Pattern Evolution
 
@@ -39,14 +56,15 @@ Years covered: **2008–2024** (site down since ~2024, no 2025–2026 data)
 ## Setup
 
 ```bash
-pip install requests beautifulsoup4 pandas
+pip install -r requirements.txt
 python scraper.py init
-python scraper.py import-csv  # Import existing CSVs into DB
+python scraper.py import-csv  # Optional: import legacy CSVs into the DB
 ```
 
 ## Usage
 
 ### Scrape
+
 ```bash
 # Scrape all years (live → Wayback fallback)
 python scraper.py scrape --years 2008-2026
@@ -58,28 +76,47 @@ python scraper.py scrape --years 2024-2026 --mode wayback --type extraordinary
 python batch_import.py path/to/snapshot.html 2024
 ```
 
+### Backfill after a site change
+
+`backfill.py` refreshes the years you name from the live site. It preserves existing Wayback
+metadata, replaces the rows for those years, then checks the new PDF URLs.
+
+```bash
+# Refresh extraordinary + gazettes for a range
+python backfill.py --years 2023-2026
+
+# Refresh only extraordinary, keep existing rows, skip URL checks
+python backfill.py --years 2008-2022 --type extraordinary --keep-existing --no-check
+```
+
 ### Check URL Availability
+
 ```bash
 # Check extraordinary URLs against source + Wayback
 python scraper.py check --table extraordinary --concurrency 20
 
+# Only re-check specific years
+python scraper.py check --table extraordinary --years 2023-2026
+
+# Re-check everything, not just unchecked rows
+python scraper.py check --table gazettes --all
+
 # Bulk Wayback check (efficient prefix queries)
 python check_404_bulk.py extraordinary
-
-# Mark all as unreachable (site is down)
-python check_404_bulk.py extraordinary --mark-unreachable
 
 # Generate availability report
 python check_404_bulk.py extraordinary --report
 ```
 
 ### Construct Missing URLs
+
 ```bash
 # Build PDF URLs from listing metadata (for pages without direct links)
 python scraper.py construct --years 2008-2026
 ```
 
 ### Reports & Stats
+
 ```bash
 python scraper.py report
 python scraper.py report --format json
@@ -87,6 +124,7 @@ python scraper.py stats
 ```
 
 ### Export
+
 ```bash
 python scraper.py export-csv  # Export DB → CSV for backward compatibility
 ```
@@ -95,8 +133,9 @@ python scraper.py export-csv  # Export DB → CSV for backward compatibility
 
 ```
 ├── scraper.py           # Main CLI tool (scrape, check, construct, report)
-├── gazette_db.py        # SQLite database layer + CSV import/export
+├── gazette_db.py        # SQLite database layer, schema migration + CSV import/export
 ├── url_patterns.py      # URL construction/parsing across all format eras
+├── backfill.py          # Replace/refresh years from the live site
 ├── check_404_bulk.py    # Efficient batch 404 + Wayback checker
 ├── batch_import.py      # Import from pre-downloaded HTML snapshots
 ├── download_wayback.py  # Download Wayback snapshots via CDX
@@ -114,19 +153,32 @@ python scraper.py export-csv  # Export DB → CSV for backward compatibility
     └── refresh.yml     # Weekly automated refresh
 ```
 
+## Database Schema Notes
+
+- `extraordinary.uid` is a SHA-1 of `(issue_no, issue_date, gazette_number, subject,
+  notification_no)` and is unique. Many notifications can share one PDF, so the URL is not unique.
+- `gazettes` has a unique index on `(COALESCE(issue_id, -1), part, url)`.
+- `gazette_issues` is unique on `(year, issue_no, issue_date)`, because the site occasionally
+  reuses an issue number on a different date.
+- `init_db()` migrates older databases in place: it rebuilds `extraordinary` with the new columns
+  and removes exact duplicate gazette rows before creating the index.
+
 ## Automated Maintenance
 
 The GitHub Actions workflow runs weekly to:
-1. Check if the source site is back online
-2. Scrape any new listings
-3. Check URL availability (source + Wayback)
-4. Generate updated reports
-5. Export fresh CSVs
+
+1. Check that the source site is online
+2. Scrape new listings for the current years
+3. Fall back to Wayback when the site is unavailable
+4. Check URL availability (source + Wayback)
+5. Generate updated reports
+6. Export fresh CSVs
 
 ## Notes
 
-- The source site (`stationeryprinting.tn.gov.in`) has been **unreachable since ~2024**
-- All pre-2023 PDFs were successfully archived to the Wayback Machine in the 2023 effort
-- 2023 data was supplemented with 86 additional entries from Wayback snapshots
-- 2024 data (37 extraordinary entries) imported from Wayback snapshot dated Feb 2024
-- No 2025 or 2026 data exists yet (site was down before these could be scraped)
+- The source site is live again as of December 2026 at
+  `https://www.stationeryprinting.tn.gov.in/`.
+- All pre-2023 PDFs were successfully archived to the Wayback Machine in the 2023 effort.
+- 2023 data was supplemented with 86 additional entries from Wayback snapshots.
+- 2024 data (37 extraordinary entries) was originally imported from a February 2024 snapshot.
+- 2023–2026 extraordinary + gazette data was backfilled from the redesigned site in December 2026.

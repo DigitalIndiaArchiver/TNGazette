@@ -418,7 +418,8 @@ def render(stats, activity, runs, artifacts, art_bytes, repo, branch, probe, now
         banner = (f'<p class="banner">Preview build from branch <code>{esc(branch)}</code>. '
                   'Scheduled automation and this site’s production deployment run from <code>main</code>.</p>')
 
-    data_as_of = max([ex["last_checked"] or "", gz["last_checked"] or "", "—"])
+    _checked = [v for v in (ex["last_checked"], gz["last_checked"]) if v]
+    data_as_of = max(_checked) if _checked else "—"
     generated = now.strftime("%Y-%m-%d %H:%M UTC")
     return {
         "__REPO__": repo, "__REPO_URL__": f"https://github.com/{repo}",

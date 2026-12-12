@@ -465,6 +465,7 @@ def main(argv=None):
         print(f"WARNING: unfilled template tokens: {leftovers}", file=sys.stderr)
 
     (out / "index.html").write_text(page, encoding="utf-8")
+    (out / ".nojekyll").write_text("", encoding="utf-8")  # serve as-is, no Jekyll processing
     (out / "data.json").write_text(json.dumps(payload, indent=2), encoding="utf-8")
     assets = out / "assets"
     assets.mkdir(exist_ok=True)

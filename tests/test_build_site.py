@@ -95,6 +95,10 @@ class TestBuildSite(unittest.TestCase):
             self.assertIn("Sitemap:", (out / "robots.txt").read_text(encoding="utf-8"))
             self.assertIn("Contact:", (out / ".well-known" / "security.txt").read_text(encoding="utf-8"))
             self.assertIn("/ta/", (out / "sitemap.xml").read_text(encoding="utf-8"))
+            if (ROOT / "docs" / "index.html").exists():  # org docs merged into same site
+                self.assertTrue((out / "overview.html").exists())
+                self.assertTrue((out / "data.html").exists())
+                self.assertTrue((out / "daily" / "index.html").exists())
 
 
 if __name__ == "__main__":

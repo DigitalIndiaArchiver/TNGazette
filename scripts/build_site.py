@@ -96,7 +96,7 @@ def db_stats(db_path):
               COALESCE(SUM(http_status = 404),0) dead404,
               COALESCE(SUM(http_status IS NULL),0) unchecked,
               COALESCE(SUM(http_status NOT IN (200,404) AND http_status IS NOT NULL),0) other,
-              COALESCE(SUM(wayback_url IS NOT NULL AND wayback_url != ''),0) wayback,
+              SUM(wayback_url IS NOT NULL AND wayback_url != '') wayback,
               COALESCE(SUM(http_status = 200 OR (wayback_url IS NOT NULL AND wayback_url != '')),0) reachable,
               COUNT(DISTINCT url) distinct_urls, MAX(last_checked) last_checked
             FROM {table}""").fetchone()
@@ -681,6 +681,30 @@ Built with: Python, SQLite, HyperFrames (launch film)
 """, encoding="utf-8")
 
 
+def copy_org_docs(out):
+    """Merge the org's docs/ static site (overview/data/archives/about/daily/
+    weekly) into the built site at the same paths, so one Pages deployment
+    serves both. docs/index.html becomes overview.html (root index is the
+    bilingual landing). Launch-film binaries in docs/ are skipped here
+    (they are repo assets linked from README, not site pages)."""
+    src = ROOT / "docs"
+    if not src.exists():
+        return
+    skip = {"launch-video.mp4", "launch-video-ta.mp4",
+            "launch-video-poster.jpg", "launch-video-ta-poster.jpg", ".nojekyll"}
+    copied = 0
+    for f in src.rglob("*"):
+        if not f.is_file() or f.name in skip:
+            continue
+        rel = f.relative_to(src)
+        dest = out / ("overview.html" if str(rel) == "index.html" else rel)
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(f, dest)
+        copied += 1
+    if copied:
+        print(f"copied {copied} org docs pages into site (docs/ -> /, index.html -> overview.html)")
+
+
 def detect_repo(explicit=None):
     if explicit:
         return explicit
@@ -788,6 +812,7 @@ def main(argv=None):
     (out / ".nojekyll").write_text("", encoding="utf-8")  # serve as-is, no Jekyll processing
     (out / "data.json").write_text(json.dumps(payload, indent=2), encoding="utf-8")
     write_seo_files(out, stats, repo, now)
+    copy_org_docs(out)
     assets = out / "assets"
     assets.mkdir(exist_ok=True)
     for name in ("style.css", "app.js", "landing.js"):

@@ -41,12 +41,23 @@ class TestBuildSite(unittest.TestCase):
                                   "--no-probe", "--repo", "srikanthlogic/TNGazette"])
             self.assertEqual(rc, 0)
             page = (out / "index.html").read_text(encoding="utf-8")
-            self.assertEqual(re.findall(r"__[A-Z_]+__", page), [], "unfilled template tokens")
-            self.assertIn("12,162", page)          # extraordinary total
-            self.assertIn("8,182", page)           # gazettes total
-            self.assertIn("Coverage by year", page)
-            self.assertIn("Data artifacts", page)
-            self.assertIn("tngazette.db", page)
+            self.assertEqual(re.findall(r"__[A-Z_]+__", page), [], "unfilled landing tokens")
+            self.assertIn("Search the archive", page)       # end-user landing at root
+            self.assertIn("Browse by year", page)
+            self.assertIn("dashboard.html", page)           # link to separate repo dashboard
+            self.assertNotIn("Recent commits", page)        # repo management stays off homepage
+
+            dash = (out / "dashboard.html").read_text(encoding="utf-8")
+            self.assertEqual(re.findall(r"__[A-Z_]+__", dash), [], "unfilled dashboard tokens")
+            self.assertIn("12,162", dash)          # extraordinary total
+            self.assertIn("8,182", dash)           # gazettes total
+            self.assertIn("Coverage by year", dash)
+            self.assertIn("Data artifacts", dash)
+            self.assertIn("tngazette.db", dash)
+
+            index = json.loads((out / "search-index.json").read_text(encoding="utf-8"))
+            self.assertGreater(len(index), 15000)
+            self.assertTrue(all(r.get("u") is not None for r in index[:100]))
             payload = json.loads((out / "data.json").read_text(encoding="utf-8"))
             self.assertEqual(payload["stats"]["extraordinary"]["total"], 12162)
             self.assertEqual(payload["stats"]["extraordinary"]["reachable"], 12039)

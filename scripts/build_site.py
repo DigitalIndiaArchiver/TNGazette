@@ -111,6 +111,50 @@ def db_stats(db_path):
             "gazettes_by_year": gaz_y, "years": years}
 
 
+def landing_data(db_path):
+    """End-user landing data: samples, top departments, and a compact
+    search index (one record per gazette entry) for client-side search."""
+    conn = sqlite3.connect(f"file:{db_path}?mode=ro", uri=True)
+    conn.row_factory = sqlite3.Row
+
+    samples = [dict(r) for r in conn.execute("""
+        SELECT issue_no, issue_date, gazette_number, subject, department, url, wayback_url, http_status
+        FROM extraordinary
+        WHERE subject IS NOT NULL AND subject != ''
+        ORDER BY issue_date DESC LIMIT 3""")]
+
+    departments = [dict(r) for r in conn.execute("""
+        SELECT department, COUNT(*) AS n FROM extraordinary
+        WHERE department IS NOT NULL AND department != ''
+        GROUP BY department ORDER BY n DESC LIMIT 6""")]
+
+    search = []
+    for r in conn.execute("""
+            SELECT issue_no, issue_date, gazette_number, subject, department,
+                   url, wayback_url, http_status FROM extraordinary"""):
+        best = r["url"] if r["http_status"] == 200 else (r["wayback_url"] or r["url"] or "")
+        kind = "Extraordinary" + (f" · {r['department']}" if r["department"] else "")
+        if r["http_status"] != 200 and r["wayback_url"]:
+            kind += " · archived copy"
+        search.append({"i": r["issue_no"], "d": r["issue_date"],
+                       "t": r["subject"] or r["gazette_number"] or "",
+                       "u": best, "w": "", "k": kind})
+    for r in conn.execute("""
+            SELECT gi.issue_no AS issue_no, g.issue_date AS issue_date, g.part AS part,
+                   g.content AS content, g.url AS url, g.wayback_url AS wayback_url,
+                   g.http_status AS http_status
+            FROM gazettes g LEFT JOIN gazette_issues gi ON g.issue_id = gi.id"""):
+        best = r["url"] if r["http_status"] == 200 else (r["wayback_url"] or r["url"] or "")
+        kind = "Gazette" + (f" · {r['part']}" if r["part"] else "")
+        if r["http_status"] != 200 and r["wayback_url"]:
+            kind += " · archived copy"
+        title = " — ".join(x for x in [r["part"] or "", (r["content"] or "")[:140]] if x)
+        search.append({"i": r["issue_no"] or "", "d": r["issue_date"] or "",
+                       "t": title, "u": best, "w": "", "k": kind})
+    conn.close()
+    return {"samples": samples, "departments": departments, "search_index": search}
+
+
 def git_activity(root=ROOT, months=12):
     """Commits per month (last `months`) + recent commits + contributors."""
     def run(*args):
@@ -394,6 +438,94 @@ def render(stats, activity, runs, artifacts, art_bytes, repo, branch, probe, now
     }
 
 
+def render_landing(stats, landing, artifacts, repo, branch, now):
+    """End-user homepage: what this is, why it matters, browse + download."""
+    import base64 as _b64
+    ex, gz = stats["extraordinary"], stats["gazettes"]
+    tot = ex["total"] + gz["total"]
+    reachable = ex["reachable"] + gz["reachable"]
+    years = stats["years"]
+    ymap_e = {r["year"]: r for r in stats["extraordinary_by_year"]}
+    ymap_g = {r["year"]: r for r in stats["gazettes_by_year"]}
+
+    hero = (f'<div class="herostats">'
+            f'<div><strong>{fmt(tot)}</strong> gazette documents</div>'
+            f'<div><strong>{years[0]}–{years[-1]}</strong> · {len(years)} years</div>'
+            f'<div><strong>{fmt(reachable)}</strong> reachable ({100.0*reachable/max(tot,1):.1f}%)</div>'
+            f'<div><strong>{fmt(ex["wayback"] + gz["wayback"])}</strong> Wayback backups</div>'
+            f'<div><strong>{fmt(ex["distinct_urls"] + gz["distinct_urls"])}</strong> distinct PDFs</div></div>')
+
+    banner = ""
+    if branch and branch != "main":
+        banner = (f'<p class="banner">Preview build from branch <code>{esc(branch)}</code> of the archive site.</p>')
+
+    ycards = []
+    for y in years:
+        e = ymap_e.get(y, {}); g = ymap_g.get(y, {})
+        b64 = _b64.b64encode(str(y).encode()).decode()
+        ycards.append(
+            f'<div class="yearcard"><div class="y">{y}</div>'
+            f'<div class="small">{fmt((e.get("total") or 0) + (g.get("total") or 0))} entries</div>'
+            f'<a href="https://www.stationeryprinting.tn.gov.in/extra_ordinary_lists.php?id={b64}" '
+            f'target="_blank" rel="noopener">Extraordinary listings ↗</a>'
+            f'<a href="https://www.stationeryprinting.tn.gov.in/Gazette_Publications_2008.php?id={b64}" '
+            f'target="_blank" rel="noopener">Weekly gazettes ↗</a></div>')
+    year_cards = f'<div class="years">{"".join(ycards)}</div>'
+
+    def best_url(r):
+        return r["url"] if r.get("http_status") == 200 else (r.get("wayback_url") or r.get("url") or "")
+    sample_items = "".join(
+        f'<li><a href="{esc(best_url(r))}" target="_blank" rel="noopener">{esc(r["subject"])}</a> '
+        f'<span class="small">· {esc(r["issue_date"])} · {esc(r["department"] or "")}</span></li>'
+        for r in landing["samples"]) or "<li>No examples available.</li>"
+    samples_html = f'<ul class="search-results">{sample_items}</ul>'
+
+    dept_items = "".join(f'<li>{esc(d["department"])} <span class="small">({fmt(d["n"])} entries)</span></li>'
+                         for d in landing["departments"]) or "<li>—</li>"
+    categories_html = f'<ul class="search-results">{dept_items}</ul>'
+
+    type_cards = (
+        f'<div class="grid3">'
+        f'<div class="card"><h3>Extraordinary gazettes</h3><p><strong>{fmt(ex["total"])}</strong> notifications and orders '
+        f'published outside the weekly cycle — appointments, rules, land and company notices. '
+        f'{fmt(ex["live"])} links live today, the rest backed up where possible.</p></div>'
+        f'<div class="card"><h3>Weekly gazettes</h3><p><strong>{fmt(gz["total"])}</strong> section-level documents '
+        f'across <strong>{fmt(stats["gazette_issues_total"])}</strong> weekly issues — the routine official record '
+        f'of government departments, courts and local bodies.</p></div>'
+        f'<div class="card"><h3>And every link, checked</h3><p>Each document link is periodically verified '
+        f'against the source site and the Wayback Machine, so you can tell at a glance '
+        f'whether a document is live, archived, or lost.</p></div></div>')
+
+    dl_desc = {
+        "tngazette.db": "The complete archive in one file. Open with a free SQLite browser, or query it with Python/SQL.",
+        "ExtraOrdinaryGazattes.csv": "Extraordinary gazettes as a spreadsheet. Includes subject, department and live/Wayback links.",
+        "Gazattes.csv": "Weekly gazette sections as a spreadsheet, with dates, parts and links.",
+        "GazatteIssues.csv": "Index of weekly issues with publication dates.",
+    }
+    dl_cards = []
+    for a in artifacts:
+        if a["file"] not in dl_desc:
+            continue
+        dl_cards.append(
+            f'<div class="dlcard"><div class="fn"><a href="{esc(a["url"])}">{esc(a["file"])}</a></div>'
+            f'<p class="small">{esc(a["size"])} · {esc(dl_desc[a["file"]])}</p></div>')
+    downloads_html = f'<div class="dlgrid">{"".join(dl_cards)}</div>'
+
+    data_as_of = max(ex["last_checked"] or "", gz["last_checked"] or "")[:10] or "recently"
+    return {
+        "__REPO_URL__": f"https://github.com/{repo}",
+        "__GENERATED_DATE__": now.strftime("%Y-%m-%d"),
+        "__BRANCH_BANNER__": banner,
+        "__HERO_STATS__": hero,
+        "__YEAR_CARDS__": year_cards,
+        "__TYPE_CARDS__": type_cards,
+        "__SAMPLES__": samples_html,
+        "__CATEGORIES__": categories_html,
+        "__DOWNLOADS__": downloads_html,
+        "__DATA_AS_OF__": f"last checked {esc(data_as_of)}",
+    }
+
+
 def detect_repo(explicit=None):
     if explicit:
         return explicit
@@ -464,15 +596,30 @@ def main(argv=None):
     if leftovers:
         print(f"WARNING: unfilled template tokens: {leftovers}", file=sys.stderr)
 
-    (out / "index.html").write_text(page, encoding="utf-8")
+    (out / "dashboard.html").write_text(page, encoding="utf-8")
+
+    # End-user landing page at the root; repo dashboard lives at dashboard.html.
+    landing = landing_data(DB_PATH)
+    payload["landing"] = {"samples": landing["samples"], "departments": landing["departments"]}
+    payload["dashboard_url"] = "dashboard.html"
+    landing_template = (ROOT / "site" / "landing.html").read_text(encoding="utf-8")
+    landing_page = landing_template
+    for k, v in render_landing(stats, landing, artifacts, repo, branch, now).items():
+        landing_page = landing_page.replace(k, v)
+    (out / "index.html").write_text(landing_page, encoding="utf-8")
+    (out / "search-index.json").write_text(
+        json.dumps(landing["search_index"], separators=(",", ":"), ensure_ascii=False),
+        encoding="utf-8")
+
     (out / ".nojekyll").write_text("", encoding="utf-8")  # serve as-is, no Jekyll processing
     (out / "data.json").write_text(json.dumps(payload, indent=2), encoding="utf-8")
     assets = out / "assets"
     assets.mkdir(exist_ok=True)
-    for name in ("style.css", "app.js"):
+    for name in ("style.css", "app.js", "landing.js"):
         shutil.copy2(ROOT / "site" / "assets" / name, assets / name)
-    print(f"Built {out}/index.html  (repo={repo}, branch={branch or '?'}, "
-          f"runs={len(runs)}, artifacts={len(artifacts)} copied={args.artifacts})")
+    print(f"Built {out}/index.html (landing) + dashboard.html  (repo={repo}, branch={branch or '?'}, "
+          f"runs={len(runs)}, artifacts={len(artifacts)} copied={args.artifacts}, "
+          f"search={len(landing['search_index'])})")
     return 0
 
 

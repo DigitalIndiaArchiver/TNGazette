@@ -1,5 +1,6 @@
 """Tests for scripts/build_site.py (GitHub Pages dashboard generator)."""
 import json
+import sqlite3
 import re
 import sys
 import tempfile
@@ -60,7 +61,13 @@ class TestBuildSite(unittest.TestCase):
             self.assertIn("Coverage by year", dash)
             self.assertIn("Data artifacts", dash)
             self.assertIn("tngazette.db", dash)
-            self.assertNotIn("Data last URL-checked —", dash)  # em-dash sort bug regression
+            # em-dash sort bug regression: only when the DB has check timestamps
+            _c = sqlite3.connect(gazette_db.DB_PATH)
+            _checked = [r[0] for r in _c.execute(
+                "SELECT MAX(last_checked) FROM extraordinary UNION ALL SELECT MAX(last_checked) FROM gazettes") if r[0]]
+            _c.close()
+            if _checked:
+                self.assertNotIn("Data last URL-checked —", dash)
 
             index = json.loads((out / "search-index.json").read_text(encoding="utf-8"))
             self.assertGreater(len(index), 15000)

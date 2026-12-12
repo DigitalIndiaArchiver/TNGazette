@@ -1,27 +1,56 @@
-name: Deploy Datasette
+name: Datasette check
+
+# Datasette 1.x removed the legacy `publish now` target, and its remaining
+# publish targets (Cloud Run/Heroku) need cloud credentials we don't have.
+# So this workflow validates that data/tngazette.db loads and serves
+# correctly in Datasette, instead of deploying an instance. To browse
+# locally:  datasette serve data/tngazette.db
 
 on:
   push:
-    branches:
-      - main
+    branches: [main]
+    paths:
+      - "data/**"
+      - ".github/workflows/datasette.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
-  build:
+  check:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
 
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-      - name: Set up Python
-        uses: actions/setup-python@v5
+      - uses: actions/setup-python@v5
         with:
-          python-version: '3.12'
+          python-version: "3.12"
+          cache: "pip"
 
-      - name: Install dependencies
-        run: |
-          pip install -r requirements.txt datasette
+      - name: Install Datasette
+        run: pip install "datasette>=1.0a0"
 
-      - name: Build Datasette
+      - name: Inspect database
         run: |
-          datasette publish now data --name my-datasette
+          datasette inspect data/tngazette.db > inspect.json
+          python - <<'PY'
+          import json
+          d = json.load(open("inspect.json"))["tngazette"]
+          counts = {t: v["count"] for t, v in d["tables"].items()}
+          print("tables:", counts)
+          assert counts["extraordinary"] > 0 and counts["gazettes"] > 0, counts
+          PY
+
+      - name: Serve smoke test
+        run: |
+          datasette serve data/tngazette.db --host 127.0.0.1 --port 8001 >datasette.log 2>&1 &
+          DS_PID=$!
+          trap "kill $DS_PID 2>/dev/null || true" EXIT
+          for i in $(seq 1 30); do
+            curl -sf --max-time 3 "http://127.0.0.1:8001/tngazette/extraordinary.json?_size=1" -o /tmp/out.json && break
+            sleep 1
+          done
+          python -c "import json; d=json.load(open('/tmp/out.json')); assert d['rows'], 'no rows'; print('serve OK:', d['rows'][0]['issue_date'])"

@@ -5,6 +5,13 @@
 
 Archives Tamil Nadu government gazettes from the [Stationery and Printing Department](https://www.stationeryprinting.tn.gov.in/) website.
 
+## 🎬 Launch film
+
+[![TN Gazette Archiver — launch film](docs/launch-video-poster.jpg)](docs/launch-video.mp4)
+
+▶ **[Watch the 49-second launch film](docs/launch-video.mp4)** (MP4, 12 MB) — why the
+archive exists, live search in action, and the numbers behind 19 years of gazettes.
+
 ## Project dashboard (GitHub Pages)
 
 **https://srikanthlogic.github.io/TNGazette/** — built and published to the `gh-pages`
@@ -20,8 +27,7 @@ Repo management lives separately at **`/dashboard.html`**:
 
 It redeploys on pushes to `main` touching `site/`, `scripts/build_site.py`, or `data/`,
 after each Weekly Gazette Refresh completes, and weekly on Tuesdays. Pages source is the
-`gh-pages` branch (Settings → Pages → Deploy from a branch); scheduled automation only
-runs from the default branch, so merge `v2-rewrite` → `main` first.
+`gh-pages` branch (Settings → Pages → Deploy from a branch).
 
 **Branch previews:** `.github/workflows/preview.yml` publishes a preview build of every
 non-`main` branch (and same-repo PR) to
@@ -69,12 +75,14 @@ new layout and HTTPS-only pages. The scraper was updated for it:
 
 | Type | Total | Live (HTTP 200) | Dead links | Wayback backup |
 |------|-------|-----------------|------------|----------------|
-| Extraordinary | 12,162 | 11,728 | 434 | 311 of the dead links |
-| Regular Gazettes | 8,182 | 8,112 | 66 | 28 of the dead links |
+| Extraordinary | 12,165 | 11,731 | 434 | 327 of the dead links |
+| Regular Gazettes | 8,183 | 8,113 | 66 | 28 of the dead links |
 | Gazette Issues | 932 | — | — | — |
 
-Overall 12,039 extraordinary rows (99.0%) and 8,140 gazette rows (99.5%) are reachable from the
+Overall 12,058 extraordinary rows (99.1%) and 8,141 gazette rows (99.5%) are reachable from the
 live site or the Wayback Machine. Years covered: **2008–2026** (19 years).
+Entries ≠ PDFs: 20,348 entries map to 16,449 distinct PDFs, since one extraordinary PDF
+often contains many notifications.
 
 ## URL Pattern Evolution
 
@@ -170,6 +178,7 @@ python scraper.py export-csv  # Export DB → CSV for backward compatibility
 ├── backfill.py          # Replace/refresh years from the live site
 ├── check_404_bulk.py    # Efficient batch 404 + Wayback checker
 ├── batch_import.py      # Import from pre-downloaded HTML snapshots
+├── archive_wayback.py   # Submit missing 2023+ PDFs to Wayback Save Page Now (resumable, rate-limited)
 ├── tests/               # Regression tests (python -m unittest discover -s tests)
 ├── download_wayback.py  # Download Wayback snapshots via CDX
 ├── tn_gazette_archiver.py  # Original v1 scraper (kept for reference)
@@ -182,6 +191,9 @@ python scraper.py export-csv  # Export DB → CSV for backward compatibility
 │   ├── Gazattes_2023.csv
 │   ├── GazatteIssues.csv
 │   └── GazatteIssues_2023.csv
+├── docs/
+│   └── launch-video.mp4   # Launch film (49s, 1080p) + poster image
+├── AGENTS.md              # Agent/contributor notes — read before editing
 ├── scripts/
 │   ├── build_site.py      # Builds the GitHub Pages dashboard (_site/)
 │   └── publish_pages.sh   # Publishes _site to gh-pages branch (root or preview/<branch>/)
@@ -207,11 +219,9 @@ python scraper.py export-csv  # Export DB → CSV for backward compatibility
 
 ## Automated Maintenance
 
-> **Note:** `refresh.yml` only runs from the default branch. The v2 rewrite
-> sits on the `v2-rewrite` branch — merge it to `main` for the weekly
-> automation to actually run (it had never run as of Dec 2026). The v1
-> workflows (`main.yml`, `workflow_updater.yml`) were removed: the v1
-> archiver would overwrite the v2 CSV exports.
+> **Note:** `refresh.yml` runs from the default branch (`main`) on Mondays 06:00 UTC
+> and on manual dispatch. The v1 workflows (`main.yml`, `workflow_updater.yml`) were
+> removed: the v1 archiver would overwrite the v2 CSV exports.
 
 The GitHub Actions workflow runs weekly to:
 

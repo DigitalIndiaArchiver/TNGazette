@@ -49,7 +49,8 @@ class TestBuildSite(unittest.TestCase):
             self.assertNotIn("Recent commits", page)        # repo management stays off homepage
             self.assertIn('id="q-hero"', page)              # prominent hero search
             self.assertIn('id="year-filter"', page)         # year filter in search section
-            self.assertIn('<option value="2026">2026</option>', page)
+            _max_year = max(gazette_db.get_stats()["extraordinary_by_year"])
+            self.assertIn(f'<option value="{_max_year}">{_max_year}</option>', page)
 
             dash = (out / "dashboard.html").read_text(encoding="utf-8")
             self.assertEqual(re.findall(r"__[A-Z_]+__", dash), [], "unfilled dashboard tokens")

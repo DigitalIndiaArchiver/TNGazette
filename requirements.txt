@@ -1,9 +1,9 @@
-beautifulsoup4==4.10.0
-requests==2.33.0
+beautifulsoup4>=4.10.0
+requests>=2.28.0
 waybackpy==3.0.6
-pandas==1.5.3
+pandas>=1.5.3
 numpy<2,>=1.21.0
-lxml
+lxml>=4.9.0
 datasette
 pyarrow
 pytest==9.0.3

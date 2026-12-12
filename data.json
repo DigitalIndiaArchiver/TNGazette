@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-12T18:32:06.988996+00:00",
+  "generated_at": "2026-12-12T18:44:12.753944+00:00",
   "repo": "DigitalIndiaArchiver/TNGazette",
   "branch": "main",
   "stats": {
@@ -422,6 +422,30 @@
     ],
     "recent_commits": [
       {
+        "date": "2026-12-12",
+        "author": "TNGazette Bot",
+        "subject": "site: merge org docs pages into the Pages build (overview/data/archives/about/daily)",
+        "sha": "c510922"
+      },
+      {
+        "date": "2026-12-12",
+        "author": "Srikanth L",
+        "subject": "ci: install requirements in datasette check (scraper init needs requests/bs4/lxml)",
+        "sha": "3e0c3c4"
+      },
+      {
+        "date": "2026-12-12",
+        "author": "Srikanth L",
+        "subject": "ci: init DB from CSVs before datasette inspect (no committed DB on org tree)",
+        "sha": "78dc7ef"
+      },
+      {
+        "date": "2026-12-12",
+        "author": "Srikanth L",
+        "subject": "ci: fix preview checkout for cross-repo PRs (drop explicit head_ref)",
+        "sha": "09c2094"
+      },
+      {
         "date": "2026-12-13",
         "author": "Srikanth L",
         "subject": "Merge pull request #35 from srikanthlogic/port-v2-to-upstream",
@@ -468,36 +492,12 @@
         "author": "TNGazette Bot",
         "subject": "site: bilingual EN/TA landing + AEO discovery files (llms.txt, robots, sitemap, security.txt, JSON-LD)",
         "sha": "ee9bfda"
-      },
-      {
-        "date": "2026-12-12",
-        "author": "TNGazette Bot",
-        "subject": "site: prominent hero search + year filter + ?q= deep links",
-        "sha": "0b65684"
-      },
-      {
-        "date": "2026-12-12",
-        "author": "TNGazette Bot",
-        "subject": "video: animate real typing into the actual search input (both cuts)",
-        "sha": "71e2a9f"
-      },
-      {
-        "date": "2026-12-12",
-        "author": "TNGazette Bot",
-        "subject": "video(ta): use Tamil site captures (hero, search, browse) in Tamil film",
-        "sha": "c4cd19f"
-      },
-      {
-        "date": "2026-12-12",
-        "author": "TNGazette Bot",
-        "subject": "docs: add Tamil launch film (70s) alongside English version",
-        "sha": "39471e2"
       }
     ],
     "contributors": {
       "srikanthlogic": 194,
-      "Srikanth L": 50,
-      "TNGazette Bot": 24,
+      "Srikanth L": 53,
+      "TNGazette Bot": 25,
       "github-actions[bot]": 14,
       "Sisyphus": 12,
       "Srikanth": 4,
@@ -506,13 +506,101 @@
   },
   "runs": [
     {
-      "name": "Graph Update: pip in /. #1783444460",
+      "name": "Weekly Extract",
       "status": "in_progress",
       "conclusion": null,
+      "event": "push",
+      "branch": "main",
+      "created_at": "2026-12-12T18:43:34Z",
+      "duration_min": 0.1,
+      "html_url": "https://github.com/DigitalIndiaArchiver/TNGazette/actions/runs/49011719761",
+      "run_number": 117
+    },
+    {
+      "name": "Deploy GitHub Pages",
+      "status": "in_progress",
+      "conclusion": null,
+      "event": "push",
+      "branch": "main",
+      "created_at": "2026-12-12T18:43:34Z",
+      "duration_min": 0.1,
+      "html_url": "https://github.com/DigitalIndiaArchiver/TNGazette/actions/runs/49011719708",
+      "run_number": 2
+    },
+    {
+      "name": "Deploy branch preview",
+      "status": "completed",
+      "conclusion": "success",
+      "event": "push",
+      "branch": "preview-fix-test",
+      "created_at": "2026-12-12T18:34:20Z",
+      "duration_min": 0.8,
+      "html_url": "https://github.com/DigitalIndiaArchiver/TNGazette/actions/runs/49010759766",
+      "run_number": 2
+    },
+    {
+      "name": "Datasette check",
+      "status": "completed",
+      "conclusion": "success",
+      "event": "push",
+      "branch": "main",
+      "created_at": "2026-12-12T18:34:13Z",
+      "duration_min": 0.6,
+      "html_url": "https://github.com/DigitalIndiaArchiver/TNGazette/actions/runs/49010746946",
+      "run_number": 31
+    },
+    {
+      "name": "pages build and deployment",
+      "status": "completed",
+      "conclusion": "success",
+      "event": "dynamic",
+      "branch": "main",
+      "created_at": "2026-12-12T18:34:12Z",
+      "duration_min": 0.8,
+      "html_url": "https://github.com/DigitalIndiaArchiver/TNGazette/actions/runs/49010745634",
+      "run_number": 156
+    },
+    {
+      "name": "Datasette check",
+      "status": "completed",
+      "conclusion": "failure",
+      "event": "push",
+      "branch": "main",
+      "created_at": "2026-12-12T18:32:51Z",
+      "duration_min": 0.5,
+      "html_url": "https://github.com/DigitalIndiaArchiver/TNGazette/actions/runs/49010606339",
+      "run_number": 30
+    },
+    {
+      "name": "pages build and deployment",
+      "status": "completed",
+      "conclusion": "success",
+      "event": "dynamic",
+      "branch": "main",
+      "created_at": "2026-12-12T18:32:50Z",
+      "duration_min": 0.8,
+      "html_url": "https://github.com/DigitalIndiaArchiver/TNGazette/actions/runs/49010605227",
+      "run_number": 155
+    },
+    {
+      "name": "pages build and deployment",
+      "status": "completed",
+      "conclusion": "cancelled",
+      "event": "dynamic",
+      "branch": "main",
+      "created_at": "2026-12-12T18:32:10Z",
+      "duration_min": 0.8,
+      "html_url": "https://github.com/DigitalIndiaArchiver/TNGazette/actions/runs/49010537351",
+      "run_number": 154
+    },
+    {
+      "name": "Graph Update: pip in /. #1783444460",
+      "status": "completed",
+      "conclusion": "success",
       "event": "dynamic",
       "branch": "main",
       "created_at": "2026-12-12T18:31:34Z",
-      "duration_min": 0.1,
+      "duration_min": 1.2,
       "html_url": "https://github.com/DigitalIndiaArchiver/TNGazette/actions/runs/49010473224",
       "run_number": 5
     },
@@ -529,34 +617,34 @@
     },
     {
       "name": "Weekly Extract",
-      "status": "in_progress",
-      "conclusion": null,
+      "status": "completed",
+      "conclusion": "failure",
       "event": "push",
       "branch": "main",
       "created_at": "2026-12-12T18:31:31Z",
-      "duration_min": 0.1,
+      "duration_min": 1.9,
       "html_url": "https://github.com/DigitalIndiaArchiver/TNGazette/actions/runs/49010468658",
       "run_number": 116
     },
     {
       "name": "Deploy GitHub Pages",
-      "status": "in_progress",
-      "conclusion": null,
+      "status": "completed",
+      "conclusion": "success",
       "event": "push",
       "branch": "main",
       "created_at": "2026-12-12T18:31:31Z",
-      "duration_min": 0.1,
+      "duration_min": 0.8,
       "html_url": "https://github.com/DigitalIndiaArchiver/TNGazette/actions/runs/49010468646",
       "run_number": 1
     },
     {
       "name": "pages build and deployment",
-      "status": "in_progress",
-      "conclusion": null,
+      "status": "completed",
+      "conclusion": "success",
       "event": "dynamic",
       "branch": "main",
       "created_at": "2026-12-12T18:31:30Z",
-      "duration_min": 0.5,
+      "duration_min": 0.7,
       "html_url": "https://github.com/DigitalIndiaArchiver/TNGazette/actions/runs/49010467509",
       "run_number": 153
     },
@@ -746,94 +834,6 @@
       "duration_min": 1.0,
       "html_url": "https://github.com/DigitalIndiaArchiver/TNGazette/actions/runs/40994901343",
       "run_number": 143
-    },
-    {
-      "name": "pages build and deployment",
-      "status": "completed",
-      "conclusion": "success",
-      "event": "dynamic",
-      "branch": "main",
-      "created_at": "2026-10-29T12:46:53Z",
-      "duration_min": 0.7,
-      "html_url": "https://github.com/DigitalIndiaArchiver/TNGazette/actions/runs/40876110242",
-      "run_number": 142
-    },
-    {
-      "name": "pages build and deployment",
-      "status": "completed",
-      "conclusion": "success",
-      "event": "dynamic",
-      "branch": "main",
-      "created_at": "2026-10-29T12:45:08Z",
-      "duration_min": 1.2,
-      "html_url": "https://github.com/DigitalIndiaArchiver/TNGazette/actions/runs/40875859653",
-      "run_number": 141
-    },
-    {
-      "name": "pages build and deployment",
-      "status": "completed",
-      "conclusion": "success",
-      "event": "dynamic",
-      "branch": "main",
-      "created_at": "2026-10-29T11:35:22Z",
-      "duration_min": 0.7,
-      "html_url": "https://github.com/DigitalIndiaArchiver/TNGazette/actions/runs/40866546072",
-      "run_number": 140
-    },
-    {
-      "name": "pages build and deployment",
-      "status": "completed",
-      "conclusion": "success",
-      "event": "dynamic",
-      "branch": "main",
-      "created_at": "2026-10-29T05:34:45Z",
-      "duration_min": 0.7,
-      "html_url": "https://github.com/DigitalIndiaArchiver/TNGazette/actions/runs/40824203532",
-      "run_number": 139
-    },
-    {
-      "name": "pages build and deployment",
-      "status": "completed",
-      "conclusion": "success",
-      "event": "dynamic",
-      "branch": "main",
-      "created_at": "2026-10-29T03:12:11Z",
-      "duration_min": 0.7,
-      "html_url": "https://github.com/DigitalIndiaArchiver/TNGazette/actions/runs/40810793825",
-      "run_number": 138
-    },
-    {
-      "name": "pages build and deployment",
-      "status": "completed",
-      "conclusion": "success",
-      "event": "dynamic",
-      "branch": "main",
-      "created_at": "2026-10-29T03:10:33Z",
-      "duration_min": 0.7,
-      "html_url": "https://github.com/DigitalIndiaArchiver/TNGazette/actions/runs/40810637614",
-      "run_number": 137
-    },
-    {
-      "name": "pages build and deployment",
-      "status": "completed",
-      "conclusion": "success",
-      "event": "dynamic",
-      "branch": "main",
-      "created_at": "2026-10-28T13:18:58Z",
-      "duration_min": 0.7,
-      "html_url": "https://github.com/DigitalIndiaArchiver/TNGazette/actions/runs/40695297296",
-      "run_number": 136
-    },
-    {
-      "name": "pages build and deployment",
-      "status": "completed",
-      "conclusion": "success",
-      "event": "dynamic",
-      "branch": "main",
-      "created_at": "2026-10-28T04:56:58Z",
-      "duration_min": 0.7,
-      "html_url": "https://github.com/DigitalIndiaArchiver/TNGazette/actions/runs/40635155514",
-      "run_number": 135
     }
   ],
   "artifacts": [
@@ -841,7 +841,7 @@
       "file": "tngazette.db",
       "size_bytes": 10190848,
       "size": "9.7 MB",
-      "sha256": "692573fdd4e5916fc06f85645ffc934c68a37a1daba74b2d75952eda4c57e104",
+      "sha256": "7c35de470ae31e570e154387b3c8a43077ac439d5d79f9cf86e5523955edf0da",
       "modified_in_git": null,
       "url": "artifacts/tngazette.db",
       "kind": "SQLite DB"

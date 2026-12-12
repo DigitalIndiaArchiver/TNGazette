@@ -77,12 +77,12 @@ def db_stats(db_path):
     def by_year(table, year_expr):
         q = f"""
             SELECT {year_expr} AS year, COUNT(*) AS total,
-              SUM(http_status = 200) AS live,
-              SUM(http_status = 404) AS dead404,
-              SUM(http_status IS NULL) AS unchecked,
-              SUM(http_status NOT IN (200, 404) AND http_status IS NOT NULL) AS other,
-              SUM(wayback_url IS NOT NULL AND wayback_url != '') AS wayback,
-              SUM(http_status = 200 OR (wayback_url IS NOT NULL AND wayback_url != '')) AS reachable
+              COALESCE(SUM(http_status = 200),0) AS live,
+              COALESCE(SUM(http_status = 404),0) AS dead404,
+              COALESCE(SUM(http_status IS NULL),0) AS unchecked,
+              COALESCE(SUM(http_status NOT IN (200, 404) AND http_status IS NOT NULL),0) AS other,
+              COALESCE(SUM(wayback_url IS NOT NULL AND wayback_url != ''),0) AS wayback,
+              COALESCE(SUM(http_status = 200 OR (wayback_url IS NOT NULL AND wayback_url != '')),0) AS reachable
             FROM {table} GROUP BY year ORDER BY year"""
         return [dict(r) for r in conn.execute(q)]
 
@@ -92,12 +92,12 @@ def db_stats(db_path):
     def totals(table):
         r = conn.execute(f"""
             SELECT COUNT(*) total,
-              SUM(http_status = 200) live,
-              SUM(http_status = 404) dead404,
-              SUM(http_status IS NULL) unchecked,
-              SUM(http_status NOT IN (200,404) AND http_status IS NOT NULL) other,
+              COALESCE(SUM(http_status = 200),0) live,
+              COALESCE(SUM(http_status = 404),0) dead404,
+              COALESCE(SUM(http_status IS NULL),0) unchecked,
+              COALESCE(SUM(http_status NOT IN (200,404) AND http_status IS NOT NULL),0) other,
               SUM(wayback_url IS NOT NULL AND wayback_url != '') wayback,
-              SUM(http_status = 200 OR (wayback_url IS NOT NULL AND wayback_url != '')) reachable,
+              COALESCE(SUM(http_status = 200 OR (wayback_url IS NOT NULL AND wayback_url != '')),0) reachable,
               COUNT(DISTINCT url) distinct_urls, MAX(last_checked) last_checked
             FROM {table}""").fetchone()
         return dict(r)

@@ -13,7 +13,8 @@ from pathlib import Path
 from collections import defaultdict
 from datetime import datetime, timezone
 
-DB_PATH = Path("/root/TNGazette/data/tngazette.db")
+DB_PATH = Path(__file__).resolve().parent / "data" / "tngazette.db"
+TABLES = ("extraordinary", "gazettes")
 
 def cdx_prefix_query(prefix, limit=10000):
     """
@@ -30,7 +31,7 @@ def cdx_prefix_query(prefix, limit=10000):
     )
     
     r = subprocess.run([
-        "curl", "-s", "--max-time", "30",
+        "curl", "-sL", "--max-time", "30",
         "https://web.archive.org/cdx/search/cdx",
         "-d", params
     ], capture_output=True, text=True, timeout=35)
@@ -70,7 +71,7 @@ def check_wayback_for_table(table="extraordinary"):
         SELECT id, url FROM {table}
         WHERE url IS NOT NULL AND url != ''
           AND (wayback_url IS NULL OR wayback_url = '')
-          AND (http_status IS NULL OR http_status = -1)
+          AND (http_status IS NULL OR http_status = -1 OR http_status >= 400)
         ORDER BY url
     """)
     
@@ -123,8 +124,8 @@ def check_wayback_for_table(table="extraordinary"):
             else:
                 checked += 1
         
-        if checked % 500 == 0:
-            conn.commit()
+        conn.commit()
+        if checked % 500 < len(group):
             print(f"  Progress: {checked}/{total} checked, {found} found on Wayback")
         
         time.sleep(0.5)  # Rate limit
@@ -151,7 +152,7 @@ def mark_source_unreachable(table="extraordinary"):
         SET http_status = -1, last_checked = ?,
             notes = 'Source site unreachable (checked '
             + ? + ')'
-        WHERE (http_status IS NULL OR http_status != -1)
+        WHERE http_status IS NULL
           AND url IS NOT NULL AND url != ''
     """, (now, now[:10]))
     
@@ -202,6 +203,9 @@ def get_availability_report(table="extraordinary"):
 if __name__ == "__main__":
     table = sys.argv[1] if len(sys.argv) > 1 else "extraordinary"
     
+    if table not in TABLES:
+        print(f"Unknown table {table!r}; expected one of {TABLES}")
+        sys.exit(2)
     if len(sys.argv) > 2 and sys.argv[2] == "--wayback-only":
         check_wayback_for_table(table)
     elif len(sys.argv) > 2 and sys.argv[2] == "--mark-unreachable":
@@ -221,8 +225,9 @@ if __name__ == "__main__":
             wb_pct = f"{int(y['wayback']/y['total']*100)}%" if y['total'] > 0 else "N/A"
             print(f"  {yr}: {y['total']} total, {y['live']} live, {y['deleted']} deleted, {y['wayback']} wayback ({wb_pct})")
     else:
-        # Default: mark unreachable + check wayback
-        mark_source_unreachable(table)
+        # Default: check Wayback for dead/unchecked rows only.
+        # (Previously this also marked EVERY row http_status=-1,
+        # clobbering known 200/404 results; do not reintroduce.)
         check_wayback_for_table(table)
         stats, yearly = get_availability_report(table)
         print(f"\nFinal: {stats['has_wayback']}/{stats['total']} on Wayback")

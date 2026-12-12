@@ -39,11 +39,15 @@ jobs:
           echo "status=$STATUS" >> $GITHUB_OUTPUT
           echo "Source site status: $STATUS"
 
+      - name: Run tests
+        run: python -m unittest discover -s tests -v
+
       - name: Scrape latest years (live mode)
         if: steps.site_check.outputs.status == '200'
         run: |
-          python scraper.py scrape --years 2023-2026 --mode live --type extraordinary
-          python scraper.py scrape --years 2023-2026 --mode live --type gazettes
+          YEARS=2023-$(date -u +%Y)
+          python scraper.py scrape --years $YEARS --mode live --type extraordinary
+          python scraper.py scrape --years $YEARS --mode live --type gazettes
 
       - name: Scrape from Wayback
         if: steps.site_check.outputs.status != '200'
@@ -55,7 +59,7 @@ jobs:
           done
 
       - name: Construct missing URLs
-        run: python scraper.py construct --years 2008-2026
+        run: python scraper.py construct --years 2008-$(date -u +%Y)
 
       - name: Check URL availability
         run: |
@@ -75,6 +79,17 @@ jobs:
 
       - name: Export CSVs
         run: python scraper.py export-csv
+
+      - name: Upload data artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: gazette-data-${{ github.run_number }}
+          path: |
+            data/tngazette.db
+            data/*.csv
+            data/REPORT.txt
+          retention-days: 90
+          if-no-files-found: warn
 
       - name: Commit and push
         run: |

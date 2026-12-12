@@ -1,111 +1,39 @@
 """
 Batch import from pre-downloaded HTML files (e.g., Wayback snapshots).
+
+Delegates parsing to scraper.parse_extraordinary_listing so snapshots get
+the same treatment as live pages: lxml table repair, the modern
+2024+ column layout, sibling-PDF repair, https normalisation and a
+stable `uid`. (The previous standalone parser used html.parser, which
+silently drops rows from this site's malformed tables, and inserted
+rows without a uid, defeating the unique index and allowing duplicates
+on re-import.)
 """
 
-import re
 import sys
-from datetime import datetime
 from pathlib import Path
-from bs4 import BeautifulSoup
 
-from gazette_db import get_db, init_db
+from gazette_db import get_db, init_db, make_extraordinary_uid, now_iso
+from scraper import make_soup, parse_extraordinary_listing
 
 
 def parse_extraordinary_html(html_content: str, year: int, source_url: str = "") -> list[dict]:
-    """
-    Parse extraordinary listing HTML into structured records.
-    Works with both live pages and Wayback snapshots.
-    """
-    soup = BeautifulSoup(html_content, "html.parser")
-    entries = []
-
-    table = soup.find("table", attrs={"border": "1"})
-    if not table:
-        table = soup.find("table")
-    if not table:
-        return entries
-
-    rows = table.find_all("tr")
-    if len(rows) < 2:
-        return entries
-
-    base_url = "http://www.stationeryprinting.tn.gov.in/extraordinary"
-
-    for row in rows[1:]:
-        cells = row.find_all("td")
-        if len(cells) < 5:
-            continue
-
-        # Issue number cell with link
-        issue_cell = cells[0]
-        issue_link = issue_cell.find("a")
-        issue_text = issue_cell.get_text(strip=True)
-
-        url = ""
-        if issue_link and issue_link.get("href"):
-            href = issue_link["href"]
-            if href.startswith("http"):
-                url = href
-            else:
-                url = f"{base_url}/{href}"
-
-        is_pdf = url.endswith(".pdf")
-
-        date_str = cells[1].get_text(strip=True)
-        gazette_number = cells[2].get_text(strip=True)
-        category = cells[3].get_text(strip=True) if len(cells) > 3 else ""
-        department = cells[4].get_text(strip=True) if len(cells) > 4 else ""
-
-        # Parse date
-        issue_date = None
-        for fmt in ["%d-%m-%Y", "%d/%m/%Y"]:
-            try:
-                issue_date = datetime.strptime(date_str, fmt).strftime("%Y-%m-%d")
-                break
-            except ValueError:
-                continue
-
-        try:
-            issue_no = int(issue_text)
-        except ValueError:
-            issue_no = 0
-
-        entry = {
-            "issue_no": issue_no,
-            "issue_date": issue_date,
-            "gazette_number": gazette_number,
-            "category": category,
-            "department": department,
-            "url": url if is_pdf else "",
-            "url_source": "scraped" if is_pdf else "listing_only",
-            "source_url": source_url,
-            "year": year,
-        }
-
-        # If no PDF link, construct from metadata
-        if not is_pdf and issue_date and gazette_number and issue_no:
-            from url_patterns import parse_gazette_number, construct_extraordinary_url
-            ps = parse_gazette_number(gazette_number)
-            if ps:
-                constructed = construct_extraordinary_url(issue_no, ps.part, ps.section, year)
-                if constructed:
-                    entry["url"] = constructed[0]
-                    entry["url_source"] = "constructed"
-
-        if entry.get("issue_no") and entry.get("issue_date"):
-            entries.append(entry)
-
+    """Parse extraordinary listing HTML into structured records."""
+    soup = make_soup(html_content)
+    entries = parse_extraordinary_listing(soup, year)
+    for e in entries:
+        e["source_url"] = source_url
     return entries
 
 
 def import_extraordinary_from_html(html_path: str, year: int):
     """Import extraordinary entries from a downloaded HTML file."""
-    content = Path(html_path).read_text(encoding="utf-8")
+    content = Path(html_path).read_text(encoding="utf-8", errors="replace")
     entries = parse_extraordinary_html(content, year, source_url=html_path)
 
     conn = get_db()
     cur = conn.cursor()
-    now = datetime.utcnow().isoformat()
+    now = now_iso()
 
     added = 0
     for e in entries:
@@ -113,12 +41,16 @@ def import_extraordinary_from_html(html_path: str, year: int):
             cur.execute("""
                 INSERT OR IGNORE INTO extraordinary
                 (issue_no, issue_date, gazette_number, category, department,
-                 url, url_source, first_seen)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                 subject, notification_no, uid, url, url_source, first_seen)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """, (
                 e["issue_no"], e["issue_date"], e["gazette_number"],
-                e["category"], e["department"], e["url"],
-                e["url_source"], now
+                e["category"], e["department"],
+                e.get("subject", ""), e.get("notification_no", ""),
+                e.get("uid") or make_extraordinary_uid(
+                    e["issue_no"], e["issue_date"], e["gazette_number"],
+                    e.get("subject", ""), e.get("notification_no", "")),
+                e["url"], e["url_source"], now
             ))
             if cur.rowcount > 0:
                 added += 1

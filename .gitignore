@@ -40,3 +40,6 @@ data/live_scrape_*.json
 !data/tngazette.db
 !data/*.csv
 !data/wayback_snapshots/
+data/live_scrape_*.json
+_site/
+/runs.json

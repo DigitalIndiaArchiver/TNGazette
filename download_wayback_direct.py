@@ -10,7 +10,7 @@ import os
 import json
 from pathlib import Path
 
-OUT_DIR = Path("/root/TNGazette/data/wayback_snapshots")
+OUT_DIR = Path(__file__).resolve().parent / "data" / "wayback_snapshots"
 OUT_DIR.mkdir(parents=True, exist_ok=True)
 
 # Known snapshot timestamps for the extraordinary listing pages.
@@ -55,7 +55,10 @@ def try_download(url, timestamp, output_path, label=""):
     ], capture_output=True, text=True, timeout=25)
 
     parts = r.stdout.strip().split()
-    status_code = int(parts[0]) if parts else 0
+    try:
+        status_code = int(parts[0]) if parts else 0
+    except ValueError:
+        status_code = 0
     size = int(parts[1]) if len(parts) > 1 else 0
     return status_code, size
 
@@ -103,7 +106,7 @@ def main():
                         else:
                             print(f"  Wrong year data, removing")
                             output_path.unlink()
-                    except:
+                    except Exception:
                         output_path.unlink()
                 else:
                     print(f"  Failed: status={status}, size={size}")
@@ -139,7 +142,7 @@ def main():
                             break
                         else:
                             output_path.unlink()
-                    except:
+                    except Exception:
                         output_path.unlink()
                 else:
                     if output_path.exists():

@@ -5,6 +5,36 @@
 
 Archives Tamil Nadu government gazettes from the [Stationery and Printing Department](https://www.stationeryprinting.tn.gov.in/) website.
 
+## Project dashboard (GitHub Pages)
+
+**https://srikanthlogic.github.io/TNGazette/** — built and published to the `gh-pages`
+branch by `.github/workflows/pages.yml` (Pages source: branch `gh-pages`; no Jekyll).
+It shows, generated from `data/tngazette.db` + git history + Actions run status:
+
+- Archive coverage & availability by year (live vs Wayback-only vs dead), source-site status
+- Project activity (commits/month, contributors, recent commits)
+- Automation run status (build-time snapshot in `data.json`, refreshed live in the browser via the GitHub API)
+- Downloadable data artifacts (SQLite DB, CSV exports, report) with sizes and SHA-256 checksums
+
+It redeploys on pushes to `main` touching `site/`, `scripts/build_site.py`, or `data/`,
+after each Weekly Gazette Refresh completes, and weekly on Tuesdays. Pages source is the
+`gh-pages` branch (Settings → Pages → Deploy from a branch); scheduled automation only
+runs from the default branch, so merge `v2-rewrite` → `main` first.
+
+**Branch previews:** `.github/workflows/preview.yml` publishes a preview build of every
+non-`main` branch (and same-repo PR) to
+`https://srikanthlogic.github.io/TNGazette/preview/<branch-slug>/`
+(branch slashes become `-`), indexed at `/preview/`, and comments the URL on PRs.
+Previews carry a “preview build” banner and never overwrite production. Fork PRs
+cannot publish (read-only tokens) and get the build as an Actions artifact instead.
+
+Build it locally:
+
+```bash
+python scripts/build_site.py --out _site --no-probe   # --runs-json runs.json to embed run status
+python -m http.server -d _site 8000
+```
+
 ## What Changed in v2
 
 The 2023 effort (v1) used CSV files and a single monolithic scraper. This version is a complete rewrite:
@@ -138,6 +168,7 @@ python scraper.py export-csv  # Export DB → CSV for backward compatibility
 ├── backfill.py          # Replace/refresh years from the live site
 ├── check_404_bulk.py    # Efficient batch 404 + Wayback checker
 ├── batch_import.py      # Import from pre-downloaded HTML snapshots
+├── tests/               # Regression tests (python -m unittest discover -s tests)
 ├── download_wayback.py  # Download Wayback snapshots via CDX
 ├── tn_gazette_archiver.py  # Original v1 scraper (kept for reference)
 ├── data/
@@ -149,8 +180,17 @@ python scraper.py export-csv  # Export DB → CSV for backward compatibility
 │   ├── Gazattes_2023.csv
 │   ├── GazatteIssues.csv
 │   └── GazatteIssues_2023.csv
+├── scripts/
+│   ├── build_site.py      # Builds the GitHub Pages dashboard (_site/)
+│   └── publish_pages.sh   # Publishes _site to gh-pages branch (root or preview/<branch>/)
+├── site/
+│   ├── template.html      # Dashboard template
+│   └── assets/            # CSS + JS (live run-status refresh)
 └── .github/workflows/
-    └── refresh.yml     # Weekly automated refresh
+    ├── refresh.yml     # Weekly automated refresh (+ data artifact upload)
+    ├── pages.yml       # Publishes the dashboard (production) to gh-pages
+    ├── preview.yml     # Publishes per-branch previews under /preview/<branch>/
+    └── datasette.yml   # Publishes data/ as Datasette
 ```
 
 ## Database Schema Notes
@@ -164,6 +204,12 @@ python scraper.py export-csv  # Export DB → CSV for backward compatibility
   and removes exact duplicate gazette rows before creating the index.
 
 ## Automated Maintenance
+
+> **Note:** `refresh.yml` only runs from the default branch. The v2 rewrite
+> sits on the `v2-rewrite` branch — merge it to `main` for the weekly
+> automation to actually run (it had never run as of Dec 2026). The v1
+> workflows (`main.yml`, `workflow_updater.yml`) were removed: the v1
+> archiver would overwrite the v2 CSV exports.
 
 The GitHub Actions workflow runs weekly to:
 

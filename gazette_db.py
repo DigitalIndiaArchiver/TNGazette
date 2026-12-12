@@ -11,9 +11,14 @@ import hashlib
 import json
 import os
 import re
-from datetime import datetime, date
+from datetime import datetime, date, timezone
 from pathlib import Path
 from typing import Optional
+
+
+def now_iso() -> str:
+    """Timezone-aware UTC timestamp (datetime.utcnow() is deprecated)."""
+    return datetime.now(timezone.utc).isoformat()
 
 DATA_DIR = Path(__file__).parent / "data"
 DB_PATH = DATA_DIR / "tngazette.db"
@@ -303,7 +308,7 @@ def import_csvs(db_path: Optional[str] = None):
     """Import existing CSV files into the database."""
     conn = get_db(db_path)
     cur = conn.cursor()
-    now = datetime.utcnow().isoformat()
+    now = now_iso()
 
     # Import Extraordinary Gazettes
     csv_path = DATA_DIR / "ExtraOrdinaryGazattes.csv"
@@ -480,6 +485,49 @@ def export_csvs(db_path: Optional[str] = None):
             writer.writeheader()
             writer.writerows([dict(r) for r in rows])
         print(f"Exported {len(rows)} extraordinary gazettes")
+
+    # Export regular gazette parts (headers match import_csvs / v1 CSVs)
+    cur.execute("""
+        SELECT g.issue_date as "Date",
+               COALESCE(gi.issue_no, '') as "Issue",
+               g.part as "Part",
+               g.content as "Content",
+               g.url as "URL",
+               CASE WHEN g.http_status = 200 THEN 'False'
+                    WHEN g.http_status IS NOT NULL THEN 'True'
+                    ELSE '' END as "Deleted",
+               g.wayback_url as "Archived URL",
+               g.wayback_date as "Archived Date"
+        FROM gazettes g
+        LEFT JOIN gazette_issues gi ON g.issue_id = gi.id
+        ORDER BY g.issue_date DESC, g.part
+    """)
+    rows = cur.fetchall()
+    if rows:
+        with open(DATA_DIR / "Gazattes.csv", "w", newline="", encoding="utf-8") as f:
+            writer = csv.DictWriter(f, fieldnames=rows[0].keys())
+            writer.writeheader()
+            writer.writerows([dict(r) for r in rows])
+        print(f"Exported {len(rows)} gazettes")
+
+    # Export gazette issues ("{no} - dt. {dd-mm-yyyy}" matches import_csvs)
+    cur.execute("""
+        SELECT issue_no || ' - dt. ' ||
+               substr(issue_date, 9, 2) || '-' ||
+               substr(issue_date, 6, 2) || '-' || substr(issue_date, 1, 4)
+               as "Issue No and Date",
+               particulars as "Particulars",
+               url as "URL"
+        FROM gazette_issues
+        ORDER BY issue_date DESC, issue_no
+    """)
+    rows = cur.fetchall()
+    if rows:
+        with open(DATA_DIR / "GazatteIssues.csv", "w", newline="", encoding="utf-8") as f:
+            writer = csv.DictWriter(f, fieldnames=rows[0].keys())
+            writer.writeheader()
+            writer.writerows([dict(r) for r in rows])
+        print(f"Exported {len(rows)} gazette issues")
 
     conn.close()
 

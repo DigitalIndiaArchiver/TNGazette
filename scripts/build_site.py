@@ -450,11 +450,11 @@ def render_landing(stats, landing, artifacts, repo, branch, now):
     ymap_g = {r["year"]: r for r in stats["gazettes_by_year"]}
 
     hero = (f'<div class="herostats">'
-            f'<div><strong>{fmt(tot)}</strong> gazette documents</div>'
+            f'<div><strong>{fmt(tot)}</strong> archive entries</div>'
             f'<div><strong>{years[0]}–{years[-1]}</strong> · {len(years)} years</div>'
             f'<div><strong>{fmt(reachable)}</strong> reachable ({100.0*reachable/max(tot,1):.1f}%)</div>'
-            f'<div><strong>{fmt(ex["wayback"] + gz["wayback"])}</strong> Wayback backups</div>'
-            f'<div><strong>{fmt(ex["distinct_urls"] + gz["distinct_urls"])}</strong> distinct PDFs</div></div>')
+            f'<div><strong>{fmt(ex["wayback"] + gz["wayback"])}</strong> entries backed up on Wayback</div>'
+            f'<div><strong>{fmt(ex["distinct_urls"] + gz["distinct_urls"])}</strong> distinct PDFs (many notifications share one)</div></div>')
 
     banner = ""
     if branch and branch != "main":

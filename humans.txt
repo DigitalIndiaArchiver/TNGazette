@@ -1,0 +1,12 @@
+TN Gazette Archiver
+Independent archive of Tamil Nadu government gazettes (2008-2026).
+
+Project: https://DigitalIndiaArchiver.github.io/TNGazette/
+Repository: https://github.com/DigitalIndiaArchiver/TNGazette
+Data source: Stationery and Printing Department, Tamil Nadu
+             https://www.stationeryprinting.tn.gov.in/
+Backups: Wayback Machine (web.archive.org)
+License (code): MIT — https://opensource.org/licenses/MIT
+Cite: https://doi.org/10.5281/zenodo.7855631
+Languages: English, Tamil (தமிழ்)
+Built with: Python, SQLite, HyperFrames (launch film)

@@ -9,7 +9,9 @@ Archives Tamil Nadu government gazettes from the [Stationery and Printing Depart
 
 **https://srikanthlogic.github.io/TNGazette/** — built and published to the `gh-pages`
 branch by `.github/workflows/pages.yml` (Pages source: branch `gh-pages`; no Jekyll).
-It shows, generated from `data/tngazette.db` + git history + Actions run status:
+The homepage is the public landing page (why the archive matters, searchable index
+loaded from `search-index.json`, browse-by-year links to the source site, downloads).
+Repo management lives separately at **`/dashboard.html`**:
 
 - Archive coverage & availability by year (live vs Wayback-only vs dead), source-site status
 - Project activity (commits/month, contributors, recent commits)

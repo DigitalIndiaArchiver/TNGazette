@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TN Gazette Archiver — Tamil Nadu's gazettes, archived and searchable</title>
+<meta name="description" content="Search and download Tamil Nadu government gazette PDFs from 2008 to today — extraordinary notifications and weekly gazettes, preserved with Wayback Machine backups.">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🗞️</text></svg>">
+</head>
+<body>
+<header class="masthead landing-mast">
+  <p class="kicker">Tamil Nadu · Official publications · 2008–present</p>
+  <h1>The TN Gazette, archived<br>and finally searchable.</h1>
+  <p class="deck">Every extraordinary notification and weekly gazette published by the
+  Tamil Nadu Stationery &amp; Printing Department — collected, link-checked, backed up,
+  and free to download.</p>
+  <p class="cta-row">
+    <a class="button" href="#search">Search the archive</a>
+    <a class="button ghost" href="#browse">Browse by year</a>
+    <a class="button ghost" href="#data">Download the data</a>
+  </p>
+  __HERO_STATS__
+  __BRANCH_BANNER__
+</header>
+
+<main>
+  <section id="why">
+    <h2>Why this archive exists</h2>
+    <div class="grid3">
+      <div class="card">
+        <h3>📜 The legal record</h3>
+        <p>The gazette is where government action becomes official: laws, orders,
+        land-acquisition notices, name and religion changes, company notices and
+        appointments all take effect once published. If it happened officially in
+        Tamil Nadu, it is in here.</p>
+      </div>
+      <div class="card">
+        <h3>🌐 Links that disappear</h3>
+        <p>Department websites get redesigned and old PDFs vanish — hundreds of
+        links in this archive already return “not found”. We keep a Wayback Machine
+        backup for every document we can, so a dead link is rarely a lost record.</p>
+      </div>
+      <div class="card">
+        <h3>🔓 Open by default</h3>
+        <p>Public records should be usable records. The whole archive — database
+        and spreadsheets — is downloadable free, for citizens checking a notice,
+        journalists, researchers, and anyone building on open data.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="search">
+    <h2>Search the archive</h2>
+    <p>Try a name, place, department, issue number or keyword — e.g. <em>“land acquisition”</em>,
+    <em>“name change”</em>, or a G.O. number. Results link to the live document on the
+    government site, or to its archived copy when the original is gone.</p>
+    <div class="card search-card">
+      <label class="visually-hidden" for="q">Search gazettes</label>
+      <input id="q" type="search" autocomplete="off"
+             placeholder="Search 20,000+ gazette entries…">
+      <p class="small" id="search-status">The search index loads on first keystroke.</p>
+      <div id="results" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <section id="browse">
+    <h2>Browse by year</h2>
+    <p class="small">Each year links to the official listing on the source website,
+    where you can open the original PDFs issue by issue.</p>
+    __YEAR_CARDS__
+  </section>
+
+  <section id="inside">
+    <h2>What's inside</h2>
+    __TYPE_CARDS__
+    <div class="grid2">
+      <div class="card">
+        <h3>Most common departments</h3>
+        __CATEGORIES__
+      </div>
+      <div class="card">
+        <h3>Recently added examples</h3>
+        __SAMPLES__
+      </div>
+    </div>
+  </section>
+
+  <section id="data">
+    <h2>Download the data</h2>
+    <p>For offline searching, analysis or reuse. The SQLite database is the complete
+    archive (best with a free SQLite browser); the CSVs open in any spreadsheet.</p>
+    __DOWNLOADS__
+    <p class="small">Cite: <em>TN Gazette Archiver</em> —
+      <a href="https://doi.org/10.5281/zenodo.7855631">doi:10.5281/zenodo.7855631</a>.
+      Documents themselves are published by the Government of Tamil Nadu.</p>
+  </section>
+
+  <section id="about">
+    <h2>About &amp; honesty box</h2>
+    <p>This is an independent archiving project, not a government website. Documents
+    are published by the <a href="https://www.stationeryprinting.tn.gov.in/">Stationery
+    &amp; Printing Department, Tamil Nadu</a>; we collect their links, check that they
+    still work (__DATA_AS_OF__), and preserve backups when they don't. A small number
+    of documents are currently unreachable everywhere — we keep looking.</p>
+  </section>
+</main>
+
+<footer>
+  <p>TN Gazette Archiver · MIT-licensed code ·
+     <a href="https://www.stationeryprinting.tn.gov.in/">Source: stationeryprinting.tn.gov.in</a> ·
+     <a href="__REPO_URL__">GitHub repository</a></p>
+  <p class="small">Maintainers: <a href="dashboard.html">project status dashboard</a>
+     (activity, automation runs, checksums) · Page generated __GENERATED_DATE__</p>
+</footer>
+
+<script src="assets/landing.js"></script>
+</body>
+</html>

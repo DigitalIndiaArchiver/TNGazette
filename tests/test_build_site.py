@@ -54,6 +54,7 @@ class TestBuildSite(unittest.TestCase):
             self.assertIn("Coverage by year", dash)
             self.assertIn("Data artifacts", dash)
             self.assertIn("tngazette.db", dash)
+            self.assertNotIn("Data last URL-checked —", dash)  # em-dash sort bug regression
 
             index = json.loads((out / "search-index.json").read_text(encoding="utf-8"))
             self.assertGreater(len(index), 15000)

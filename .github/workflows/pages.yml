@@ -1,0 +1,73 @@
+name: Deploy GitHub Pages
+
+# Builds the project dashboard and publishes it to the `gh-pages` branch
+# (Pages source: branch, so branch previews can live alongside production
+# at /preview/<branch-slug>/ — see preview.yml).
+# Site: https://srikanthlogic.github.io/TNGazette/
+#
+# Triggers: push to main (site/data paths), completion of the Weekly
+# Gazette Refresh, weekly schedule (safety net; note bot-token pushes do
+# not trigger `push` workflows, hence workflow_run/schedule), manual.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "site/**"
+      - "scripts/build_site.py"
+      - "scripts/publish_pages.sh"
+      - "gazette_db.py"
+      - "data/**"
+      - ".github/workflows/pages.yml"
+  schedule:
+    - cron: "0 0 * * 2"  # Tuesdays 00:00 UTC (after Monday refresh)
+  workflow_dispatch:
+  workflow_run:
+    workflows: ["Weekly Gazette Refresh"]
+    types: [completed]
+    branches: [main]
+
+permissions:
+  contents: write
+  actions: read
+
+concurrency:
+  group: pages-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # full history for the activity charts
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Initialize database from CSVs
+        run: |
+          python scraper.py init
+          python scraper.py import-csv || true
+
+      - name: Snapshot Actions run status
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh api "repos/${GITHUB_REPOSITORY}/actions/runs?per_page=30" > runs.json \
+            || echo '{"workflow_runs": []}' > runs.json
+          python -c "import json; d=json.load(open('runs.json')); print(f\"runs snapshot: {len(d.get('workflow_runs', []))}\")"
+
+      - name: Build site
+        run: python scripts/build_site.py --out _site --runs-json runs.json
+
+      - name: Publish to gh-pages branch (production root)
+        run: bash scripts/publish_pages.sh _site ""

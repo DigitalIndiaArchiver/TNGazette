@@ -1,0 +1,102 @@
+name: Deploy branch preview
+
+# Publishes a preview build of the dashboard to
+# https://srikanthlogic.github.io/TNGazette/preview/<branch-slug>/
+# for every non-main branch push and same-repo pull request.
+# Fork PRs get the build as a downloadable Actions artifact instead
+# (their tokens are read-only, so they cannot publish to gh-pages).
+# Preview builds are marked with a banner by scripts/build_site.py.
+
+on:
+  push:
+    branches-ignore: [main, gh-pages]
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: write
+  pull-requests: write
+  actions: read
+
+concurrency:
+  group: preview-${{ github.head_ref || github.ref_name }}
+  cancel-in-progress: true
+
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Resolve branch slug
+        id: slug
+        run: |
+          BRANCH="${{ github.head_ref || github.ref_name }}"
+          SLUG=$(printf '%s' "$BRANCH" | sed 's#[^A-Za-z0-9._-]#-#g; s/^-*//; s/\.*$//')
+          echo "branch=$BRANCH" >> "$GITHUB_OUTPUT"
+          echo "slug=$SLUG" >> "$GITHUB_OUTPUT"
+          echo "Branch: $BRANCH -> preview/$SLUG/"
+
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: ${{ github.head_ref || github.ref_name }}
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Initialize database from CSVs
+        run: |
+          python scraper.py init
+          python scraper.py import-csv || true
+
+      - name: Snapshot Actions run status
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh api "repos/${GITHUB_REPOSITORY}/actions/runs?per_page=30" > runs.json \
+            || echo '{"workflow_runs": []}' > runs.json
+
+      - name: Build preview site
+        run: python scripts/build_site.py --out _site --runs-json runs.json
+
+      - name: Upload preview build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: preview-${{ steps.slug.outputs.slug }}
+          path: _site
+          retention-days: 14
+          if-no-files-found: error
+
+      - name: Publish preview to gh-pages branch
+        if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
+        env:
+          PREVIEW_SLUG: ${{ steps.slug.outputs.slug }}
+        run: bash scripts/publish_pages.sh _site "preview/$PREVIEW_SLUG"
+
+      - name: Comment preview URL on PR
+        if: >-
+          github.event_name == 'pull_request' &&
+          github.event.pull_request.head.repo.full_name == github.repository
+        uses: actions/github-script@v7
+        env:
+          PREVIEW_URL: https://srikanthlogic.github.io/TNGazette/preview/${{ steps.slug.outputs.slug }}/
+        with:
+          script: |
+            const marker = '<!-- tngazette-branch-preview -->';
+            const body = `${marker}\n🔍 **Branch preview:** ${process.env.PREVIEW_URL}\n\nBuilt from \`${context.payload.pull_request.head.ref}\` — production deploys from \`main\` after merge.`;
+            const { owner, repo } = context.repo;
+            const issue_number = context.payload.pull_request.number;
+            const comments = await github.paginate(github.rest.issues.listComments, { owner, repo, issue_number });
+            const existing = comments.find(c => c.user?.type === 'Bot' && c.body?.includes(marker));
+            if (existing) {
+              await github.rest.issues.updateComment({ owner, repo, comment_id: existing.id, body });
+            } else {
+              await github.rest.issues.createComment({ owner, repo, issue_number, body });
+            }

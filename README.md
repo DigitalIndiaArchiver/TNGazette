@@ -11,6 +11,7 @@ Archives Tamil Nadu government gazettes from the [Stationery and Printing Depart
 
 ▶ **[Watch the 49-second launch film](docs/launch-video.mp4)** (MP4, 12 MB) — why the
 archive exists, live search in action, and the numbers behind 19 years of gazettes.
+தமிழ் பதிப்பு: **[தமிழ் வீடியோவைப் பாருங்கள்](docs/launch-video-ta.mp4)** (Tamil version, 70s, MP4)
 
 ## Project dashboard (GitHub Pages)
 

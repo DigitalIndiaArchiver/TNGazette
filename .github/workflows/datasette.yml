@@ -33,6 +33,11 @@ jobs:
       - name: Install Datasette
         run: pip install "datasette>=1.0a0"
 
+      - name: Initialize database from CSVs
+        run: |
+          python scraper.py init
+          python scraper.py import-csv || true
+
       - name: Inspect database
         run: |
           datasette inspect data/tngazette.db > inspect.json

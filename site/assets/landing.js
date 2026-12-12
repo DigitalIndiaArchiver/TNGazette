@@ -8,6 +8,29 @@
   var yearFilter = document.getElementById('year-filter');
   var status = document.getElementById('search-status');
   var results = document.getElementById('results');
+  var INDEX_URL = (document.querySelector('meta[name="index-url"]') || {}).content || 'search-index.json';
+  var L = document.documentElement.lang === 'ta' ? {
+    loading: 'தேடல் குறியீடு ஏற்றப்படுகிறது…',
+    loaded: ' உள்ளீடுகள் ஏற்றப்பட்டன. தட்டச்சு செய்யத் தொடங்குங்கள்.',
+    fail: 'தேடல் குறியீட்டை ஏற்ற முடியவில்லை — கீழே உள்ள பதிவிறக்கங்களை முயற்சிக்கவும்.',
+    nomatchPre: 'எந்தப் பொருத்தமும் இல்லை: “',
+    nomatch: '” — குறைவான அல்லது வேறு சொற்களை, அல்லது வேறு ஆண்டை முயற்சிக்கவும்.',
+    _unused: 'க்கு எந்தப் பொருத்தமும் இல்லை. குறைவான அல்லது வேறு சொற்களை, அல்லது வேறு ஆண்டை முயற்சிக்கவும்.',
+    matches: ' பொருத்தங்கள் — முதல் ',
+    showing: ' காட்டப்படுகின்றன.',
+    archived: 'காப்புப் பிரதி',
+    issue: 'இதழ் '
+  } : {
+    loading: 'Loading search index…',
+    loaded: ' entries loaded. Start typing.',
+    fail: 'Search index could not be loaded — try the downloads below instead.',
+    nomatchPre: 'No matches for “',
+    nomatch: '”. Try fewer, different words, or another year.',
+    matches: ' matches — showing first ',
+    showing: '.',
+    archived: 'archived copy',
+    issue: 'Issue '
+  };
   if (!input || !results) return;
   var index = null, loading = null, timer = null;
 
@@ -19,16 +42,16 @@
   function load() {
     if (index) return Promise.resolve(index);
     if (!loading) {
-      status.textContent = 'Loading search index…';
-      loading = fetch('search-index.json').then(function (r) {
+      status.textContent = L.loading;
+      loading = fetch(INDEX_URL).then(function (r) {
         if (!r.ok) throw new Error(r.status);
         return r.json();
       }).then(function (data) {
         index = data;
-        status.textContent = index.length.toLocaleString() + ' entries loaded. Start typing.';
+        status.textContent = index.length.toLocaleString() + L.loaded;
         return index;
       }).catch(function () {
-        status.textContent = 'Search index could not be loaded — try the downloads below instead.';
+        status.textContent = L.fail;
         loading = null;
         throw new Error('load failed');
       });
@@ -38,16 +61,16 @@
   function render(list, query) {
     if (!query) { results.innerHTML = ''; return; }
     if (!list.length) {
-      results.innerHTML = '<p class="small">No matches for “' + esc(query) + '”. Try fewer, different words, or another year.</p>';
+      results.innerHTML = '<p class="small">' + L.nomatchPre + esc(query) + L.nomatch + '</p>';
       return;
     }
     var shown = list.slice(0, 50);
-    status.textContent = list.length.toLocaleString() + ' matches — showing first ' + shown.length + '.';
+    status.textContent = list.length.toLocaleString() + L.matches + shown.length + L.showing;
     results.innerHTML = '<ul class="search-results">' + shown.map(function (r) {
       var href = r.w && !r.u ? r.w : r.u;
-      var note = r.w && !r.u ? 'archived copy' : '';
-      return '<li><a href="' + esc(href) + '" target="_blank" rel="noopener">' + esc(r.t || ('Issue ' + r.i)) + '</a>' +
-        ' <span class="small">Issue ' + esc(r.i) + ' · ' + esc(r.d) + ' · ' + esc(r.k) + (note ? ' · ' + note : '') + '</span></li>';
+      var note = r.w && !r.u ? L.archived : '';
+      return '<li><a href="' + esc(href) + '" target="_blank" rel="noopener">' + esc(r.t || (L.issue + r.i)) + '</a>' +
+        ' <span class="small">' + L.issue + esc(r.i) + ' · ' + esc(r.d) + ' · ' + esc(r.k) + (note ? ' · ' + note : '') + '</span></li>';
     }).join('') + '</ul>';
   }
   function runSearch() {
@@ -55,7 +78,7 @@
     var year = yearFilter ? yearFilter.value : '';
     if (!q && !year) {
       results.innerHTML = '';
-      if (index) status.textContent = index.length.toLocaleString() + ' entries loaded. Start typing.';
+      if (index) status.textContent = index.length.toLocaleString() + L.loaded;
       return;
     }
     load().then(function (data) {

@@ -439,7 +439,7 @@ def render(stats, activity, runs, artifacts, art_bytes, repo, branch, probe, now
     }
 
 
-def render_landing(stats, landing, artifacts, repo, branch, now):
+def render_landing(stats, landing, artifacts, repo, branch, now, lang="en"):
     """End-user homepage: what this is, why it matters, browse + download."""
     import base64 as _b64
     ex, gz = stats["extraordinary"], stats["gazettes"]
@@ -449,16 +449,31 @@ def render_landing(stats, landing, artifacts, repo, branch, now):
     ymap_e = {r["year"]: r for r in stats["extraordinary_by_year"]}
     ymap_g = {r["year"]: r for r in stats["gazettes_by_year"]}
 
+    L = {
+        "en": dict(entries="archive entries", years="years", reachable="reachable",
+                   backed="entries backed up on Wayback",
+                   distinct="distinct PDFs (many notifications share one)",
+                   banner_pre="Preview build from branch", banner_post="of the archive site.",
+                   entries_word="entries", extra_link="Extraordinary listings ↗",
+                   gaz_link="Weekly gazettes ↗"),
+        "ta": dict(entries="காப்பக உள்ளீடுகள்", years="ஆண்டுகள்", reachable="அணுகக்கூடியவை",
+                   backed="Wayback-இல் காப்புப்பிரதி உள்ள உள்ளீடுகள்",
+                   distinct="வெவ்வேறு PDFகள் (பல அறிவிப்புகள் ஒரே PDF-ஐப் பகிரும்)",
+                   banner_pre="முன்னோட்டக் கிளை", banner_post="-இலிருந்து உருவாக்கப்பட்டது.",
+                   entries_word="உள்ளீடுகள்", extra_link="அசாதாரண அறிவிப்புகள் ↗",
+                   gaz_link="வாராந்திர அரசிதழ்கள் ↗"),
+    }[lang]
+
     hero = (f'<div class="herostats">'
-            f'<div><strong>{fmt(tot)}</strong> archive entries</div>'
-            f'<div><strong>{years[0]}–{years[-1]}</strong> · {len(years)} years</div>'
-            f'<div><strong>{fmt(reachable)}</strong> reachable ({100.0*reachable/max(tot,1):.1f}%)</div>'
-            f'<div><strong>{fmt(ex["wayback"] + gz["wayback"])}</strong> entries backed up on Wayback</div>'
-            f'<div><strong>{fmt(ex["distinct_urls"] + gz["distinct_urls"])}</strong> distinct PDFs (many notifications share one)</div></div>')
+            f'<div><strong>{fmt(tot)}</strong> {L["entries"]}</div>'
+            f'<div><strong>{years[0]}–{years[-1]}</strong> · {len(years)} {L["years"]}</div>'
+            f'<div><strong>{fmt(reachable)}</strong> {L["reachable"]} ({100.0*reachable/max(tot,1):.1f}%)</div>'
+            f'<div><strong>{fmt(ex["wayback"] + gz["wayback"])}</strong> {L["backed"]}</div>'
+            f'<div><strong>{fmt(ex["distinct_urls"] + gz["distinct_urls"])}</strong> {L["distinct"]}</div></div>')
 
     banner = ""
     if branch and branch != "main":
-        banner = (f'<p class="banner">Preview build from branch <code>{esc(branch)}</code> of the archive site.</p>')
+        banner = (f'<p class="banner">{L["banner_pre"]} <code>{esc(branch)}</code> {L["banner_post"]}</p>')
 
     ycards = []
     for y in years:
@@ -466,11 +481,11 @@ def render_landing(stats, landing, artifacts, repo, branch, now):
         b64 = _b64.b64encode(str(y).encode()).decode()
         ycards.append(
             f'<div class="yearcard"><div class="y">{y}</div>'
-            f'<div class="small">{fmt((e.get("total") or 0) + (g.get("total") or 0))} entries</div>'
+            f'<div class="small">{fmt((e.get("total") or 0) + (g.get("total") or 0))} {L["entries_word"]}</div>'
             f'<a href="https://www.stationeryprinting.tn.gov.in/extra_ordinary_lists.php?id={b64}" '
-            f'target="_blank" rel="noopener">Extraordinary listings ↗</a>'
+            f'target="_blank" rel="noopener">{L["extra_link"]}</a>'
             f'<a href="https://www.stationeryprinting.tn.gov.in/Gazette_Publications_2008.php?id={b64}" '
-            f'target="_blank" rel="noopener">Weekly gazettes ↗</a></div>')
+            f'target="_blank" rel="noopener">{L["gaz_link"]}</a></div>')
     year_cards = f'<div class="years">{"".join(ycards)}</div>'
 
     def best_url(r):
@@ -485,23 +500,35 @@ def render_landing(stats, landing, artifacts, repo, branch, now):
                          for d in landing["departments"]) or "<li>—</li>"
     categories_html = f'<ul class="search-results">{dept_items}</ul>'
 
-    type_cards = (
-        f'<div class="grid3">'
-        f'<div class="card"><h3>Extraordinary gazettes</h3><p><strong>{fmt(ex["total"])}</strong> notifications and orders '
-        f'published outside the weekly cycle — appointments, rules, land and company notices. '
-        f'{fmt(ex["live"])} links live today, the rest backed up where possible.</p></div>'
-        f'<div class="card"><h3>Weekly gazettes</h3><p><strong>{fmt(gz["total"])}</strong> section-level documents '
-        f'across <strong>{fmt(stats["gazette_issues_total"])}</strong> weekly issues — the routine official record '
-        f'of government departments, courts and local bodies.</p></div>'
-        f'<div class="card"><h3>And every link, checked</h3><p>Each document link is periodically verified '
-        f'against the source site and the Wayback Machine, so you can tell at a glance '
-        f'whether a document is live, archived, or lost.</p></div></div>')
+    if lang == "ta":
+        type_cards = (
+            f'<div class="grid3">'
+            f'<div class="card"><h3>அசாதாரண அரசிதழ்கள்</h3><p>வாராந்திர சுழற்சிக்கு வெளியே வெளியிடப்பட்ட <strong>{fmt(ex["total"])}</strong> அறிவிப்புகளும் உத்தரவுகளும் — நியமனங்கள், விதிகள், நிலம் மற்றும் நிறுவன அறிவிப்புகள். இன்று {fmt(ex["live"])} இணைப்புகள் நேரடியாக உள்ளன.</p></div>'
+            f'<div class="card"><h3>வாராந்திர அரசிதழ்கள்</h3><p><strong>{fmt(stats["gazette_issues_total"])}</strong> வாராந்திர இதழ்களில் <strong>{fmt(gz["total"])}</strong> பிரிவு நிலை ஆவணங்கள் — அரசுத் துறைகள், நீதிமன்றங்கள் மற்றும் உள்ளாட்சி அமைப்புகளின் வழக்கமான அதிகாரப்பூர்வ பதிவு.</p></div>'
+            f'<div class="card"><h3>ஒவ்வொரு இணைப்பும் சரிபார்க்கப்பட்டது</h3><p>ஒவ்வொரு ஆவண இணைப்பும் மூலத் தளத்திலும் Wayback Machine-இலும் காலமுறையில் சரிபார்க்கப்படுகிறது — ஆவணம் நேரடியாக உள்ளதா, காப்பகத்தில் உள்ளதா, அல்லது தொலைந்ததா என்பதை ஒரே பார்வையில் அறியலாம்.</p></div></div>')
+    else:
+        type_cards = (
+            f'<div class="grid3">'
+            f'<div class="card"><h3>Extraordinary gazettes</h3><p><strong>{fmt(ex["total"])}</strong> notifications and orders '
+            f'published outside the weekly cycle — appointments, rules, land and company notices. '
+            f'{fmt(ex["live"])} links live today, the rest backed up where possible.</p></div>'
+            f'<div class="card"><h3>Weekly gazettes</h3><p><strong>{fmt(gz["total"])}</strong> section-level documents '
+            f'across <strong>{fmt(stats["gazette_issues_total"])}</strong> weekly issues — the routine official record '
+            f'of government departments, courts and local bodies.</p></div>'
+            f'<div class="card"><h3>And every link, checked</h3><p>Each document link is periodically verified '
+            f'against the source site and the Wayback Machine, so you can tell at a glance '
+            f'whether a document is live, archived, or lost.</p></div></div>')
 
     dl_desc = {
         "tngazette.db": "The complete archive in one file. Open with a free SQLite browser, or query it with Python/SQL.",
         "ExtraOrdinaryGazattes.csv": "Extraordinary gazettes as a spreadsheet. Includes subject, department and live/Wayback links.",
         "Gazattes.csv": "Weekly gazette sections as a spreadsheet, with dates, parts and links.",
         "GazatteIssues.csv": "Index of weekly issues with publication dates.",
+    } if lang == "en" else {
+        "tngazette.db": "முழுக் காப்பகமும் ஒரே கோப்பில். இலவச SQLite உலாவியில் திறக்கவும், அல்லது Python/SQL மூலம் வினவவும்.",
+        "ExtraOrdinaryGazattes.csv": "அசாதாரண அரசிதழ்கள் விரிதாளாக. தலைப்பு, துறை மற்றும் நேரடி/Wayback இணைப்புகள் உட்பட.",
+        "Gazattes.csv": "வாராந்திர அரசிதழ் பிரிவுகள் விரிதாளாக, தேதிகள், பகுதிகள் மற்றும் இணைப்புகளுடன்.",
+        "GazatteIssues.csv": "வெளியீட்டுத் தேதிகளுடன் வாராந்திர இதழ்களின் குறியீடு.",
     }
     dl_cards = []
     for a in artifacts:
@@ -525,7 +552,133 @@ def render_landing(stats, landing, artifacts, repo, branch, now):
         "__DOWNLOADS__": downloads_html,
         "__DATA_AS_OF__": f"last checked {esc(data_as_of)}",
         "__YEAR_OPTIONS__": "".join(f'<option value="{y}">{y}</option>' for y in sorted(years, reverse=True)),
+        "__TOTAL_ENTRIES__": fmt(tot),
+        "__DISTINCT_PDFS__": fmt(ex["distinct_urls"] + gz["distinct_urls"]),
+        "__YEARS_RANGE__": f"{years[0]}–{years[-1]}",
     }
+
+
+def write_seo_files(out, stats, repo, now):
+    """AEO/discovery files: llms.txt, llms-full.txt, robots.txt, sitemap.xml,
+    humans.txt and .well-known/security.txt (RFC 9116)."""
+    ex, gz = stats["extraordinary"], stats["gazettes"]
+    tot = ex["total"] + gz["total"]
+    distinct = ex["distinct_urls"] + gz["distinct_urls"]
+    reachable = ex["reachable"] + gz["reachable"]
+    wb_rows = ex["wayback"] + gz["wayback"]
+    owner = repo.split("/")[0] if "/" in repo else "srikanthlogic"
+    site = f"https://{owner}.github.io/TNGazette/"
+    ymap_e = {r["year"]: r for r in stats["extraordinary_by_year"]}
+    ymap_g = {r["year"]: r for r in stats["gazettes_by_year"]}
+    year_rows = "\n".join(
+        f"| {y} | {(ymap_e.get(y, {}).get('total') or 0) + (ymap_g.get(y, {}).get('total') or 0)} |"
+        for y in stats["years"])
+
+    (out / "llms.txt").write_text(f"""# TN Gazette Archiver
+
+> A free, searchable archive of Tamil Nadu government gazettes (2008-2026), published by the Stationery and Printing Department of Tamil Nadu. {fmt(tot)} entries ({fmt(distinct)} distinct PDFs); {fmt(reachable)} reachable ({100.0*reachable/max(tot,1):.1f}%) live or via the Wayback Machine; {fmt(wb_rows)} entries backed up on the Wayback Machine. Bilingual: English and Tamil (தமிழ்).
+
+## Pages
+
+- [Homepage (English)]({site}): what this is, why it matters, search, browse by year, downloads
+- [Homepage (Tamil / தமிழ்)]({site}ta/): same content in Tamil
+- [Project dashboard]({site}dashboard.html): coverage by year, availability, automation runs, artifact checksums
+- [GitHub repository](https://github.com/{repo}): source code, workflows, issues
+
+## Data downloads
+
+- [SQLite database (complete archive)]({site}artifacts/tngazette.db)
+- [Extraordinary gazettes CSV]({site}artifacts/ExtraOrdinaryGazattes.csv)
+- [Weekly gazettes CSV]({site}artifacts/Gazattes.csv)
+- [Gazette issues CSV]({site}artifacts/GazatteIssues.csv)
+- [Machine-readable stats (JSON)]({site}data.json)
+- [Search index JSON]({site}search-index.json)
+
+## Search API (client-side)
+
+The homepage search accepts deep links: `{site}?q=land+acquisition` and `{site}?q=name+change&year=2025`. The index at search-index.json contains one record per entry with issue number, date, title/subject, department/part and the live (or Wayback) document URL.
+
+## Citation
+
+TN Gazette Archiver — https://doi.org/10.5281/zenodo.7855631 — Documents are published by the Government of Tamil Nadu; code is MIT licensed. This is an independent archive, not an official government website.
+""", encoding="utf-8")
+
+    (out / "llms-full.txt").write_text(f"""# TN Gazette Archiver — full reference
+
+## What this is
+An independent, free archive of Tamil Nadu government gazettes (2008-2026) from the Stationery and Printing Department (https://www.stationeryprinting.tn.gov.in/). It collects extraordinary notifications (12,165 entries) and weekly gazette sections (8,183 entries) — {fmt(tot)} entries in total mapping to {fmt(distinct)} distinct PDFs (many notifications share one PDF). {fmt(reachable)} entries ({100.0*reachable/max(tot,1):.1f}%) are reachable live or via the Wayback Machine; {fmt(wb_rows)} entries have a Wayback backup. Bilingual homepage: English at {site} and Tamil at {site}ta/.
+
+## Coverage by year (total entries per year)
+| Year | Entries |
+|---|---|
+{year_rows}
+
+## Database schema (data/tngazette.db, SQLite)
+- extraordinary(id, issue_no, issue_date, gazette_number, category, department, subject, notification_no, uid, url, url_source, http_status, last_checked, wayback_url, wayback_date, first_seen, last_seen, notes) — uid is a content hash; many rows can share one url/PDF.
+- gazettes(id, issue_id, part, content, url, url_source, issue_date, year, http_status, last_checked, wayback_url, wayback_date, first_seen, last_seen, notes)
+- gazette_issues(id, year, issue_no, issue_date, particulars, url)
+http_status: 200 = live on source, 404 = dead at source, -1 = source unreachable at check time, NULL = unchecked. A dead row may still be reachable via wayback_url.
+
+## Frequently asked questions
+- What is this? A free independent archive of Tamil Nadu gazettes, 2008-2026.
+- How many documents? {fmt(tot)} entries, {fmt(distinct)} distinct PDFs, {len(stats['years'])} years.
+- How do I search? Homepage search box (by name, place, department, issue or keyword), year filter, or deep links like {site}?q=land+acquisition
+- How do I download? SQLite DB and CSVs under {site}artifacts/ ; see llms.txt.
+- Is it official? No — independent preservation project; documents are published by the Government of Tamil Nadu.
+- How do I cite? DOI 10.5281/zenodo.7855631 (https://doi.org/10.5281/zenodo.7855631).
+""", encoding="utf-8")
+
+    (out / "robots.txt").write_text(f"""# TN Gazette Archiver — AI crawlers welcome.
+User-agent: *
+Allow: /
+User-agent: GPTBot
+Allow: /
+User-agent: ChatGPT-User
+Allow: /
+User-agent: ClaudeBot
+Allow: /
+User-agent: Google-Extended
+Allow: /
+User-agent: PerplexityBot
+Allow: /
+User-agent: CCBot
+Allow: /
+User-agent: Applebot-Extended
+Allow: /
+Sitemap: {site}sitemap.xml
+""", encoding="utf-8")
+
+    lastmod = now.strftime("%Y-%m-%d")
+    urls = "".join(
+        f"  <url><loc>{site}{loc}</loc><lastmod>{lastmod}</lastmod></url>\n"
+        for loc in ("", "ta/", "dashboard.html"))
+    (out / "sitemap.xml").write_text(
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + urls + "</urlset>\n",
+        encoding="utf-8")
+
+    wk = out / ".well-known"
+    wk.mkdir(parents=True, exist_ok=True)
+    expires = (now + timedelta(days=365)).strftime("%Y-%m-%d")
+    (wk / "security.txt").write_text(
+        f"Contact: https://github.com/{repo}/security/advisories/new\n"
+        f"Expires: {expires}T00:00:00Z\n"
+        f"Canonical: {site}.well-known/security.txt\n"
+        "Preferred-Languages: en, ta\n", encoding="utf-8")
+
+    (out / "humans.txt").write_text(f"""TN Gazette Archiver
+Independent archive of Tamil Nadu government gazettes (2008-2026).
+
+Project: {site}
+Repository: https://github.com/{repo}
+Data source: Stationery and Printing Department, Tamil Nadu
+             https://www.stationeryprinting.tn.gov.in/
+Backups: Wayback Machine (web.archive.org)
+License (code): MIT — https://opensource.org/licenses/MIT
+Cite: https://doi.org/10.5281/zenodo.7855631
+Languages: English, Tamil (தமிழ்)
+Built with: Python, SQLite, HyperFrames (launch film)
+""", encoding="utf-8")
 
 
 def detect_repo(explicit=None):
@@ -609,12 +762,22 @@ def main(argv=None):
     for k, v in render_landing(stats, landing, artifacts, repo, branch, now).items():
         landing_page = landing_page.replace(k, v)
     (out / "index.html").write_text(landing_page, encoding="utf-8")
+
+    # Tamil landing page at /ta/ (same data, localized generated strings).
+    ta_template = (ROOT / "site" / "landing.ta.html").read_text(encoding="utf-8")
+    ta_page = ta_template
+    for k, v in render_landing(stats, landing, artifacts, repo, branch, now, lang="ta").items():
+        ta_page = ta_page.replace(k, v)
+    (out / "ta").mkdir(parents=True, exist_ok=True)
+    (out / "ta" / "index.html").write_text(ta_page, encoding="utf-8")
+    payload["languages"] = ["en", "ta"]
     (out / "search-index.json").write_text(
         json.dumps(landing["search_index"], separators=(",", ":"), ensure_ascii=False),
         encoding="utf-8")
 
     (out / ".nojekyll").write_text("", encoding="utf-8")  # serve as-is, no Jekyll processing
     (out / "data.json").write_text(json.dumps(payload, indent=2), encoding="utf-8")
+    write_seo_files(out, stats, repo, now)
     assets = out / "assets"
     assets.mkdir(exist_ok=True)
     for name in ("style.css", "app.js", "landing.js"):

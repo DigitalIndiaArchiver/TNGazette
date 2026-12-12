@@ -45,8 +45,8 @@ WORKFLOWS = [
      "Scrapes new gazettes, checks URLs, exports CSVs, commits data/."),
     ("Deploy GitHub Pages (this site)", "pages.yml", "On data push / after refresh / Tuesdays 00:00 UTC + manual",
      "Rebuilds this dashboard from the DB, git history and run status."),
-    ("Deploy Datasette", "datasette.yml", "Push to main",
-     "Publishes data/ as a browsable Datasette instance."),
+    ("Datasette check", "datasette.yml", "Push to main (data/)",
+     "Validates the DB loads/serves in Datasette (`datasette serve data/tngazette.db` locally)."),
 ]
 
 

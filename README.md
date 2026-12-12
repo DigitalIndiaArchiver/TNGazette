@@ -190,7 +190,7 @@ python scraper.py export-csv  # Export DB → CSV for backward compatibility
     ├── refresh.yml     # Weekly automated refresh (+ data artifact upload)
     ├── pages.yml       # Publishes the dashboard (production) to gh-pages
     ├── preview.yml     # Publishes per-branch previews under /preview/<branch>/
-    └── datasette.yml   # Publishes data/ as Datasette
+    └── datasette.yml   # Validates data/ DB in Datasette (inspect + serve smoke test)
 ```
 
 ## Database Schema Notes

@@ -312,26 +312,23 @@ def construct_extraordinary_url(
     if era is None:
         era = "auto"
 
-    if era == "auto" or era == "2023+":
+    if era == "2023+" or (era == "auto" and year >= 2023):
         # 2023+ format with year suffix
         urls.append(f"{base}/{issue_no}_Ex_{part_upper}_{section_lower}_{year}.pdf")
         # Also try with Ex-P prefix (some extraordinary parts)
         urls.append(f"{base}/{issue_no}_Ex_P_{part_upper}_{section_lower}_{year}.pdf")
 
-    if era == "auto" or era == "2017-2022":
-        if year <= 2022:
-            urls.append(f"{base}/{issue_no}_Ex_{part_upper}_{section_lower}.pdf")
-            urls.append(f"{base}/{issue_no}_Ex_P_{part_upper}_{section_lower}.pdf")
+    if era == "2017-2022" or (era == "auto" and 2017 <= year <= 2022):
+        urls.append(f"{base}/{issue_no}_Ex_{part_upper}_{section_lower}.pdf")
+        urls.append(f"{base}/{issue_no}_Ex_P_{part_upper}_{section_lower}.pdf")
 
-    if era == "auto" or era == "2009-2016":
-        if year <= 2016:
-            urls.append(f"{base}/{issue_no}-Ex-{part_upper}-{section_lower}.pdf")
-            urls.append(f"{base}/{issue_no}-Ex-P-{part_upper}-{section_lower}.pdf")
+    if era == "2009-2016" or (era == "auto" and 2009 <= year <= 2016):
+        urls.append(f"{base}/{issue_no}-Ex-{part_upper}-{section_lower}.pdf")
+        urls.append(f"{base}/{issue_no}-Ex-P-{part_upper}-{section_lower}.pdf")
 
-    if era == "auto" or era == "2008":
-        if year <= 2009:
-            urls.append(f"{base}/{issue_no}-Ex-{part_upper}-{section_lower}.pdf")
-            urls.append(f"{base}/{issue_no}-P-{part_upper}-{section_lower}.pdf")
+    if era == "2008" or (era == "auto" and year <= 2008):
+        urls.append(f"{base}/{issue_no}-Ex-{part_upper}-{section_lower}.pdf")
+        urls.append(f"{base}/{issue_no}-P-{part_upper}-{section_lower}.pdf")
 
     return urls
 
@@ -358,19 +355,16 @@ def construct_gazette_url(
     if era is None:
         era = "auto"
 
-    if era == "auto" or era == "2023+":
+    if era == "2023+" or (era == "auto" and year >= 2023):
         urls.append(f"{base}/{issue_no}_{part_upper}_{section_lower}_{year}.pdf")
 
-    if era == "auto" or era == "2017-2022":
-        if year <= 2022:
-            urls.append(f"{base}/{issue_no}_{part_upper}_{section_lower}.pdf")
+    if era == "2017-2022" or (era == "auto" and 2017 <= year <= 2022):
+        urls.append(f"{base}/{issue_no}_{part_upper}_{section_lower}.pdf")
 
-    if era == "auto" or era == "2008-2016":
-        if year <= 2016:
-            urls.append(f"{base}/{issue_no}-{part_upper}-{section_lower}.pdf")
+    if era == "2008-2016" or (era == "auto" and 2009 <= year <= 2016):
+        urls.append(f"{base}/{issue_no}-{part_upper}-{section_lower}.pdf")
 
-    if era == "auto" or era == "2008":
-        if year <= 2009:
+    if era == "2008" or (era == "auto" and year <= 2008):
             # 2008 had reversed format: Part-Section-Issue
             urls.append(f"{base}/{part_upper}-{section_lower}-{issue_no}.pdf")
 

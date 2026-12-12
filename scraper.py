@@ -27,7 +27,7 @@ import re
 import sys
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Optional
 
@@ -467,6 +467,8 @@ def parse_gazette_detail(soup: BeautifulSoup) -> list[dict]:
 
         link = cells[0].find("a", href=True) or cells[1].find("a", href=True)
         url = _normalize_pdf_url(link["href"]) if link else ""
+        if url.endswith("/"):
+            url = ""  # Directory link, not a document; allow URL construction
 
         entries.append({
             "part": part_text,
@@ -491,7 +493,7 @@ def scrape_extraordinary(
 
     conn = get_db()
     cur = conn.cursor()
-    now = datetime.utcnow().isoformat()
+    now = datetime.now(timezone.utc).isoformat()
     total_new = 0
 
     for year in years:
@@ -573,7 +575,7 @@ def scrape_gazettes(
 
     conn = get_db()
     cur = conn.cursor()
-    now = datetime.utcnow().isoformat()
+    now = datetime.now(timezone.utc).isoformat()
     total_issues = 0
     total_gazettes = 0
 
@@ -688,7 +690,7 @@ def construct_extraordinary_urls(years: list[int]) -> int:
     """
     conn = get_db()
     cur = conn.cursor()
-    now = datetime.utcnow().isoformat()
+    now = datetime.now(timezone.utc).isoformat()
     total_updated = 0
 
     for year in years:
@@ -735,7 +737,7 @@ def construct_gazette_urls(years: list[int]) -> int:
     """
     conn = get_db()
     cur = conn.cursor()
-    now = datetime.utcnow().isoformat()
+    now = datetime.now(timezone.utc).isoformat()
     total_updated = 0
 
     for year in years:
@@ -802,7 +804,7 @@ def check_urls(
     """
     conn = get_db()
     cur = conn.cursor()
-    now = datetime.utcnow().isoformat()
+    now = datetime.now(timezone.utc).isoformat()
     session = get_session(timeout=10)
 
     where = ["url IS NOT NULL", "url != ''"]
@@ -831,13 +833,23 @@ def check_urls(
     checked = {"200": 0, "404": 0, "other": 0, "error": 0, "unreachable": 0, "wayback_found": 0}
     print(f"  Checking {total} URLs (concurrency={concurrency})...")
 
+    # requests.Session is not fully thread-safe; give each worker its own.
+    import threading
+    _local = threading.local()
+
+    def thread_session():
+        if not hasattr(_local, "session"):
+            _local.session = get_session(timeout=10)
+        return _local.session
+
     def check_one(row):
         rid = row["id"]
         url = row["url"]
-        status = head_url(session, url)
+        sess = thread_session()
+        status = head_url(sess, url)
         wayback_url = None
         if check_wayback and status != 200:
-            wayback_url = check_wayback_availability(url, session)
+            wayback_url = check_wayback_availability(url, sess)
         return rid, url, status, wayback_url
 
     batch_size = 100
@@ -882,16 +894,17 @@ def check_urls(
                     checked["unreachable"] += 1
                     if wayback_url:
                         checked["wayback_found"] += 1
+                    # In SQL, `wayback_url` in CASE refers to the OLD value,
+                    # so compute the note from the newly found value.
+                    note = ('Source unreachable, available on Wayback' if wayback_url
+                            else 'Source unreachable, not on Wayback')
                     conn.execute(f"""
                         UPDATE {table}
                         SET http_status = -1, last_checked = ?,
                             wayback_url = COALESCE(wayback_url, ?),
-                            notes = CASE WHEN wayback_url IS NOT NULL
-                                         THEN 'Source unreachable, available on Wayback'
-                                         ELSE 'Source unreachable, not on Wayback'
-                                    END
+                            notes = ?
                         WHERE id = ?
-                    """, (now, wayback_url, rid))
+                    """, (now, wayback_url, note, rid))
             except Exception:
                 checked["error"] += 1
 
@@ -924,7 +937,7 @@ def generate_report(fmt: str = "text") -> str:
     lines = []
     lines.append("=" * 60)
     lines.append("TN GAZETTE DATABASE REPORT")
-    lines.append(f"Generated: {datetime.utcnow().isoformat()}")
+    lines.append(f"Generated: {datetime.now(timezone.utc).isoformat()}")
     lines.append("=" * 60)
 
     lines.append("")

@@ -13,7 +13,7 @@ Usage:
 """
 
 import argparse
-from datetime import datetime
+from datetime import datetime, timezone
 
 from gazette_db import get_db, init_db, get_stats
 from scraper import (
@@ -151,7 +151,7 @@ def main():
             check_urls("gazettes", concurrency=20, only_unchecked=True,
                        check_wayback=False, years=years)
 
-    print(f"\nFinished: {datetime.utcnow().isoformat()}")
+    print(f"\nFinished: {datetime.now(timezone.utc).isoformat()}")
     for key, value in get_stats().items():
         print(f"  {key}: {value}")
 

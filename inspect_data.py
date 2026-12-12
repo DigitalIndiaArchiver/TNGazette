@@ -1,6 +1,7 @@
 import pandas as pd, os
 
-data_dir = '/root/TNGazette/data'
+from pathlib import Path
+data_dir = str(Path(__file__).resolve().parent / 'data')
 for f in sorted(os.listdir(data_dir)):
     if f.endswith('.csv'):
         df = pd.read_csv(f'{data_dir}/{f}')

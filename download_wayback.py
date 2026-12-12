@@ -10,7 +10,7 @@ import os
 import json
 from pathlib import Path
 
-OUT_DIR = Path("/root/TNGazette/data/wayback_snapshots")
+OUT_DIR = Path(__file__).resolve().parent / "data" / "wayback_snapshots"
 OUT_DIR.mkdir(parents=True, exist_ok=True)
 
 LISTING_URLS = {
@@ -35,7 +35,7 @@ for year in range(2008, 2027):
 def cdx_lookup(url):
     """Use CDX API to find the latest snapshot of a URL."""
     r = subprocess.run([
-        "curl", "-s", "--max-time", "15",
+        "curl", "-sL", "--max-time", "15",
         "http://web.archive.org/cdx/search/cdx",
         "-d", f"url={url}",
         "-d", "output=json",

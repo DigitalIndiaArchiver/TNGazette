@@ -13,7 +13,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from collections import defaultdict
 
-DB_PATH = Path("/root/TNGazette/data/tngazette.db")
+DB_PATH = Path(__file__).resolve().parent / "data" / "tngazette.db"
 
 def get_connection():
     conn = sqlite3.connect(str(DB_PATH))
@@ -70,7 +70,7 @@ def bulk_cdx_check(urls, batch_size=500):
                 params = f"url={url}&output=json&fl=timestamp,statuscode&limit=1&filter=statuscode:200"
                 
                 r = subprocess.run([
-                    "curl", "-s", "--max-time", "10",
+                    "curl", "-sL", "--max-time", "10",
                     cdx_url, "-d", params
                 ], capture_output=True, text=True, timeout=15)
                 

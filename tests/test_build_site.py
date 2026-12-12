@@ -11,6 +11,7 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "scripts"))
 
 import build_site  # noqa: E402
+import gazette_db  # noqa: E402
 
 
 class TestNormaliseRuns(unittest.TestCase):

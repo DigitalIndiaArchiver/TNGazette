@@ -7,6 +7,7 @@ Replaces the old CSV-based storage with proper relational database.
 
 import sqlite3
 import csv
+import hashlib
 import json
 import os
 import re
@@ -16,6 +17,55 @@ from typing import Optional
 
 DATA_DIR = Path(__file__).parent / "data"
 DB_PATH = DATA_DIR / "tngazette.db"
+
+EXTRAORDINARY_TABLE_SQL = """
+        CREATE TABLE IF NOT EXISTS extraordinary (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            issue_no INTEGER NOT NULL,
+            issue_date TEXT NOT NULL,
+            gazette_number TEXT NOT NULL,
+            category TEXT NOT NULL,
+            department TEXT,
+            subject TEXT,
+            notification_no TEXT,
+            uid TEXT,
+            url TEXT,
+            url_source TEXT DEFAULT 'scraped',
+            http_status INTEGER,
+            last_checked TEXT,
+            file_size INTEGER,
+            content_type TEXT,
+            wayback_url TEXT,
+            wayback_date TEXT,
+            first_seen TEXT,
+            last_seen TEXT,
+            notes TEXT
+        );
+"""
+
+
+def make_extraordinary_uid(
+    issue_no,
+    issue_date,
+    gazette_number,
+    subject: Optional[str] = "",
+    notification_no: Optional[str] = "",
+) -> str:
+    """Stable identity for a listing row.
+
+    One issue/part can contain several notifications that all share the same
+    PDF, so the PDF URL is not unique. The notification metadata is.
+    """
+    parts = [
+        str(issue_no or ""),
+        str(issue_date or ""),
+        str(gazette_number or ""),
+        str(subject or ""),
+        str(notification_no or ""),
+    ]
+    raw = "|".join(re.sub(r"\s+", " ", p).strip().lower() for p in parts)
+    return hashlib.sha1(raw.encode("utf-8")).hexdigest()
+
 
 
 def get_db(db_path: Optional[str] = None) -> sqlite3.Connection:
@@ -29,32 +79,11 @@ def get_db(db_path: Optional[str] = None) -> sqlite3.Connection:
 
 
 def init_db(db_path: Optional[str] = None):
-    """Create the database schema if it doesn't exist."""
+    """Create the database schema if it doesn't exist, migrating old layouts."""
     conn = get_db(db_path)
     cur = conn.cursor()
 
-    cur.executescript("""
-        CREATE TABLE IF NOT EXISTS extraordinary (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            issue_no INTEGER NOT NULL,
-            issue_date TEXT NOT NULL,
-            gazette_number TEXT NOT NULL,
-            category TEXT NOT NULL,
-            department TEXT,
-            url TEXT,
-            url_source TEXT DEFAULT 'scraped',
-            http_status INTEGER,
-            last_checked TEXT,
-            file_size INTEGER,
-            content_type TEXT,
-            wayback_url TEXT,
-            wayback_date TEXT,
-            first_seen TEXT,
-            last_seen TEXT,
-            notes TEXT,
-            UNIQUE(issue_no, issue_date, gazette_number)
-        );
-
+    cur.executescript(EXTRAORDINARY_TABLE_SQL + """
         CREATE TABLE IF NOT EXISTS gazette_issues (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             year INTEGER NOT NULL,
@@ -62,7 +91,7 @@ def init_db(db_path: Optional[str] = None):
             issue_date TEXT NOT NULL,
             particulars TEXT,
             url TEXT,
-            UNIQUE(year, issue_no)
+            UNIQUE(year, issue_no, issue_date)
         );
 
         CREATE TABLE IF NOT EXISTS gazettes (
@@ -105,8 +134,169 @@ def init_db(db_path: Optional[str] = None):
         CREATE INDEX IF NOT EXISTS idx_gaz_issues_year ON gazette_issues(year);
     """)
 
+    migrate_schema(conn)
     conn.commit()
     conn.close()
+
+
+def migrate_schema(conn: sqlite3.Connection):
+    """Bring an existing database up to the current schema."""
+    cols = {row["name"] for row in conn.execute("PRAGMA table_info(extraordinary)")}
+    row = conn.execute(
+        "SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'extraordinary'"
+    ).fetchone()
+    table_sql = row["sql"] if row else ""
+
+    needs_rebuild = bool(cols) and (
+        "uid" not in cols
+        or "subject" not in cols
+        or "notification_no" not in cols
+        or re.search(r"UNIQUE\s*\(\s*issue_no", table_sql, re.IGNORECASE)
+    )
+
+    if needs_rebuild:
+        _rebuild_extraordinary(conn)
+
+    conn.executescript("""
+        CREATE INDEX IF NOT EXISTS idx_extra_issue_date ON extraordinary(issue_date);
+        CREATE INDEX IF NOT EXISTS idx_extra_year ON extraordinary(substr(issue_date, 1, 4));
+        CREATE INDEX IF NOT EXISTS idx_extra_http_status ON extraordinary(http_status);
+    """)
+
+    if "uid" in {row["name"] for row in conn.execute("PRAGMA table_info(extraordinary)")}:
+        conn.execute(
+            "CREATE UNIQUE INDEX IF NOT EXISTS idx_extra_uid ON extraordinary(uid)"
+        )
+
+    _rebuild_gazette_issues(conn)
+
+    _dedupe_gazettes(conn)
+    conn.execute("""
+        CREATE UNIQUE INDEX IF NOT EXISTS idx_gaz_unique
+        ON gazettes(COALESCE(issue_id, -1), part, url)
+        WHERE url IS NOT NULL AND url != ''
+    """)
+    conn.commit()
+
+
+def _rebuild_extraordinary(conn: sqlite3.Connection):
+    """Rebuild extraordinary without the old (issue, date, part) unique key."""
+    legacy_cols = {row["name"] for row in conn.execute("PRAGMA table_info(extraordinary)")}
+    if not legacy_cols:
+        return
+
+    for index in ("idx_extra_issue_date", "idx_extra_year", "idx_extra_http_status", "idx_extra_uid"):
+        conn.execute(f"DROP INDEX IF EXISTS {index}")
+    conn.execute("DROP TABLE IF EXISTS extraordinary_legacy")
+    conn.execute("ALTER TABLE extraordinary RENAME TO extraordinary_legacy")
+    conn.executescript(EXTRAORDINARY_TABLE_SQL)
+    # Create the unique index before copying so duplicates are ignored.
+    conn.execute("CREATE UNIQUE INDEX IF NOT EXISTS idx_extra_uid ON extraordinary(uid)")
+
+    rows = conn.execute("SELECT * FROM extraordinary_legacy ORDER BY id").fetchall()
+    columns = [
+        "id", "issue_no", "issue_date", "gazette_number", "category",
+        "department", "subject", "notification_no", "uid", "url",
+        "url_source", "http_status", "last_checked", "file_size",
+        "content_type", "wayback_url", "wayback_date", "first_seen",
+        "last_seen", "notes",
+    ]
+    placeholders = ",".join("?" for _ in columns)
+    insert_sql = f"INSERT OR IGNORE INTO extraordinary ({','.join(columns)}) VALUES ({placeholders})"
+
+    copied = 0
+    for row in rows:
+        data = {key: row[key] for key in row.keys()}
+        subject = data.get("subject") or ""
+        notification_no = data.get("notification_no") or ""
+        uid = data.get("uid") or make_extraordinary_uid(
+            data.get("issue_no"),
+            data.get("issue_date"),
+            data.get("gazette_number"),
+            subject,
+            notification_no,
+        )
+        data.update(subject=subject, notification_no=notification_no, uid=uid)
+        conn.execute(insert_sql, [data.get(column) for column in columns])
+        copied += 1
+
+    conn.execute("DROP TABLE extraordinary_legacy")
+    conn.execute(
+        "UPDATE sqlite_sequence SET seq = (SELECT COALESCE(MAX(id), 0) FROM extraordinary) "
+        "WHERE name = 'extraordinary'"
+    )
+    conn.execute(
+        "INSERT OR IGNORE INTO sqlite_sequence(name, seq) "
+        "SELECT 'extraordinary', COALESCE(MAX(id), 0) FROM extraordinary"
+    )
+    print(f"Migrated extraordinary table: {copied} rows, new schema")
+
+
+def _rebuild_gazette_issues(conn: sqlite3.Connection):
+    """Allow two issues with the same number in a year (the site sometimes
+    lists a corrected/duplicate issue number on a different date)."""
+    row = conn.execute(
+        "SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'gazette_issues'"
+    ).fetchone()
+    table_sql = row["sql"] if row else ""
+    if not table_sql or "issue_date" in table_sql.split("UNIQUE", 1)[-1].lower():
+        return
+
+    conn.commit()
+    conn.execute("PRAGMA foreign_keys=OFF")
+    conn.execute("DROP TABLE IF EXISTS gazette_issues_new")
+    conn.execute("""
+        CREATE TABLE gazette_issues_new (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            year INTEGER NOT NULL,
+            issue_no INTEGER NOT NULL,
+            issue_date TEXT NOT NULL,
+            particulars TEXT,
+            url TEXT,
+            UNIQUE(year, issue_no, issue_date)
+        )
+    """)
+    conn.execute("""
+        INSERT INTO gazette_issues_new (id, year, issue_no, issue_date, particulars, url)
+        SELECT id, year, issue_no, issue_date, particulars, url
+        FROM gazette_issues
+    """)
+    conn.execute("DROP TABLE gazette_issues")
+    conn.execute("ALTER TABLE gazette_issues_new RENAME TO gazette_issues")
+    conn.execute(
+        "UPDATE sqlite_sequence SET seq = (SELECT COALESCE(MAX(id), 0) FROM gazette_issues) "
+        "WHERE name = 'gazette_issues'"
+    )
+    conn.execute(
+        "INSERT OR IGNORE INTO sqlite_sequence(name, seq) "
+        "SELECT 'gazette_issues', COALESCE(MAX(id), 0) FROM gazette_issues"
+    )
+    conn.execute("PRAGMA foreign_keys=ON")
+    print("Migrated gazette_issues table: unique key now includes issue_date")
+
+
+def _dedupe_gazettes(conn: sqlite3.Connection):
+    """Remove exact duplicate gazette rows before adding the unique index."""
+    dupes = conn.execute("""
+        SELECT COALESCE(issue_id, -1) AS iid, part, url, MIN(id) AS keep_id
+        FROM gazettes
+        WHERE url IS NOT NULL AND url != ''
+        GROUP BY iid, part, url
+        HAVING COUNT(*) > 1
+    """).fetchall()
+    removed = 0
+    for dupe in dupes:
+        cur = conn.execute("""
+            DELETE FROM gazettes
+            WHERE COALESCE(issue_id, -1) = ?
+              AND part = ?
+              AND url = ?
+              AND id != ?
+        """, (dupe["iid"], dupe["part"], dupe["url"], dupe["keep_id"]))
+        removed += cur.rowcount
+    if removed:
+        print(f"Removed {removed} duplicate gazette rows")
+
 
 
 def import_csvs(db_path: Optional[str] = None):
@@ -137,14 +327,24 @@ def import_csvs(db_path: Optional[str] = None):
                     cur.execute("""
                         INSERT OR IGNORE INTO extraordinary
                         (issue_no, issue_date, gazette_number, category, department,
-                         url, wayback_url, wayback_date, first_seen)
-                        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                         subject, notification_no, uid, url, wayback_url, wayback_date,
+                         first_seen)
+                        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                     """, (
                         int(row.get("Issue No", 0)) or 0,
                         issue_date,
                         row.get("Gazette Number", "").strip(),
                         row.get("Category", "").strip(),
                         row.get("Department", "").strip(),
+                        row.get("Subject", "").strip(),
+                        row.get("Notification No", "").strip(),
+                        make_extraordinary_uid(
+                            int(row.get("Issue No", 0)) or 0,
+                            issue_date,
+                            row.get("Gazette Number", "").strip(),
+                            row.get("Subject", "").strip(),
+                            row.get("Notification No", "").strip(),
+                        ),
                         row.get("URL", "").strip(),
                         row.get("Archived URL", "").strip() or None,
                         row.get("Archived Date", "").strip() or None,
@@ -262,6 +462,8 @@ def export_csvs(db_path: Optional[str] = None):
                gazette_number as "Gazette Number",
                category as "Category",
                department as "Department",
+               subject as "Subject",
+               notification_no as "Notification No",
                url as "URL",
                CASE WHEN http_status = 200 THEN 'False'
                     WHEN http_status IS NOT NULL THEN 'True'

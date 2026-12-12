@@ -39,6 +39,55 @@
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
     });
   }
+  // Tamil query expansion: index metadata is in English, so Tamil words are
+  // expanded to English equivalents. Each query token becomes a group of
+  // alternatives (OR within a group, AND across groups); matching is by
+  // substring, so Tamil stems (e.g. \u0BA8\u0BBF\u0BB2\u0BAE\u0Bcd for land) also
+  // match suffixed forms. '' means the token imposes no constraint.
+  var TA_MAP = {
+    '\u0BA8\u0BBF\u0BB2\u0BAE\u0BCD': ['land'], '\u0B95\u0BC8\u0BAF\u0B95\u0BAA\u0BCD\u0BAA\u0B9F\u0BC1\u0BA4\u0BCD\u0BA4\u0BB2\u0BCD': ['acquisition'],
+    '\u0BAA\u0BC6\u0BAF\u0BB0\u0BCD': ['name'], '\u0BAE\u0BBE\u0BB1\u0BCD\u0BB1\u0BAE\u0BCD': ['change'],
+    '\u0B85\u0BB0\u0B9A\u0BBE\u0BA3\u0BC8': ['government', 'order'], '\u0B85\u0BB1\u0BBF\u0BB5\u0BBF\u0BAA\u0BCD\u0BAA\u0BC1': ['notification'],
+    '\u0B85\u0BB0\u0B9A\u0BBF\u0BA4\u0BB4\u0BCD': [''], '\u0BB5\u0BA3\u0BBF\u0B95\u0BAE\u0BCD': ['commerce', 'trade'],
+    '\u0BA4\u0BAE\u0BBF\u0BB4\u0BCD': ['tamil'], '\u0BA4\u0BAE\u0BBF\u0BB4\u0BCD\u0BA8\u0BBE\u0B9F\u0BC1': ['tamil nadu'],
+    '\u0BA8\u0BC0\u0BA4\u0BBF\u0BAE\u0BA9\u0BCD\u0BB1': ['court'], '\u0BB5\u0BB0\u0BC1\u0BB5\u0BBE\u0BAF\u0BCD': ['revenue'],
+    '\u0B9A\u0BC1\u0B95\u0BBE\u0BA4\u0BBE\u0BB0': ['health'], '\u0BAE\u0BB0\u0BC1\u0BA4\u0BCD\u0BA4\u0BC1\u0BB5': ['medical', 'health'],
+    '\u0B95\u0BB2\u0BCD\u0BB5\u0BBF': ['education'], '\u0BAA\u0BCB\u0B95\u0BCD\u0B95\u0BC1\u0BB5\u0BB0\u0BA4\u0BCD\u0BA4\u0BC1': ['transport'],
+    '\u0BB5\u0BBF\u0BB5\u0B9A\u0BBE\u0BAF': ['agriculture'], '\u0BB5\u0BC7\u0BB3\u0BBE\u0BA3\u0BCD': ['agriculture'],
+    '\u0BA8\u0BC0\u0BB0\u0BCD': ['water'], '\u0BAE\u0BBF\u0BA9\u0BCD\u0B9A\u0BBE\u0BB0': ['electricity', 'power'],
+    '\u0B9A\u0BBE\u0BB2\u0BC8': ['road'], '\u0BAA\u0BBE\u0BB2\u0BAE\u0BCD': ['bridge'],
+    '\u0B95\u0B9F\u0BCD\u0B9F\u0BBF\u0B9F\u0BAE\u0BCD': ['building'], '\u0BB5\u0BC0\u0B9F\u0BC1': ['housing'],
+    '\u0BA4\u0BC6\u0BBE\u0BB4\u0BBF\u0BB2\u0BCD': ['industry', 'labour'], '\u0BB5\u0B99\u0BCD\u0B95\u0BBF': ['bank'],
+    '\u0B95\u0B9F\u0BA9\u0BCD': ['loan'], '\u0BB5\u0BB0\u0BBF': ['tax'], '\u0BB5\u0BBF\u0BB2\u0BC8': ['price'],
+    '\u0B89\u0BA3\u0BB5\u0BC1': ['food'], '\u0BAA\u0BBE\u0BA4\u0BC1\u0B95\u0BBE\u0BAA\u0BCD\u0BAA\u0BC1': ['safety', 'protection'],
+    '\u0B9A\u0BC1\u0BB1\u0BCD\u0BB1\u0BC1\u0B9A\u0BCD\u0B9A\u0BC2\u0BB4\u0BB2\u0BCD': ['environment'],
+    '\u0B95\u0BBE\u0B9F\u0BC1': ['forest'], '\u0BAE\u0BC0\u0BA9\u0BCD\u0BB5\u0BB3\u0BAE\u0BCD': ['fisheries'],
+    '\u0B95\u0BBE\u0BB2\u0BCD\u0BA8\u0B9F\u0BC8': ['animal', 'livestock'], '\u0BAA\u0BBE\u0BB2\u0BCD': ['milk', 'dairy'],
+    '\u0BA8\u0BBF\u0BAF\u0BAE\u0BA9\u0BAE\u0BCD': ['appointment'], '\u0BAA\u0BA4\u0BB5\u0BBF': ['post'],
+    '\u0B89\u0BAF\u0BB0\u0BCD\u0BB5\u0BC1': ['promotion'], '\u0B93\u0BAF\u0BCD\u0BB5\u0BC2\u0BA4\u0BBF\u0BAF\u0BAE\u0BCD': ['pension'],
+    '\u0B9A\u0BAE\u0BCD\u0BAA\u0BB3\u0BAE\u0BCD': ['salary', 'pay'], '\u0BB5\u0BBF\u0B9F\u0BC1\u0BAA\u0BCD\u0BAA\u0BC1': ['leave', 'holiday'],
+    '\u0BA4\u0BC7\u0BB0\u0BCD\u0BB5\u0BC1': ['exam', 'examination'], '\u0BAE\u0BBE\u0BA3\u0BB5\u0BB0\u0BCD': ['student'],
+    '\u0B86\u0B9A\u0BBF\u0BB0\u0BBF\u0BAF\u0BB0\u0BCD': ['teacher'], '\u0BAA\u0BB3\u0BCD\u0BB3\u0BBF': ['school'],
+    '\u0BAE\u0BB0\u0BC1\u0BA4\u0BCD\u0BA4\u0BC1\u0BB5\u0BAE\u0BA9\u0BC8': ['hospital'],
+    '\u0B85\u0BB0\u0B9A\u0BC1': ['government'], '\u0B87\u0BA8\u0BCD\u0BA4\u0BBF\u0BAF\u0BBE': ['india'],
+    '\u0B9A\u0BC6\u0BA9\u0BCD\u0BA9\u0BC8': ['chennai'], '\u0BAE\u0BBE\u0BB5\u0B9F\u0BCD\u0B9F\u0BAE\u0BCD': ['district'],
+    '\u0B8A\u0BB0\u0BBE\u0B9F\u0BCD\u0B9A\u0BBF': ['panchayat'], '\u0BA8\u0B95\u0BB0\u0BBE\u0B9F\u0BCD\u0B9A\u0BBF': ['municipality'],
+    '\u0BAE\u0BBE\u0BA8\u0B95\u0BB0\u0BBE\u0B9F\u0BCD\u0B9A\u0BBF': ['corporation'],
+    '\u0B95\u0BC6\u0BB2\u0BC8': ['murder'], '\u0BA4\u0BBF\u0BB0\u0BC1\u0B9F\u0BCD\u0B9F\u0BC1': ['theft'],
+    '\u0BB5\u0BBF\u0BAA\u0BA4\u0BCD\u0BA4\u0BC1': ['accident'], '\u0BB5\u0BC6\u0BB3\u0BCD\u0BB3\u0BAE\u0BCD': ['flood'],
+    '\u0BAE\u0BB4\u0BC8': ['rain'], '\u0BAA\u0BC1\u0BAF\u0BB2\u0BCD': ['cyclone', 'storm'],
+    '\u0B9A\u0B9F\u0BCD\u0B9F\u0BAE\u0BCD': ['law'], '\u0B9A\u0B9F\u0BCD\u0B9F\u0BAE\u0BCD\u0BA9\u0BCD\u0BB1': ['law'],
+    'nilam': ['land'], 'peyar': ['name'], 'kayagapaduthal': ['acquisition']
+  };
+  function queryGroups(q) {
+    return q.split(/\s+/).filter(Boolean).map(function (tok) {
+      var alts = [tok];
+      Object.keys(TA_MAP).forEach(function (stem) {
+        if (tok.indexOf(stem) !== -1) alts = alts.concat(TA_MAP[stem]);
+      });
+      return Array.from(new Set(alts));
+    });
+  }
   function load() {
     if (index) return Promise.resolve(index);
     if (!loading) {
@@ -82,11 +131,13 @@
       return;
     }
     load().then(function (data) {
-      var words = q ? q.split(/\s+/) : [];
+      var groups = q ? queryGroups(q) : [];
       var hits = data.filter(function (r) {
         if (year && String(r.d).indexOf(year) !== 0) return false;
         var hay = (r.t + ' ' + r.i + ' ' + r.d + ' ' + r.k).toLowerCase();
-        return words.every(function (w) { return hay.indexOf(w) !== -1; });
+        return groups.every(function (g) {
+          return g.some(function (w) { return hay.indexOf(w) !== -1; });
+        });
       });
       render(hits, input.value.trim() || ('year ' + year));
     }).catch(function () { /* status already explains */ });

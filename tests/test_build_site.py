@@ -75,7 +75,8 @@ class TestBuildSite(unittest.TestCase):
             payload = json.loads((out / "data.json").read_text(encoding="utf-8"))
             self.assertEqual(payload["stats"]["extraordinary"]["total"], stats["extraordinary_total"])
             self.assertGreaterEqual(payload["stats"]["extraordinary"]["reachable"], stats["extraordinary_live"])
-            self.assertEqual(len(payload["stats"]["years"]), 19)
+            _years = {int(y) for y in stats["extraordinary_by_year"]} | {int(y) for y in stats["gazettes_by_year"] if y is not None}
+            self.assertEqual(len(payload["stats"]["years"]), len(_years))
             self.assertTrue(all(a["sha256"] for a in payload["artifacts"]))
             self.assertFalse((out / "artifacts").exists(), "artifacts=none must not copy files")
 

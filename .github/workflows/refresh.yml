@@ -70,6 +70,16 @@ jobs:
           python check_404_bulk.py extraordinary --wayback-only || true
           python check_404_bulk.py gazettes --wayback-only || true
 
+      - name: Archive 2023+ PDFs to Wayback (rate-limited, resumable)
+        timeout-minutes: 95
+        continue-on-error: true
+        run: |
+          # Save Page Now throttles hard (~1 save/40s sustained with pacing);
+          # progress is committed to the DB inside the script, and this step
+          # is timeboxed + continue-on-error so it can never block the
+          # data commit below. 2023 first (oldest unbacked year).
+          python archive_wayback.py --years 2023-2026 --limit 120 --delay 20 || true
+
       - name: Generate report
         run: |
           python scraper.py report > data/REPORT.txt

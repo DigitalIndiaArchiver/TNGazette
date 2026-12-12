@@ -70,7 +70,7 @@ class TestBuildSite(unittest.TestCase):
                 self.assertNotIn("Data last URL-checked —", dash)
 
             index = json.loads((out / "search-index.json").read_text(encoding="utf-8"))
-            self.assertGreater(len(index), 15000)
+            self.assertEqual(len(index), stats["extraordinary_total"] + stats["gazettes_total"])
             self.assertTrue(all(r.get("u") is not None for r in index[:100]))
             payload = json.loads((out / "data.json").read_text(encoding="utf-8"))
             self.assertEqual(payload["stats"]["extraordinary"]["total"], stats["extraordinary_total"])

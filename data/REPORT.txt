@@ -1,0 +1,118 @@
+============================================================
+TN GAZETTE DATABASE REPORT
+Generated: 2026-12-12T12:52:44.637735+00:00
+============================================================
+
+EXTRAORDINARY GAZETTES
+----------------------------------------
+  Total entries:    12165
+  Live (200):       11731
+  Deleted (404):    434
+  Unchecked:        0
+  By year:
+    2008: 45 
+    2009: 493 
+    2010: 638 
+    2011: 799 
+    2012: 687 
+    2013: 665 
+    2014: 471 
+    2015: 312 
+    2016: 448 
+    2017: 778 
+    2018: 767 
+    2019: 705 
+    2020: 901 
+    2021: 836 
+    2022: 1031 
+    2023: 689 
+    2024: 506 ✓
+    2025: 878 ✓
+    2026: 516 ✓
+
+REGULAR GAZETTES
+----------------------------------------
+  Total entries:    8183
+  Live (200):       8113
+  Deleted (404):    66
+  Unchecked:        0
+  Gazette issues:   932
+  By year:
+    2008: 124 
+    2009: 500 
+    2010: 473 
+    2011: 422 
+    2012: 437 
+    2013: 428 
+    2014: 427 
+    2015: 440 
+    2016: 436 
+    2017: 508 
+    2018: 509 
+    2019: 453 
+    2020: 380 
+    2021: 424 
+    2022: 459 
+    2023: 473 
+    2024: 420 ✓
+    2025: 464 ✓
+    2026: 406 ✓
+
+=== EXTRAORDINARY AVAILABILITY REPORT ===
+Total URLs:    12165
+Live (200):    11731
+Deleted (404): 434
+Unreachable:   0
+Unchecked:     0
+On Wayback:    9062
+
+By year:
+  2008: 45 total, 45 live, 0 deleted, 45 wayback (100%)
+  2009: 493 total, 493 live, 0 deleted, 471 wayback (95%)
+  2010: 638 total, 634 live, 4 deleted, 579 wayback (90%)
+  2011: 799 total, 783 live, 16 deleted, 726 wayback (90%)
+  2012: 687 total, 684 live, 3 deleted, 614 wayback (89%)
+  2013: 665 total, 659 live, 6 deleted, 630 wayback (94%)
+  2014: 471 total, 407 live, 64 deleted, 456 wayback (96%)
+  2015: 312 total, 141 live, 171 deleted, 310 wayback (99%)
+  2016: 448 total, 425 live, 23 deleted, 424 wayback (94%)
+  2017: 778 total, 764 live, 14 deleted, 738 wayback (94%)
+  2018: 767 total, 757 live, 10 deleted, 705 wayback (91%)
+  2019: 705 total, 677 live, 28 deleted, 668 wayback (94%)
+  2020: 901 total, 879 live, 22 deleted, 847 wayback (94%)
+  2021: 836 total, 819 live, 17 deleted, 790 wayback (94%)
+  2022: 1031 total, 1006 live, 25 deleted, 958 wayback (92%)
+  2023: 689 total, 659 live, 30 deleted, 101 wayback (14%)
+  2024: 506 total, 505 live, 1 deleted, 0 wayback (0%)
+  2025: 878 total, 878 live, 0 deleted, 0 wayback (0%)
+  2026: 516 total, 516 live, 0 deleted, 0 wayback (0%)
+---
+
+=== GAZETTES AVAILABILITY REPORT ===
+Total URLs:    8183
+Live (200):    8113
+Deleted (404): 66
+Unreachable:   0
+Unchecked:     0
+On Wayback:    6469
+
+By year:
+  2008: 124 total, 123 live, 1 deleted, 123 wayback (99%)
+  2009: 500 total, 493 live, 7 deleted, 500 wayback (100%)
+  2010: 473 total, 457 live, 14 deleted, 462 wayback (97%)
+  2011: 422 total, 415 live, 6 deleted, 415 wayback (98%)
+  2012: 437 total, 429 live, 8 deleted, 424 wayback (97%)
+  2013: 428 total, 422 live, 5 deleted, 422 wayback (98%)
+  2014: 427 total, 425 live, 2 deleted, 425 wayback (99%)
+  2015: 440 total, 438 live, 2 deleted, 439 wayback (99%)
+  2016: 436 total, 430 live, 6 deleted, 436 wayback (100%)
+  2017: 508 total, 503 live, 5 deleted, 508 wayback (100%)
+  2018: 509 total, 508 live, 1 deleted, 509 wayback (100%)
+  2019: 453 total, 451 live, 2 deleted, 453 wayback (100%)
+  2020: 380 total, 380 live, 0 deleted, 380 wayback (100%)
+  2021: 424 total, 424 live, 0 deleted, 424 wayback (100%)
+  2022: 459 total, 459 live, 0 deleted, 459 wayback (100%)
+  2023: 473 total, 466 live, 7 deleted, 90 wayback (19%)
+  2024: 420 total, 420 live, 0 deleted, 0 wayback (0%)
+  2025: 464 total, 464 live, 0 deleted, 0 wayback (0%)
+  2026: 406 total, 406 live, 0 deleted, 0 wayback (0%)

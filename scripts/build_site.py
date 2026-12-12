@@ -751,6 +751,14 @@ def main(argv=None):
     if leftovers:
         print(f"WARNING: unfilled template tokens: {leftovers}", file=sys.stderr)
 
+    # Cache-bust CSS/JS per deploy so returning visitors never see a stale mix.
+    _v = now.strftime("%Y%m%d%H%M")
+    for _old, _new in [('href="assets/style.css"', f'href="assets/style.css?v={_v}"'),
+                       ('src="assets/app.js"', f'src="assets/app.js?v={_v}"'),
+                       ('href="../assets/style.css"', f'href="../assets/style.css?v={_v}"'),
+                       ('src="../assets/landing.js"', f'src="../assets/landing.js?v={_v}"'),
+                       ('src="assets/landing.js"', f'src="assets/landing.js?v={_v}"')]:
+        page = page.replace(_old, _new)
     (out / "dashboard.html").write_text(page, encoding="utf-8")
 
     # End-user landing page at the root; repo dashboard lives at dashboard.html.
@@ -761,6 +769,7 @@ def main(argv=None):
     landing_page = landing_template
     for k, v in render_landing(stats, landing, artifacts, repo, branch, now).items():
         landing_page = landing_page.replace(k, v)
+    landing_page = landing_page.replace('href="assets/style.css"', f'href="assets/style.css?v={_v}"').replace('src="assets/landing.js"', f'src="assets/landing.js?v={_v}"')
     (out / "index.html").write_text(landing_page, encoding="utf-8")
 
     # Tamil landing page at /ta/ (same data, localized generated strings).
@@ -769,6 +778,7 @@ def main(argv=None):
     for k, v in render_landing(stats, landing, artifacts, repo, branch, now, lang="ta").items():
         ta_page = ta_page.replace(k, v)
     (out / "ta").mkdir(parents=True, exist_ok=True)
+    ta_page = ta_page.replace('href="../assets/style.css"', f'href="../assets/style.css?v={_v}"').replace('src="../assets/landing.js"', f'src="../assets/landing.js?v={_v}"')
     (out / "ta" / "index.html").write_text(ta_page, encoding="utf-8")
     payload["languages"] = ["en", "ta"]
     (out / "search-index.json").write_text(

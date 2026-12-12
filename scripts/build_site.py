@@ -524,6 +524,7 @@ def render_landing(stats, landing, artifacts, repo, branch, now):
         "__CATEGORIES__": categories_html,
         "__DOWNLOADS__": downloads_html,
         "__DATA_AS_OF__": f"last checked {esc(data_as_of)}",
+        "__YEAR_OPTIONS__": "".join(f'<option value="{y}">{y}</option>' for y in sorted(years, reverse=True)),
     }
 
 

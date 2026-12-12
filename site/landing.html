@@ -21,6 +21,12 @@
     <a class="button ghost" href="#browse">Browse by year</a>
     <a class="button ghost" href="#data">Download the data</a>
   </nav>
+  <form class="hero-search" id="hero-search" role="search">
+    <label class="visually-hidden" for="q-hero">Search the gazette archive</label>
+    <input id="q-hero" type="search" autocomplete="off"
+           placeholder="Search by name, place, department or keyword…">
+    <button type="submit">Search</button>
+  </form>
   __HERO_STATS__
   __BRANCH_BANNER__
 </header>
@@ -61,6 +67,8 @@
       <input id="q" type="search" autocomplete="off"
              placeholder="Search 20,000+ gazette entries…">
       <p class="small" id="search-status">The search index loads on first keystroke.</p>
+      <p class="year-filter"><label for="year-filter">Year</label>
+        <select id="year-filter"><option value="">All years</option>__YEAR_OPTIONS__</select></p>
       <div id="results" aria-live="polite"></div>
     </div>
   </section>

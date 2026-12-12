@@ -71,6 +71,22 @@ class TestBuildSite(unittest.TestCase):
             self.assertTrue(all(a["sha256"] for a in payload["artifacts"]))
             self.assertFalse((out / "artifacts").exists(), "artifacts=none must not copy files")
 
+            ta = (out / "ta" / "index.html").read_text(encoding="utf-8")
+            self.assertIn('lang="ta"', ta)
+            self.assertIn("தமிழ்", ta)
+            self.assertIn("../assets/style.css", ta)
+            self.assertEqual(re.findall(r"__[A-Z_]+__", ta), [], "unfilled TA tokens")
+            self.assertIn('hreflang="ta"', page)
+            self.assertIn('hreflang="en"', ta)
+            for rel in ("llms.txt", "llms-full.txt", "robots.txt", "sitemap.xml",
+                        "humans.txt", ".well-known/security.txt"):
+                self.assertTrue((out / rel).exists(), rel)
+            llms = (out / "llms.txt").read_text(encoding="utf-8")
+            self.assertIn("tngazette.db", llms)
+            self.assertIn("Sitemap:", (out / "robots.txt").read_text(encoding="utf-8"))
+            self.assertIn("Contact:", (out / ".well-known" / "security.txt").read_text(encoding="utf-8"))
+            self.assertIn("/ta/", (out / "sitemap.xml").read_text(encoding="utf-8"))
+
 
 if __name__ == "__main__":
     unittest.main()

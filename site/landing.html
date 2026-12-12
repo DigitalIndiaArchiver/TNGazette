@@ -5,6 +5,25 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>TN Gazette Archiver — Tamil Nadu's gazettes, archived and searchable</title>
 <meta name="description" content="Search and download Tamil Nadu government gazette PDFs from 2008 to today — extraordinary notifications and weekly gazettes, preserved with Wayback Machine backups.">
+<link rel="canonical" href="https://srikanthlogic.github.io/TNGazette/">
+<link rel="alternate" hreflang="en" href="https://srikanthlogic.github.io/TNGazette/">
+<link rel="alternate" hreflang="ta" href="https://srikanthlogic.github.io/TNGazette/ta/">
+<link rel="alternate" hreflang="x-default" href="https://srikanthlogic.github.io/TNGazette/">
+<meta name="index-url" content="search-index.json">
+<!--JSONLD_START-->
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[
+{"@type":"Dataset","@id":"https://srikanthlogic.github.io/TNGazette/#dataset","name":"TN Gazette Archiver","alternateName":"தமிழ்நாடு அரசிதழ் காப்பகம்","description":"Searchable archive of Tamil Nadu government gazette PDFs, 2008-2026: __TOTAL_ENTRIES__ entries (__DISTINCT_PDFS__ distinct PDFs) of extraordinary notifications and weekly gazettes, link-checked with Wayback Machine backups.","url":"https://srikanthlogic.github.io/TNGazette/","inLanguage":["en","ta"],"license":"https://opensource.org/licenses/MIT","isAccessibleForFree":true,"temporalCoverage":"2008/2026","creator":{"@type":"Organization","name":"DigitalIndiaArchiver","sameAs":"https://github.com/srikanthlogic/TNGazette"},"distribution":[{"@type":"DataDownload","encodingFormat":"application/x-sqlite3","contentUrl":"https://srikanthlogic.github.io/TNGazette/artifacts/tngazette.db"},{"@type":"DataDownload","encodingFormat":"text/csv","contentUrl":"https://srikanthlogic.github.io/TNGazette/artifacts/ExtraOrdinaryGazattes.csv"}]},
+{"@type":"WebSite","@id":"https://srikanthlogic.github.io/TNGazette/#website","url":"https://srikanthlogic.github.io/TNGazette/","name":"TN Gazette Archiver","inLanguage":["en","ta"],"potentialAction":{"@type":"SearchAction","target":"https://srikanthlogic.github.io/TNGazette/?q={search_term_string}","query-input":"required name=search_term_string"}},
+{"@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"What is the TN Gazette Archiver?","acceptedAnswer":{"@type":"Answer","text":"A free, independent archive of Tamil Nadu government gazettes published by the Stationery and Printing Department, covering 2008-2026 with __TOTAL_ENTRIES__ entries (__DISTINCT_PDFS__ distinct PDFs)."}},
+{"@type":"Question","name":"How many gazettes are archived?","acceptedAnswer":{"@type":"Answer","text":"__TOTAL_ENTRIES__ entries covering __YEARS_RANGE__ (__DISTINCT_PDFS__ distinct PDFs, since many notifications share one PDF); over 99% are reachable live or via the Wayback Machine."}},
+{"@type":"Question","name":"How do I search the archive?","acceptedAnswer":{"@type":"Answer","text":"Use the search box on the homepage: search by name, place, department, issue number or keyword. Deep links use ?q= and &year= query parameters."}},
+{"@type":"Question","name":"How do I download the data?","acceptedAnswer":{"@type":"Answer","text":"Download the SQLite database (tngazette.db) or CSV exports from the Download section of the homepage. The code is MIT licensed; cite the archive via DOI 10.5281/zenodo.7855631."}},
+{"@type":"Question","name":"Is this an official government website?","acceptedAnswer":{"@type":"Answer","text":"No. It is an independent archiving project. The documents are published by the Government of Tamil Nadu's Stationery and Printing Department; this archive collects and preserves their links."}}]}
+]}
+</script>
+<!--JSONLD_END-->
 <link rel="stylesheet" href="assets/style.css">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🗞️</text></svg>">
 </head>
@@ -27,6 +46,7 @@
            placeholder="Search by name, place, department or keyword…">
     <button type="submit">Search</button>
   </form>
+  <p class="lang-switch"><strong>English</strong> · <a href="ta/" hreflang="ta" lang="ta">தமிழ்</a></p>
   __HERO_STATS__
   __BRANCH_BANNER__
 </header>
@@ -103,6 +123,29 @@
     <p class="small">Cite: <em>TN Gazette Archiver</em> —
       <a href="https://doi.org/10.5281/zenodo.7855631">doi:10.5281/zenodo.7855631</a>.
       Documents themselves are published by the Government of Tamil Nadu.</p>
+  </section>
+
+  <section id="faq">
+    <h2>Frequently asked questions</h2>
+    <details><summary>What is the TN Gazette Archiver?</summary>
+      <p>A free, independent archive of Tamil Nadu government gazettes published by the
+      Stationery and Printing Department, covering 2008–2026 with __TOTAL_ENTRIES__ entries
+      (__DISTINCT_PDFS__ distinct PDFs), link-checked with Wayback Machine backups.</p></details>
+    <details><summary>How many gazettes are archived?</summary>
+      <p>__TOTAL_ENTRIES__ entries across __YEARS_RANGE__ — extraordinary notifications plus
+      weekly gazette sections. One PDF often contains many notifications, hence fewer
+      distinct PDFs (__DISTINCT_PDFS__).</p></details>
+    <details><summary>How do I search?</summary>
+      <p>Use the search box at the top of this page or in the Search section: by name, place,
+      department, issue number or keyword. You can also filter by year, or share a search
+      with a <code>?q=…</code> deep link.</p></details>
+    <details><summary>How do I download the data?</summary>
+      <p>From the Download section: the complete SQLite database (<code>tngazette.db</code>)
+      or CSV spreadsheets. Free for citizens, journalists, researchers and builders.</p></details>
+    <details><summary>Is this an official government website?</summary>
+      <p>No — an independent preservation project. The documents are published by the
+      Government of Tamil Nadu; we collect their links and keep backups when links die.
+      Cite the archive via DOI <a href="https://doi.org/10.5281/zenodo.7855631">10.5281/zenodo.7855631</a>.</p></details>
   </section>
 
   <section id="about">

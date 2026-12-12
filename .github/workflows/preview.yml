@@ -38,10 +38,12 @@ jobs:
           echo "slug=$SLUG" >> "$GITHUB_OUTPUT"
           echo "Branch: $BRANCH -> preview/$SLUG/"
 
+      # No explicit ref: checkout defaults correctly for push (branch tip)
+      # and pull_request (merge commit). An explicit head_ref breaks
+      # cross-repo PRs, where the branch does not exist in the base repo.
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-          ref: ${{ github.head_ref || github.ref_name }}
 
       - uses: actions/setup-python@v5
         with:

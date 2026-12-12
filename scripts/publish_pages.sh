@@ -14,6 +14,7 @@ set -euo pipefail
 SITE_DIR="${1:?usage: publish_pages.sh <site_dir> [dest_subdir]}"
 DEST="${2:-}"
 [ -d "$SITE_DIR" ] || { echo "ERROR: site dir not found: $SITE_DIR" >&2; exit 1; }
+SITE_DIR="$(cd "$SITE_DIR" && pwd)"  # absolutize: we cd into a worktree below
 
 git config user.name "${GIT_AUTHOR_NAME:-TNGazette Bot}"
 git config user.email "${GIT_AUTHOR_EMAIL:-bot@digitalindiaarchiver.github.io}"

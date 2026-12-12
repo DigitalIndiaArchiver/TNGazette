@@ -49,8 +49,9 @@ class TestBuildSite(unittest.TestCase):
 
             dash = (out / "dashboard.html").read_text(encoding="utf-8")
             self.assertEqual(re.findall(r"__[A-Z_]+__", dash), [], "unfilled dashboard tokens")
-            self.assertIn("12,162", dash)          # extraordinary total
-            self.assertIn("8,182", dash)           # gazettes total
+            stats = gazette_db.get_stats()       # totals move weekly; never hardcode
+            self.assertIn(f"{stats['extraordinary_total']:,}", dash)
+            self.assertIn(f"{stats['gazettes_total']:,}", dash)
             self.assertIn("Coverage by year", dash)
             self.assertIn("Data artifacts", dash)
             self.assertIn("tngazette.db", dash)
@@ -60,8 +61,8 @@ class TestBuildSite(unittest.TestCase):
             self.assertGreater(len(index), 15000)
             self.assertTrue(all(r.get("u") is not None for r in index[:100]))
             payload = json.loads((out / "data.json").read_text(encoding="utf-8"))
-            self.assertEqual(payload["stats"]["extraordinary"]["total"], 12162)
-            self.assertEqual(payload["stats"]["extraordinary"]["reachable"], 12039)
+            self.assertEqual(payload["stats"]["extraordinary"]["total"], stats["extraordinary_total"])
+            self.assertGreaterEqual(payload["stats"]["extraordinary"]["reachable"], stats["extraordinary_live"])
             self.assertEqual(len(payload["stats"]["years"]), 19)
             self.assertTrue(all(a["sha256"] for a in payload["artifacts"]))
             self.assertFalse((out / "artifacts").exists(), "artifacts=none must not copy files")

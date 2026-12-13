@@ -52,8 +52,44 @@
 </header>
 
 <main id="main">
+  <section id="search">
+    <h2>காப்பகத்தைத் தேடுங்கள்</h2>
+    <p>பெயர், இடம், துறை, இதழ் எண் அல்லது முக்கியச் சொல்லை முயற்சிக்கவும் — எ.கா.
+    <em>“land acquisition”</em>, <em>“name change”</em>, அல்லது ஒரு அரசாணை எண். முடிவுகள்
+    அரசுத் தளத்தில் உள்ள நேரடி ஆவணத்துடனும், அசல் இல்லாதபோது அதன் காப்பகப் பிரதியுடனும்
+    இணைக்கப்பட்டுள்ளன.</p>
+    <div class="card search-card">
+      <label class="visually-hidden" for="q">அரசிதழ்களைத் தேடுங்கள்</label>
+      <input id="q" type="search" autocomplete="off"
+             placeholder="20,000+ அரசிதழ் உள்ளீடுகளைத் தேடுங்கள்…">
+      <p class="small" id="search-status">முதல் எழுத்தில் தேடல் குறியீடு ஏற்றப்படும்.</p>
+      <p class="year-filter"><label for="search-mode">முறை</label>
+        <select id="search-mode"><option value="keyword">சொல் தேடல்</option><option value="semantic">பொருள் தேடல்</option></select>
+        <label for="year-filter">ஆண்டு</label>
+        <select id="year-filter"><option value="">அனைத்து ஆண்டுகளும்</option>__YEAR_OPTIONS__</select></p>
+      <div id="results" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <section id="browse">
+    <h2>ஆண்டுவாரியாகப் பாருங்கள்</h2>
+    <p class="small">ஒவ்வொரு ஆண்டும் மூலத் தளத்தில் உள்ள அதிகாரப்பூர்வப் பட்டியலுடன் இணைக்கப்பட்டுள்ளது — அங்கு அசல் PDFகளை இதழ்வாரியாகத் திறக்கலாம்.</p>
+    <p><button type="button" class="button ghost" data-drawer="drawer-browse">ஆண்டுகளைப் பாருங்கள்</button></p>
+  </section>
+
+  <section id="data">
+    <h2>தரவைப் பதிவிறக்குங்கள்</h2>
+    <p>இணையம் இன்றி தேடவும், பகுப்பாய்வு செய்யவும், மீண்டும் பயன்படுத்தவும். SQLite
+    தரவுத்தளம் முழுக் காப்பகமாகும் (இலவச SQLite உலாவியில் திறக்கவும் சிறந்தது);
+    CSVகள் எந்த விரிதாளிலும் திறக்கும்.</p>
+    __DOWNLOADS__
+    <p class="small">மேற்கோள்: <em>TN Gazette Archiver</em> —
+      <a href="https://doi.org/10.5281/zenodo.7855631">doi:10.5281/zenodo.7855631</a>.
+      ஆவணங்கள் தமிழ்நாடு அரசால் வெளியிடப்படுகின்றன.</p>
+  </section>
+
   <section id="why">
-    <h2>இந்தக் காப்பகம் ஏன் உள்ளது</h2>
+    <details class="more"><summary>இந்தக் காப்பகம் ஏன் உள்ளது</summary>
     <div class="grid3">
       <div class="card">
         <h3>📜 சட்டப் பதிவு</h3>
@@ -77,36 +113,11 @@
         இலவசமாகப் பதிவிறக்கக்கூடியது.</p>
       </div>
     </div>
-  </section>
-
-  <section id="search">
-    <h2>காப்பகத்தைத் தேடுங்கள்</h2>
-    <p>பெயர், இடம், துறை, இதழ் எண் அல்லது முக்கியச் சொல்லை முயற்சிக்கவும் — எ.கா.
-    <em>“land acquisition”</em>, <em>“name change”</em>, அல்லது ஒரு அரசாணை எண். முடிவுகள்
-    அரசுத் தளத்தில் உள்ள நேரடி ஆவணத்துடனும், அசல் இல்லாதபோது அதன் காப்பகப் பிரதியுடனும்
-    இணைக்கப்பட்டுள்ளன.</p>
-    <div class="card search-card">
-      <label class="visually-hidden" for="q">அரசிதழ்களைத் தேடுங்கள்</label>
-      <input id="q" type="search" autocomplete="off"
-             placeholder="20,000+ அரசிதழ் உள்ளீடுகளைத் தேடுங்கள்…">
-      <p class="small" id="search-status">முதல் எழுத்தில் தேடல் குறியீடு ஏற்றப்படும்.</p>
-      <p class="year-filter"><label for="search-mode">முறை</label>
-        <select id="search-mode"><option value="keyword">சொல் தேடல்</option><option value="semantic">பொருள் தேடல்</option></select>
-        <label for="year-filter">ஆண்டு</label>
-        <select id="year-filter"><option value="">அனைத்து ஆண்டுகளும்</option>__YEAR_OPTIONS__</select></p>
-      <div id="results" aria-live="polite"></div>
-    </div>
-  </section>
-
-  <section id="browse">
-    <h2>ஆண்டுவாரியாகப் பாருங்கள்</h2>
-    <p class="small">ஒவ்வொரு ஆண்டும் மூலத் தளத்தில் உள்ள அதிகாரப்பூர்வப் பட்டியலுடன்
-    இணைக்கப்பட்டுள்ளது — அங்கு அசல் PDFகளை இதழ்வாரியாகத் திறக்கலாம்.</p>
-    __YEAR_CARDS__
+  </details>
   </section>
 
   <section id="inside">
-    <h2>உள்ளே என்ன உள்ளது</h2>
+    <details class="more"><summary>உள்ளே என்ன உள்ளது</summary>
     __TYPE_CARDS__
     <div class="grid2">
       <div class="card">
@@ -118,17 +129,7 @@
         __SAMPLES__
       </div>
     </div>
-  </section>
-
-  <section id="data">
-    <h2>தரவைப் பதிவிறக்குங்கள்</h2>
-    <p>இணையம் இன்றி தேடவும், பகுப்பாய்வு செய்யவும், மீண்டும் பயன்படுத்தவும். SQLite
-    தரவுத்தளம் முழுக் காப்பகமாகும் (இலவச SQLite உலாவியில் திறக்கவும் சிறந்தது);
-    CSVகள் எந்த விரிதாளிலும் திறக்கும்.</p>
-    __DOWNLOADS__
-    <p class="small">மேற்கோள்: <em>TN Gazette Archiver</em> —
-      <a href="https://doi.org/10.5281/zenodo.7855631">doi:10.5281/zenodo.7855631</a>.
-      ஆவணங்கள் தமிழ்நாடு அரசால் வெளியிடப்படுகின்றன.</p>
+  </details>
   </section>
 
   <section id="faq">
@@ -157,15 +158,22 @@
       மூலம் மேற்கோள் காட்டுங்கள்.</p></details>
   </section>
 
-  <section id="about">  <section id="about">
-    <h2>பற்றி — நேர்மையான குறிப்பு</h2>
+  <section id="about">
+    <details class="more"><summary>பற்றி — நேர்மையான குறிப்பு</summary>
     <p>இது ஒரு சுயாதீன காப்பகத் திட்டம், அரசு இணையதளம் அல்ல. ஆவணங்கள்
     <a href="https://www.stationeryprinting.tn.gov.in/">தமிழ்நாடு நிலையனையம் மற்றும்
     அச்சுத் துறையால்</a> வெளியிடப்படுகின்றன; அவற்றின் இணைப்புகளை நாங்கள் சேகரித்து,
     இன்னும் செயல்படுகின்றனவா எனச் சரிபார்த்து (__DATA_AS_OF__), செயல்படாதபோது
     காப்புப்பிரதிகளைப் பாதுகாக்கிறோம். ஒரு சில ஆவணங்கள் தற்போது எங்கும் அணுக
     முடியாதவை — நாங்கள் தொடர்ந்து தேடுகிறோம்.</p>
+  </details>
   </section>
+<aside class="drawer" id="drawer-browse" role="dialog" aria-modal="true" aria-labelledby="drawer-browse-title" hidden>
+  <div class="drawer-head"><h2 id="drawer-browse-title">ஆண்டுவாரியாகப் பாருங்கள்</h2><button type="button" class="drawer-close" data-drawer-close aria-label="மூடு">×</button></div>
+  <div class="drawer-body"><p class="small">ஒவ்வொரு ஆண்டும் மூலத் தளத்தில் உள்ள அதிகாரப்பூர்வப் பட்டியலுடன்
+    இணைக்கப்பட்டுள்ளது — அங்கு அசல் PDFகளை இதழ்வாரியாகத் திறக்கலாம்.</p>
+    __YEAR_CARDS__</div>
+</aside>
 </main>
 
 <footer>
@@ -180,5 +188,6 @@
 </footer>
 
 <script src="../assets/landing.js"></script>
+<script src="../assets/drawer.js"></script>
 </body>
 </html>

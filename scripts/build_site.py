@@ -860,7 +860,7 @@ def main(argv=None):
     landing_repl = render_landing(stats, landing, artifacts, repo, branch, now)
     for k, v in landing_repl.items():
         landing_page = landing_page.replace(k, v)
-    landing_page = landing_page.replace('href="assets/style.css"', f'href="assets/style.css?v={_v}"').replace('src="assets/landing.js"', f'src="assets/landing.js?v={_v}"')
+    landing_page = landing_page.replace('href="assets/style.css"', f'href="assets/style.css?v={_v}"').replace('src="assets/landing.js"', f'src="assets/landing.js?v={_v}"').replace('src="assets/drawer.js"', f'src="assets/drawer.js?v={_v}"')
     (out / "index.html").write_text(landing_page, encoding="utf-8")
 
     # Tamil landing page at /ta/ (same data, localized generated strings).
@@ -869,7 +869,7 @@ def main(argv=None):
     for k, v in render_landing(stats, landing, artifacts, repo, branch, now, lang="ta").items():
         ta_page = ta_page.replace(k, v)
     (out / "ta").mkdir(parents=True, exist_ok=True)
-    ta_page = ta_page.replace('href="../assets/style.css"', f'href="../assets/style.css?v={_v}"').replace('src="../assets/landing.js"', f'src="../assets/landing.js?v={_v}"')
+    ta_page = ta_page.replace('href="../assets/style.css"', f'href="../assets/style.css?v={_v}"').replace('src="../assets/landing.js"', f'src="../assets/landing.js?v={_v}"').replace('src="../assets/drawer.js"', f'src="../assets/drawer.js?v={_v}"')
     (out / "ta" / "index.html").write_text(ta_page, encoding="utf-8")
     payload["languages"] = ["en", "ta"]
     payload["catalog"] = catalog_manifest
@@ -886,7 +886,8 @@ def main(argv=None):
     goal_page = (ROOT / "site" / "goal.html").read_text(encoding="utf-8")
     for _old, _new in [('href="assets/style.css"', f'href="assets/style.css?v={_v}"'),
                        ('src="assets/prompt.js"', f'src="assets/prompt.js?v={_v}"'),
-                       ('src="assets/goal.js"', f'src="assets/goal.js?v={_v}"')]:
+                       ('src="assets/goal.js"', f'src="assets/goal.js?v={_v}"'),
+                       ('src="assets/drawer.js"', f'src="assets/drawer.js?v={_v}"')]:
         goal_page = goal_page.replace(_old, _new)
     (out / "goal.html").write_text(goal_page, encoding="utf-8")
 
@@ -899,7 +900,7 @@ def main(argv=None):
 
     assets = out / "assets"
     assets.mkdir(exist_ok=True)
-    for name in ("style.css", "app.js", "landing.js", "prompt.js", "goal.js"):
+    for name in ("style.css", "app.js", "landing.js", "prompt.js", "goal.js", "drawer.js"):
         shutil.copy2(ROOT / "site" / "assets" / name, assets / name)
     prompts_dir = out / "prompts"
     prompts_dir.mkdir(exist_ok=True)

@@ -31,6 +31,9 @@
     <img alt="License" src="https://img.shields.io/badge/License-MIT-yellow.svg">
   </p>
 </header>
+<nav class="dash-nav" aria-label="Dashboard sections">
+  <a href="#summary">At a glance</a><a href="#coverage">Coverage</a><a href="#activity">Activity</a><a href="#runs">Runs</a><a href="#issuers">Issuers</a><a href="#artifacts">Artifacts</a><a href="#automation">Automation</a>
+</nav>
 
 <main id="main">
   <section id="summary">
@@ -62,8 +65,9 @@
   <section id="activity">
     <h2>Project activity</h2>
     __ACTIVITY__
-    <h3>Recent commits</h3>
+    <details><summary>Recent commits</summary>
     __RECENT_COMMITS__
+    </details>
   </section>
 
   <section id="runs">
@@ -75,7 +79,9 @@
 
   <section id="issuers">
     <h2>Issuer similarity (embeddings)</h2>
+    <details><summary>Similar departments table</summary>
     __ISSUER_SIMILARITY__
+    </details>
   </section>
   <section id="artifacts">
     <h2>Data artifacts</h2>

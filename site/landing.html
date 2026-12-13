@@ -54,8 +54,42 @@
 </header>
 
 <main id="main">
+  <section id="search">
+    <h2>Search the archive</h2>
+    <p>Try a name, place, department, issue number or keyword — e.g. <em>“land acquisition”</em>,
+    <em>“name change”</em>, or a G.O. number. Results link to the live document on the
+    government site, or to its archived copy when the original is gone.</p>
+    <div class="card search-card">
+      <label class="visually-hidden" for="q">Search gazettes</label>
+      <input id="q" type="search" autocomplete="off"
+             placeholder="Search 20,000+ gazette entries…">
+      <p class="small" id="search-status">The search index loads on first keystroke.</p>
+      <p class="year-filter"><label for="search-mode">Mode</label>
+        <select id="search-mode"><option value="keyword">Keyword</option><option value="semantic">Semantic</option></select>
+        <label for="year-filter">Year</label>
+        <select id="year-filter"><option value="">All years</option>__YEAR_OPTIONS__</select></p>
+      <div id="results" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <section id="browse">
+    <h2>Browse by year</h2>
+    <p class="small">Each year links to the official listing on the source website, where you can open the original PDFs issue by issue.</p>
+    <p><button type="button" class="button ghost" data-drawer="drawer-browse">Browse by year</button></p>
+  </section>
+
+  <section id="data">
+    <h2>Download the data</h2>
+    <p>For offline searching, analysis or reuse. The SQLite database is the complete
+    archive (best with a free SQLite browser); the CSVs open in any spreadsheet.</p>
+    __DOWNLOADS__
+    <p class="small">Cite: <em>TN Gazette Archiver</em> —
+      <a href="https://doi.org/10.5281/zenodo.7855631">doi:10.5281/zenodo.7855631</a>.
+      Documents themselves are published by the Government of Tamil Nadu.</p>
+  </section>
+
   <section id="why">
-    <h2>Why this archive exists</h2>
+    <details class="more"><summary>Why this archive exists</summary>
     <div class="grid3">
       <div class="card">
         <h3>📜 The legal record</h3>
@@ -77,35 +111,11 @@
         journalists, researchers, and anyone building on open data.</p>
       </div>
     </div>
-  </section>
-
-  <section id="search">
-    <h2>Search the archive</h2>
-    <p>Try a name, place, department, issue number or keyword — e.g. <em>“land acquisition”</em>,
-    <em>“name change”</em>, or a G.O. number. Results link to the live document on the
-    government site, or to its archived copy when the original is gone.</p>
-    <div class="card search-card">
-      <label class="visually-hidden" for="q">Search gazettes</label>
-      <input id="q" type="search" autocomplete="off"
-             placeholder="Search 20,000+ gazette entries…">
-      <p class="small" id="search-status">The search index loads on first keystroke.</p>
-      <p class="year-filter"><label for="search-mode">Mode</label>
-        <select id="search-mode"><option value="keyword">Keyword</option><option value="semantic">Semantic</option></select>
-        <label for="year-filter">Year</label>
-        <select id="year-filter"><option value="">All years</option>__YEAR_OPTIONS__</select></p>
-      <div id="results" aria-live="polite"></div>
-    </div>
-  </section>
-
-  <section id="browse">
-    <h2>Browse by year</h2>
-    <p class="small">Each year links to the official listing on the source website,
-    where you can open the original PDFs issue by issue.</p>
-    __YEAR_CARDS__
+  </details>
   </section>
 
   <section id="inside">
-    <h2>What's inside</h2>
+    <details class="more"><summary>What's inside</summary>
     __TYPE_CARDS__
     <div class="grid2">
       <div class="card">
@@ -117,16 +127,7 @@
         __SAMPLES__
       </div>
     </div>
-  </section>
-
-  <section id="data">
-    <h2>Download the data</h2>
-    <p>For offline searching, analysis or reuse. The SQLite database is the complete
-    archive (best with a free SQLite browser); the CSVs open in any spreadsheet.</p>
-    __DOWNLOADS__
-    <p class="small">Cite: <em>TN Gazette Archiver</em> —
-      <a href="https://doi.org/10.5281/zenodo.7855631">doi:10.5281/zenodo.7855631</a>.
-      Documents themselves are published by the Government of Tamil Nadu.</p>
+  </details>
   </section>
 
   <section id="faq">
@@ -153,13 +154,20 @@
   </section>
 
   <section id="about">
-    <h2>About &amp; honesty box</h2>
+    <details class="more"><summary>About &amp; honesty box</summary>
     <p>This is an independent archiving project, not a government website. Documents
     are published by the <a href="https://www.stationeryprinting.tn.gov.in/">Stationery
     &amp; Printing Department, Tamil Nadu</a>; we collect their links, check that they
     still work (__DATA_AS_OF__), and preserve backups when they don't. A small number
     of documents are currently unreachable everywhere — we keep looking.</p>
+  </details>
   </section>
+<aside class="drawer" id="drawer-browse" role="dialog" aria-modal="true" aria-labelledby="drawer-browse-title" hidden>
+  <div class="drawer-head"><h2 id="drawer-browse-title">Browse by year</h2><button type="button" class="drawer-close" data-drawer-close aria-label="Close year browser">×</button></div>
+  <div class="drawer-body"><p class="small">Each year links to the official listing on the source website,
+    where you can open the original PDFs issue by issue.</p>
+    __YEAR_CARDS__</div>
+</aside>
 </main>
 
 <footer>
@@ -174,5 +182,6 @@
 </footer>
 
 <script src="assets/landing.js"></script>
+<script src="assets/drawer.js"></script>
 </body>
 </html>

@@ -38,6 +38,7 @@ const out = goals.map(g => {
     catalogUrl:'https://example.invalid/artifacts/catalog.jsonl.gz', slug:P.slugify(g.goal)};
   const mk = (m, target) => P.buildPrompt(template, Object.assign({}, base, {match:m, target:target, language:'en'}));
   const cand = m => m.candidates.map(r => norm(r.notification_no));
+  const scopeOf = m => cand(m).concat(m.unreachable.map(r => norm(r.notification_no)));
   const has = (list, n) => list.some(c => c.indexOf(norm(n)) !== -1);
   const rel = g.relevant || [];
   return {
@@ -45,6 +46,7 @@ const out = goals.map(g => {
     matched: ag.stats.matched, pdfs: ag.stats.pdfsMatched,
     unreachablePdfs: ag.stats.unreachablePdfs, truncated: ag.stats.truncated,
     recallAgentic: rel.length ? rel.filter(n => has(cand(ag), n)).length / rel.length : null,
+    scopeRecallAgentic: rel.length ? rel.filter(n => has(scopeOf(ag), n)).length / rel.length : null,
     recallChat: rel.length ? rel.filter(n => has(cand(ch), n)).length / rel.length : null,
     charsHarness: mk(ag, 'harness').length,
     charsGeneric: mk(ag, 'generic').length,
@@ -110,6 +112,9 @@ def main(argv=None):
          "relevant": gt_notifications(db, "lower(subject) LIKE '%change of name%' AND issue_date >= '2023-01-01'")},
         {"id": "dindigul-2019-neg", "goal": dindigul_goal, "from": "2019", "to": "2019",
          "relevant": []},
+        {"id": "ratecard-2023", "goal": "Find Tamil Nadu gazette notification 71 Ex II 2 2023 about compensation to victims of custodial death, torture or rape by police. What compensation was payable before and after this order? Is this gazette still available online?",
+         "from": "2023", "to": "2023",
+         "relevant": ["II(2)/PUB/174(a)/2023"]},
     ]
     with open("/tmp/eval_rows.json", "w") as f:
         json.dump(rows, f)
@@ -125,14 +130,14 @@ def main(argv=None):
         print(proc.stderr, file=sys.stderr)
         return 1
     results = json.loads(proc.stdout)
-    hdr = f"{'goal':18s} {'method':16s} {'matched':>8s} {'pdfs':>5s} {'unreach':>7s} {'recAg':>6s} {'recChat':>8s} {'charsH':>8s} {'charsG':>8s} {'charsC':>8s}"
+    hdr = f"{'goal':18s} {'method':16s} {'matched':>8s} {'pdfs':>5s} {'unreach':>7s} {'recAg':>6s} {'scopeR':>7s} {'recChat':>8s} {'charsH':>8s} {'charsG':>8s} {'charsC':>8s}"
     print(hdr)
     print("-" * len(hdr))
     for r in results:
         def fmt(v):
             return "-" if v is None else f"{v:.2f}"
         print(f"{r['id']:18s} {r['method']:16s} {r['matched']:8d} {r['pdfs']:5d} "
-              f"{r['unreachablePdfs']:7d} {fmt(r['recallAgentic']):>6s} {fmt(r['recallChat']):>8s} "
+              f"{r['unreachablePdfs']:7d} {fmt(r['recallAgentic']):>6s} {fmt(r['scopeRecallAgentic']):>7s} {fmt(r['recallChat']):>8s} "
               f"{r['charsHarness']:8d} {r['charsGeneric']:8d} {r['charsChat']:8d}  classes={'+'.join(r['classes']) or '-'}")
     return 0
 

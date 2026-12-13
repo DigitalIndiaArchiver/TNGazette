@@ -50,6 +50,12 @@ for (let i = 0; i < 11; i++) {
 const m = P.matchRows([highwayRow, genericRow, deadRow, quarryRow], goal, {});
 const chat = P.matchRows(many, goal, {mode:'chat'});
 const kw = P.matchRows([quarryRow, highwayRow], 'quarry lease renewal', {});
+let kwRows = [];
+for (let i = 0; i < 20; i++) {
+  kwRows.push(row({subject:'Tamil Nadu gazette notification ' + i, notification_no:'Notification No. II(2)/X/' + i + '/2023', url:'https://example.invalid/kw' + i + '.pdf'}));
+}
+kwRows.push(row({subject:'Tamil Nadu gazette compensation for custodial death torture victims', notification_no:'Notification No. II(2)/PUB/174(a)/2023', url:'https://example.invalid/kw-target.pdf'}));
+const kwScope = P.matchRows(kwRows, 'tamil nadu gazette custodial compensation', {});
 const ctx = {goal: goal, match: m, language:'en', yearsLabel:'2023-2023',
   snapshot:'2026-12-13 · catalog schema v1 · prompt v1',
   catalogUrl:'https://example.invalid/artifacts/catalog.jsonl.gz'};
@@ -74,6 +80,8 @@ const out = {
   unreachable: m.unreachable.length,
   chatPdfs: chat.stats.pdfsInPrompt, chatTruncated: chat.stats.truncated,
   kwMethod: kw.method, kwMatched: kw.stats.matched,
+  kwScopeMatched: kwScope.stats.matched,
+  kwScopeTarget: kwScope.candidates.some(r => (r.url || '').indexOf('kw-target') !== -1),
   promptEn: promptEn, promptTa: promptTa, promptHarness: promptHarness, promptChat: promptChat,
   promptHarnessBig: promptHarnessBig,
   rankIncluded: rankChat.candidates.map(r => r.url),
@@ -141,6 +149,12 @@ class TestPromptJS(unittest.TestCase):
     def test_chat_cap(self):
         self.assertEqual(self.r["chatPdfs"], 10)
         self.assertTrue(self.r["chatTruncated"])
+
+    def test_keyword_df_filter(self):
+        # Common tokens (tamil/nadu/gazette in >25% of rows) must not explode
+        # the scope: only the custodial-compensation row survives.
+        self.assertEqual(self.r["kwScopeMatched"], 1)
+        self.assertTrue(self.r["kwScopeTarget"])
 
     def test_keyword_fallback(self):
         self.assertIn(self.r["kwMethod"], ("keyword", "keyword-relaxed"))

@@ -83,3 +83,22 @@ footer{border-top:4px double var(--ink);text-align:center;padding:1.2rem;font-si
 .dlgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:1rem}
 .dlcard{background:var(--card);border:1px solid var(--line);border-top:4px solid var(--accent);border-radius:10px;padding:1rem}
 .dlcard .fn{font-weight:700;word-break:break-all}
+
+/* Goal prompt builder + about page */
+.chips{display:flex;flex-wrap:wrap;gap:.4rem;margin:.6rem 0}
+.chip{border:2px solid var(--ink);border-radius:999px;background:#fff;color:var(--ink);
+  padding:.35rem .85rem;font-weight:700;font-size:.88rem;cursor:pointer}
+.chip:hover{background:var(--ink);color:var(--paper)}
+#goal-form textarea,#goal{width:100%;font-size:1.05rem;padding:.7rem .9rem;border:2px solid var(--ink);
+  border-radius:10px;background:#fff;font-family:inherit}
+.goal-controls{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin:.8rem 0 0;font-size:.95rem;color:var(--muted)}
+.goal-controls select{font-size:1rem;padding:.3rem .6rem;border:1px solid var(--ink);border-radius:8px;background:#fff}
+.prompt-out{width:100%;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.82rem;line-height:1.5;
+  padding:1rem;border:2px solid var(--ink);border-radius:10px;background:#fffdf6;color:var(--ink)}
+.btnrow{display:flex;flex-wrap:wrap;align-items:center;margin:.8rem 0}
+.btnrow .button{border:2px solid var(--accent);cursor:pointer;font-size:.95rem;font-family:inherit}
+.btnrow .button.ghost{border-color:var(--ink)}
+.cannot{border-top:4px solid var(--accent)}
+.limit-list li{margin:.45rem 0}
+details{margin:.8rem 0}
+summary{cursor:pointer;font-weight:700}

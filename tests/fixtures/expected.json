@@ -1,0 +1,45 @@
+{
+  "goal": "Is the government acquiring land for the Dindigul bypass road? Which villages and survey numbers are affected, and what are the notification numbers?",
+  "place": "Dindigul",
+  "matches": [
+    {
+      "file": "86_Ex_VI_1_2023.txt",
+      "gazette": "No. 86, 9 March 2023",
+      "notification_no": "VI(1)/172(a-5)/2023",
+      "village": "Thottanoothu",
+      "taluk": "Dindigul East",
+      "extent_sq_mtrs": 119361,
+      "survey_sample": ["123/2", "124/6B", "139/1"]
+    },
+    {
+      "file": "88_Ex_VI_1.txt",
+      "gazette": "No. 88, 13 March 2023",
+      "notification_no": "VI(1)/172(b-7)/2023",
+      "village": "Periyakottai",
+      "taluk": "Dindigul East",
+      "extent_sq_mtrs": 3869,
+      "survey_sample": ["488/2", "489/1A", "489/1G"]
+    },
+    {
+      "file": "115_Ex_VI_1_2023.txt",
+      "gazette": "No. 115, 5 April 2023",
+      "notification_no": "VI(1)/254(a-6)/2023",
+      "village": "A. Vellodu",
+      "taluk": "Dindigul East",
+      "extent_sq_mtrs": 148534,
+      "survey_sample": ["176/1A", "183/2", "188/3G"]
+    }
+  ],
+  "excluded": [
+    {
+      "file": "166_Ex_VI_1_2023.txt",
+      "notification_hint": "VI(1)/349(a-1)/2023",
+      "reason": "Viluppuram-Dindigul broad-gauge railway doubling in Mullipadi, not a road bypass"
+    },
+    {
+      "file": "95_Ex_VI_1_2023.txt",
+      "notification_hint": "VI(1)/211(a-6)/2023",
+      "reason": "Railway under bridge on Dindigul-Gujjiliamparai-Karur Road, not a bypass acquisition"
+    }
+  ]
+}

@@ -38,6 +38,7 @@ python archive_wayback.py --years 2023-2026 --limit 100 --delay 20
 - Bot pushes with `GITHUB_TOKEN` don't trigger `push` workflows. Chain via `workflow_run` (refresh → Pages) and weekly schedules instead.
 - Pages source is the **`gh-pages` branch** (`legacy` build type), not an Actions artifact. `pages.yml` (main) publishes `_site` to the root via `scripts/publish_pages.sh _site ""`; `preview.yml` publishes non-main branches/PRs to `preview/<branch-slug>/` and preserves production. **Never hand-edit or commit to `gh-pages` directly** — it is generated output. Fork PRs can't publish previews (read-only tokens); they get a build artifact instead.
 - Homepage (`index.html`) is the end-user landing page; repo management (activity/runs/checksums) is only in `dashboard.html`. Keep it that way.
+- The agent catalog (`catalog/<year>.json`, `artifacts/catalog.jsonl.gz`, from `scripts/build_catalog.py`) is a **separate** index from `search-index.json` — never merge them (search depends on the compact keys/order; catalog rows are per-notification, never deduped by URL, since one PDF carries many notifications). `site/prompts/template.json` is the single prompt contract; `site/assets/prompt.js` must stay in sync with it (tested). `site/about.html` supersedes `docs/about.html` (skipped in `copy_org_docs`).
 - `refresh.yml` derives the end year from the current date — don't hardcode `2026` in workflows.
 
 ## Wayback archiving

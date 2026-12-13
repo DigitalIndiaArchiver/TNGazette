@@ -44,6 +44,32 @@ python scripts/build_site.py --out _site --no-probe   # --runs-json runs.json to
 python -m http.server -d _site 8000
 ```
 
+## Research prompts (goal builder) & catalog index
+
+**`/goal.html`** turns a free-text goal (e.g. “is my land being acquired for the
+Dindigul bypass?”) into a visible, copyable research prompt with a complete
+candidate list of notification PDFs. Everything runs in the browser over a
+**separate catalog index** — `search-index.json` is unchanged:
+
+- `catalog/manifest.json` + `catalog/<year>.json` — per-year shards, one row per
+  notification (never deduped by URL: one PDF carries many notifications), with
+  `uid`, `notification_no`, live/Wayback URLs and reachability status, built by
+  `scripts/build_catalog.py`.
+- `artifacts/catalog.jsonl.gz` — the full corpus for agents that fetch and filter
+  everything themselves.
+- `prompts/template.json` (v1) — the canonical prompt contract; prompts are always
+  in English, with the answer language (including Tamil) as a setting.
+
+The catalog is **links + metadata only — no PDF text**. Village, survey-number
+and project details exist only inside the PDFs, so the prompt instructs the agent
+to download and read them and cite notification number · date · page · link for
+every claim. What it cannot do (dead PDFs reported as gaps, broad questions
+needing a year range, lossy chat mode) is stated on `/goal.html` and
+`/about.html`. Deep links: `goal.html?g=land+acquisition+highway&from=2023&to=2023&lang=ta`.
+Validated by unit tests plus a fixture end-to-end test
+(`tests/test_goal_e2e.py`, real 2023 Dindigul-bypass gazette extracts) running
+in the Pages workflow.
+
 ## What Changed in v2
 
 The 2023 effort (v1) used CSV files and a single monolithic scraper. This version is a complete rewrite:
@@ -197,10 +223,14 @@ python scraper.py export-csv  # Export DB → CSV for backward compatibility
 ├── AGENTS.md              # Agent/contributor notes — read before editing
 ├── scripts/
 │   ├── build_site.py      # Builds the GitHub Pages dashboard (_site/)
+│   ├── build_catalog.py   # Agent catalog index (catalog/<year>.json, catalog.jsonl.gz)
 │   └── publish_pages.sh   # Publishes _site to gh-pages branch (root or preview/<branch>/)
 ├── site/
 │   ├── template.html      # Dashboard template
-│   └── assets/            # CSS + JS (live run-status refresh)
+│   ├── goal.html          # Research-prompt builder (separate page)
+│   ├── about.html         # About page (supersedes docs/about.html)
+│   ├── prompts/template.json  # Canonical prompt contract (v1)
+│   └── assets/            # CSS + JS (search, prompt builder, run-status refresh)
 └── .github/workflows/
     ├── refresh.yml     # Weekly automated refresh (+ data artifact upload)
     ├── pages.yml       # Publishes the dashboard (production) to gh-pages

@@ -1,0 +1,148 @@
+"""Tests for the goal-prompt builder (site/assets/prompt.js + template.json).
+
+The real JS implementation is exercised under Node (same code ships to the
+browser). Skipped when node is unavailable; CI runners provide it.
+"""
+import json
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+PROMPT_JS = ROOT / "site" / "assets" / "prompt.js"
+TEMPLATE = ROOT / "site" / "prompts" / "template.json"
+
+RUNNER = r"""
+const P = require(process.argv[2]);
+const template = JSON.parse(require('fs').readFileSync(process.argv[3], 'utf8'));
+function row(o) {
+  return Object.assign({uid:'u', issue_date:'2023-03-09', issue_no:86,
+    gazette_number:'Part VI--Section 1', category:'Notifications', department:'CLA',
+    subject:'', notification_no:'', url:'', wayback_url:'', status:'live',
+    reachable:true}, o);
+}
+const highwayRow = row({subject:'Acquisition of Lands--NOTICE UNDER SECTION 15(1) OF TAMIL NADU HIGHWAYS ACT, 2001', notification_no:'Notification No. VI(1)/172(a-5)/2023', url:'https://example.invalid/86.pdf'});
+const genericRow = row({subject:'Acquisition of Lands', notification_no:'Notification No. VI(1)/172(a-2)/2023', url:'https://example.invalid/86.pdf'});
+const deadRow = row({subject:'Acquisition of Lands--HIGHWAYS ACT notice', notification_no:'Notification No. VI(1)/1/2023', url:'https://example.invalid/50.pdf', wayback_url:'', status:'dead', reachable:false});
+const quarryRow = row({subject:'Quarry lease renewal orders', notification_no:'Notification No. II(2)/9/2023', url:'https://example.invalid/q.pdf'});
+const goal = 'I own land near Dindigul town. Is the government acquiring land for the Dindigul bypass road? Which villages and survey numbers are affected?';
+
+let many = [highwayRow];
+for (let i = 0; i < 11; i++) {
+  many.push(row({subject:'Acquisition of Lands--HIGHWAYS ACT notice ' + i,
+    notification_no:'Notification No. VI(1)/9(a-' + i + ')/2023',
+    url:'https://example.invalid/m' + i + '.pdf'}));
+}
+
+const m = P.matchRows([highwayRow, genericRow, deadRow, quarryRow], goal, {});
+const chat = P.matchRows(many, goal, {mode:'chat'});
+const kw = P.matchRows([quarryRow, highwayRow], 'quarry lease renewal', {});
+const ctx = {goal: goal, match: m, language:'en', yearsLabel:'2023-2023',
+  snapshot:'2026-12-13 · catalog schema v1 · prompt v1',
+  catalogUrl:'https://example.invalid/artifacts/catalog.jsonl.gz'};
+const promptEn = P.buildPrompt(template, ctx);
+const promptTa = P.buildPrompt(template, Object.assign({}, ctx, {language:'ta'}));
+const out = {
+  classes: P.detectClasses(goal),
+  terms: P.extractTerms(goal),
+  method: m.method, matched: m.stats.matched,
+  promptNotifications: m.candidates.map(r => r.notification_no),
+  unreachable: m.unreachable.length,
+  chatPdfs: chat.stats.pdfsInPrompt, chatTruncated: chat.stats.truncated,
+  kwMethod: kw.method, kwMatched: kw.stats.matched,
+  promptEn: promptEn, promptTa: promptTa,
+  csv: P.candidatesToCsv(m.candidates),
+  tsv: P.candidatesToTsv(m.candidates),
+  md: P.candidatesMarkdown(m.candidates),
+  slug: P.slugify(goal)
+};
+console.log(JSON.stringify(out));
+"""
+
+
+class TestTemplate(unittest.TestCase):
+    def test_template_shape(self):
+        tpl = json.loads(TEMPLATE.read_text(encoding="utf-8"))
+        self.assertGreaterEqual(tpl["prompt_version"], 1)
+        for key in ("role", "goal", "scope", "data_note", "procedure",
+                    "run_block", "fallback", "candidates_intro", "rules"):
+            self.assertIn(key, tpl["sections"], key)
+            self.assertTrue(tpl["sections"][key].strip(), key)
+        body = json.dumps(tpl["sections"])
+        for ph in tpl["placeholders"]:
+            self.assertIn(ph, body, ph)
+        self.assertIn("en", tpl["sections"]["language"])
+        self.assertIn("ta", tpl["sections"]["language"])
+
+
+class TestPromptJS(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        if not shutil.which("node"):
+            raise unittest.SkipTest("node not available")
+        cls._tmp = tempfile.TemporaryDirectory()
+        runner = Path(cls._tmp.name) / "run.js"
+        runner.write_text(RUNNER, encoding="utf-8")
+        proc = subprocess.run(
+            ["node", str(runner), str(PROMPT_JS), str(TEMPLATE)],
+            capture_output=True, text=True, timeout=60)
+        if proc.returncode != 0:
+            raise AssertionError(f"node runner failed: {proc.stderr}")
+        cls.r = json.loads(proc.stdout)
+
+    @classmethod
+    def tearDownClass(cls):
+        cls._tmp.cleanup()
+
+    def test_terms_and_classes(self):
+        self.assertEqual(self.r["classes"], ["acquisition", "highway"])
+        for t in ("land", "dindigul", "bypass"):
+            self.assertIn(t, self.r["terms"])
+        self.assertNotIn("the", self.r["terms"])
+
+    def test_complete_scope_not_ranked(self):
+        # The experiment: the correct row has a generic subject. Class scope
+        # must include it by construction, and partition the dead row out.
+        self.assertEqual(self.r["method"], "class-scope")
+        self.assertEqual(len(self.r["promptNotifications"]), 1)
+        self.assertIn("172(a-5)", self.r["promptNotifications"][0])
+        self.assertEqual(self.r["unreachable"], 1)
+
+    def test_chat_cap(self):
+        self.assertEqual(self.r["chatPdfs"], 10)
+        self.assertTrue(self.r["chatTruncated"])
+
+    def test_keyword_fallback(self):
+        self.assertIn(self.r["kwMethod"], ("keyword", "keyword-relaxed"))
+        self.assertEqual(self.r["kwMatched"], 1)
+
+    def test_prompt_contract_en(self):
+        p = self.r["promptEn"]
+        self.assertIn("Dindigul bypass road", p)
+        self.assertIn("Trust the document", p)
+        self.assertIn("pdftotext -layout", p)
+        self.assertIn("related but excluded", p)
+        self.assertIn("Searched:", p)
+        self.assertIn("catalog.jsonl.gz", p)
+        self.assertIn("Respond in English", p)
+        self.assertIn("172(a-5)", p)
+        self.assertNotIn("{{", p)
+
+    def test_prompt_tamil_answer_english_body(self):
+        p = self.r["promptTa"]
+        self.assertIn("தமிழ்", p)
+        self.assertIn("verbatim", p)
+        self.assertIn("Trust the document", p)  # prompt body stays English
+
+    def test_exports(self):
+        self.assertIn("172(a-5)", self.r["csv"])
+        self.assertIn("https://example.invalid/86.pdf\t", self.r["tsv"])
+        self.assertIn("PDF 1", self.r["md"])
+        self.assertTrue(self.r["slug"].startswith("i-own-land-near-dindigul"))
+
+
+if __name__ == "__main__":
+    unittest.main()

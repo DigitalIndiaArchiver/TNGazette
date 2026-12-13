@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>About — TN Gazette Archiver</title>
+<meta name="description" content="What the TN Gazette Archiver is, how the weekly pipeline works, what it cannot do, and how to use the data — including the goal-prompt builder and catalog index.">
+<link rel="canonical" href="https://srikanthlogic.github.io/TNGazette/about.html">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🗞️</text></svg>">
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<header class="masthead">
+  <p class="kicker">Tamil Nadu · Official publications · Independent archive</p>
+  <h1>About the TN Gazette Archiver</h1>
+  <p class="deck">A free, independent, searchable archive of Tamil Nadu government
+  gazettes — built so a public record stays findable after the links rot.</p>
+  <nav class="cta-row" aria-label="Sections">
+    <a class="button" href="./">Search the archive</a>
+    <a class="button ghost" href="goal.html">Build a research prompt</a>
+    <a class="button ghost" href="#data">Downloads &amp; catalog</a>
+  </nav>
+</header>
+
+<main id="main">
+  <section id="what">
+    <h2>What this is</h2>
+    <p>The gazette is where government action becomes official: laws, rules,
+    land-acquisition notices, appointments, name changes and departmental orders
+    take effect once published. This archive collects those publications from the
+    <a href="https://www.stationeryprinting.tn.gov.in/">Stationery &amp; Printing
+    Department, Tamil Nadu</a> — currently __TOTAL_ENTRIES__ entries
+    (__DISTINCT_PDFS__ distinct PDFs, since one PDF often contains many
+    notifications) covering __YEARS_RANGE__ — and keeps every link checked
+    against the source site and the Wayback Machine.</p>
+    <p>It is an <strong>independent preservation project, not a government
+    website</strong>. The documents are published by the Government of Tamil Nadu;
+    we collect their links, verify them (__DATA_AS_OF__), back them up where we
+    can, and publish the whole index as open data (MIT-licensed code; cite via
+    <a href="https://doi.org/10.5281/zenodo.7855631">DOI 10.5281/zenodo.7855631</a>).</p>
+  </section>
+
+  <section id="how">
+    <h2>How it works</h2>
+    <ol>
+      <li><strong>Weekly refresh (Mondays).</strong> A scheduled GitHub Actions job
+      scrapes the latest listings from the source site (Wayback fallback when the
+      site is down), checks every PDF URL live-or-archived, archives unbacked
+      recent PDFs to the Wayback Machine within its rate limits, and commits the
+      updated database and CSV exports. A failed week leaves last week's data in
+      place — the bot never overwrites the archive with an empty scrape.</li>
+      <li><strong>One database, many views.</strong> <code>data/tngazette.db</code>
+      (SQLite) is the single source of truth. CSVs are regenerated exports; the
+      homepage search, the <a href="dashboard.html">dashboard</a>, and the catalog
+      index below are all built from it at publish time.</li>
+      <li><strong>Static site, no server.</strong> Search runs in your browser over
+      a generated index. The <a href="goal.html">goal-prompt builder</a> and the
+      catalog shards are likewise static files — no accounts, no tracking, nothing
+      to upload. Your question never leaves your browser unless you paste a prompt
+      into a third-party AI service yourself.</li>
+    </ol>
+  </section>
+
+  <section id="prompts">
+    <h2>Research prompts &amp; the catalog index</h2>
+    <p>Most questions worth asking a gazette — <em>“is my land being acquired for
+    a highway?”</em> — cannot be answered from catalog metadata alone, because
+    subjects are generic (“Acquisition of Lands”) and villages, survey numbers
+    and project names exist only inside the PDFs. The
+    <a href="goal.html">goal-prompt builder</a> handles that honestly: it
+    enumerates the complete candidate scope for a class and year range from the
+    separate catalog index (<a href="catalog/manifest.json">catalog/manifest.json</a>,
+    per-year shards, plus the full <a href="artifacts/catalog.jsonl.gz">catalog.jsonl.gz</a>
+    for agents), then writes a visible prompt instructing an agent to download
+    and read those PDFs and cite notification number, date, page and link for
+    every claim.</p>
+    <p>The homepage <code>search-index.json</code> is deliberately unchanged by
+    this: it stays the small, stable index the existing search depends on.</p>
+  </section>
+
+  <section id="limits">
+    <h2>What this cannot do</h2>
+    <div class="card cannot">
+      <ul class="limit-list">
+        <li><strong>Not official, not legal advice.</strong> For anything with legal weight, read the gazette PDF itself and keep your own copy.</li>
+        <li><strong>Metadata is thin.</strong> District, village and survey details are not in the catalog — expect to open PDFs (yourself, or via an agent with file access).</li>
+        <li><strong>Some documents are unreachable everywhere</strong> (dead at source, no Wayback copy). The site lists them as gaps; absence here never proves a notice was never published.</li>
+        <li><strong>Catalog notification numbers can be incomplete.</strong> One PDF may print several notifications while the catalog row lists one. The PDF is authoritative.</li>
+        <li><strong>No OCR.</strong> Scanned PDFs without a text layer are reported unverified rather than transcribed.</li>
+        <li><strong>Plain chat cannot read hundreds of PDFs.</strong> The prompt builder's agentic mode needs browsing/code execution; chat mode is explicitly lossy.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="data">
+    <h2>Downloads &amp; reuse</h2>
+    <ul>
+      <li><a href="artifacts/tngazette.db">tngazette.db</a> — the complete archive (SQLite).</li>
+      <li><a href="artifacts/ExtraOrdinaryGazattes.csv">ExtraOrdinaryGazattes.csv</a> ·
+          <a href="artifacts/Gazattes.csv">Gazattes.csv</a> ·
+          <a href="artifacts/GazatteIssues.csv">GazatteIssues.csv</a> — spreadsheet exports.</li>
+      <li><a href="artifacts/catalog.jsonl.gz">catalog.jsonl.gz</a> +
+          <a href="catalog/manifest.json">catalog/manifest.json</a> — agent-facing links + metadata, per notification.</li>
+      <li><a href="data.json">data.json</a> — machine-readable stats and checksums;
+          <a href="llms.txt">llms.txt</a> / <a href="llms-full.txt">llms-full.txt</a> — discovery files for AI crawlers.</li>
+    </ul>
+    <p class="small">Cite: <em>TN Gazette Archiver</em> —
+      <a href="https://doi.org/10.5281/zenodo.7855631">doi:10.5281/zenodo.7855631</a>.
+      Documents themselves are published by the Government of Tamil Nadu.</p>
+  </section>
+
+  <section id="contribute">
+    <h2>Contributing</h2>
+    <p>Bugs, missing years, and corrections: open an issue on
+    <a href="__REPO_URL__">GitHub</a>. Code follows the repo's
+    <code>AGENTS.md</code>: tests for schema contracts, no network in unit tests,
+    loud failures over silent gaps, and never hand-edit the generated CSVs or the
+    <code>gh-pages</code> branch.</p>
+    <p class="small">Credits: built and maintained by the
+    <a href="https://github.com/DigitalIndiaArchiver">DigitalIndiaArchiver</a>
+    volunteers. Data originates from the TN Stationery &amp; Printing Department;
+    preservation copies from the Internet Archive's Wayback Machine.</p>
+  </section>
+</main>
+
+<footer>
+  <p>TN Gazette Archiver · MIT-licensed code ·
+     <a href="https://www.stationeryprinting.tn.gov.in/">Source: stationeryprinting.tn.gov.in</a> ·
+     <a href="__REPO_URL__">GitHub repository</a> ·
+     Documentation: <a href="overview.html">Overview</a> · <a href="data.html">Data</a> ·
+     <a href="archives.html">Archives</a> · <a href="goal.html">Research prompts</a></p>
+  <p class="small">Page generated __GENERATED_DATE__ · <a href="dashboard.html">project status dashboard</a></p>
+</footer>
+</body>
+</html>

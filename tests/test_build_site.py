@@ -90,8 +90,30 @@ class TestBuildSite(unittest.TestCase):
             for rel in ("llms.txt", "llms-full.txt", "robots.txt", "sitemap.xml",
                         "humans.txt", ".well-known/security.txt"):
                 self.assertTrue((out / rel).exists(), rel)
+            # Goal prompt builder + about page + separate catalog index.
+            self.assertTrue((out / "goal.html").exists())
+            goal = (out / "goal.html").read_text(encoding="utf-8")
+            self.assertIn('id="prompt-out"', goal)
+            self.assertIn("What this cannot do", goal)
+            self.assertTrue((out / "assets" / "prompt.js").exists())
+            self.assertTrue((out / "assets" / "goal.js").exists())
+            self.assertTrue((out / "prompts" / "template.json").exists())
+            self.assertTrue((out / "about.html").exists())
+            about = (out / "about.html").read_text(encoding="utf-8")
+            self.assertEqual(re.findall(r"__[A-Z_]+__", about), [], "unfilled about tokens")
+            self.assertIn("What this cannot do", about)
+            self.assertIn('href="goal.html"', about)
+            manifest = json.loads((out / "catalog" / "manifest.json").read_text(encoding="utf-8"))
+            self.assertEqual(manifest["totals"]["entries"],
+                             stats["extraordinary_total"] + stats["gazettes_total"])
+            self.assertIsNone(manifest["catalog_jsonl_gz"],
+                              "artifacts=none must not ship catalog.jsonl.gz")
+            self.assertIn("goal.html", (out / "sitemap.xml").read_text(encoding="utf-8"))
+
             llms = (out / "llms.txt").read_text(encoding="utf-8")
             self.assertIn("tngazette.db", llms)
+            self.assertIn("goal.html", llms)
+            self.assertIn("catalog.jsonl.gz", llms)
             self.assertIn("Sitemap:", (out / "robots.txt").read_text(encoding="utf-8"))
             self.assertIn("Contact:", (out / ".well-known" / "security.txt").read_text(encoding="utf-8"))
             self.assertIn("/ta/", (out / "sitemap.xml").read_text(encoding="utf-8"))

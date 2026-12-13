@@ -32,6 +32,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "scripts"))
 
 from gazette_db import DB_PATH, DATA_DIR  # noqa: E402  (stdlib-only module)
 
@@ -408,10 +409,11 @@ def render(stats, activity, runs, artifacts, art_bytes, repo, branch, probe, now
         ("Years covered", f"{min(years)}–{max(years)}" if years else "—", f"{len(years)} years"),
         ("Unchecked", fmt(unc_all), ""),
     ]
-    kpi_cards = "".join(
+    _kpi_inner = "".join(
         f'<div class="kpi {"red" if sub == "red" else ""}"><div class="n">{esc(n)}</div>'
         f'<div class="l">{esc(label)}</div>' + (f'<div class="small">{esc(sub)}</div>' if sub and sub != "red" else "") + "</div>"
         for label, n, sub in kpis)
+    kpi_cards = f'<div class="kpis">{_kpi_inner}</div>'
 
     banner = ""
     if branch and branch != "main":
@@ -433,8 +435,15 @@ def render(stats, activity, runs, artifacts, art_bytes, repo, branch, probe, now
             f'<td style="text-align:left">{esc(b["issuer"])}</td><td>{fmt(b["count"])}</td><td>{sim:.3f}</td></tr>'
             for sim, a, b in _pairs[:8])
         issuer_html = ("<p class=\"small\">Most similar issuing departments by embedding centroid "
-                       f"(of {fmt(len(issuer_rows))} issuers; full vectors in <a href=\"issuers.json\">issuers.json</a>).</p>"
-                       f'<table><thead><tr><th>Issuer</th><th>Entries</th><th>Issuer</th><th>Entries</th><th>Cosine</th></tr></thead><tbody>{_rows}</tbody></table>')
+                       f"(of {fmt(len(issuer_rows))} issuers; full vectors in <a href=\"issuers.json\">issuers.json</a>). "
+                       "Centroids are 256-dim hashed TF-IDF over entry metadata, computed at build time.</p>"
+                       '<div class="card"><label for="issuer-q"><strong>Find similar issuers</strong></label> '
+                       '<input id="issuer-q" type="search" list="issuer-names" autocomplete="off" '
+                       'placeholder="Type a department, e.g. LAW DEPARTMENT" style="width:min(480px,100%);font-size:1rem;padding:.5rem .8rem;border:1.5px solid var(--ink);border-radius:8px;background:#fff"> '
+                       '<datalist id="issuer-names"></datalist>'
+                       '<div id="issuer-results" class="small" style="margin-top:.6rem">Start typing — nearest issuers by centroid cosine appear here.</div></div>'
+                       '<details><summary>Similar departments table</summary>'
+                       f'<table><thead><tr><th>Issuer</th><th>Entries</th><th>Issuer</th><th>Entries</th><th>Cosine</th></tr></thead><tbody>{_rows}</tbody></table></details>')
     return {
         "__REPO__": repo, "__REPO_URL__": f"https://github.com/{repo}",
         "__GENERATED_AT__": generated, "__DATA_AS_OF__": esc(data_as_of),
@@ -513,7 +522,11 @@ def render_landing(stats, landing, artifacts, repo, branch, now, lang="en"):
 
     dept_items = "".join(f'<li>{esc(d["department"])} <span class="small">({fmt(d["n"])} entries)</span></li>'
                          for d in landing["departments"]) or "<li>—</li>"
-    categories_html = f'<ul class="search-results">{dept_items}</ul>'
+    _exp_link = ("Explore all departments and similar issuers →" if lang == "en"
+                 else "அனைத்துத் துறைகளையும் ஒத்த துறைகளையும் ஆராயுங்கள் →")
+    _exp_href = "dashboard.html#issuers" if lang == "en" else "../dashboard.html#issuers"
+    categories_html = (f'<ul class="search-results">{dept_items}</ul>'
+                       f'<p class="small"><a href="{_exp_href}">{_exp_link}</a></p>')
 
     if lang == "ta":
         type_cards = (
@@ -539,11 +552,13 @@ def render_landing(stats, landing, artifacts, repo, branch, now, lang="en"):
         "ExtraOrdinaryGazattes.csv": "Extraordinary gazettes as a spreadsheet. Includes subject, department and live/Wayback links.",
         "Gazattes.csv": "Weekly gazette sections as a spreadsheet, with dates, parts and links.",
         "GazatteIssues.csv": "Index of weekly issues with publication dates.",
+        "catalog.jsonl.gz": "Agent-facing catalog: one row per notification with uid, notification number and live/Wayback links (gzip JSONL). See the goal-prompt builder.",
     } if lang == "en" else {
         "tngazette.db": "முழுக் காப்பகமும் ஒரே கோப்பில். இலவச SQLite உலாவியில் திறக்கவும், அல்லது Python/SQL மூலம் வினவவும்.",
         "ExtraOrdinaryGazattes.csv": "அசாதாரண அரசிதழ்கள் விரிதாளாக. தலைப்பு, துறை மற்றும் நேரடி/Wayback இணைப்புகள் உட்பட.",
         "Gazattes.csv": "வாராந்திர அரசிதழ் பிரிவுகள் விரிதாளாக, தேதிகள், பகுதிகள் மற்றும் இணைப்புகளுடன்.",
         "GazatteIssues.csv": "வெளியீட்டுத் தேதிகளுடன் வாராந்திர இதழ்களின் குறியீடு.",
+        "catalog.jsonl.gz": "AI பயன்படுத்தும் பட்டியல்: ஒவ்வொரு அறிவிப்புக்கும் uid, அறிவிப்பு எண் மற்றும் இணைப்புகள் (gzip JSONL).",
     }
     dl_cards = []
     for a in artifacts:
@@ -598,6 +613,9 @@ def write_seo_files(out, stats, repo, now):
 - [Homepage (English)]({site}): what this is, why it matters, search, browse by year, downloads
 - [Homepage (Tamil / தமிழ்)]({site}ta/): same content in Tamil
 - [Project dashboard]({site}dashboard.html): coverage by year, availability, automation runs, artifact checksums
+- [Research prompt builder]({site}goal.html): turn any gazette question into a citable agent prompt with a complete candidate PDF list (static; catalog shards at catalog/<year>.json)
+- [About]({site}about.html): what this is, how the pipeline works, and explicit limits
+- [G.O. index]({site}go.html): Government Orders published in the gazette, searchable by number/department/year (data at go/index.json)
 - [GitHub repository](https://github.com/{repo}): source code, workflows, issues
 
 ## Data downloads
@@ -608,10 +626,20 @@ def write_seo_files(out, stats, repo, now):
 - [Gazette issues CSV]({site}artifacts/GazatteIssues.csv)
 - [Machine-readable stats (JSON)]({site}data.json)
 - [Search index JSON]({site}search-index.json)
+- [Per-issuer embedding vectors (JSON)]({site}issuers.json) — one 256-dim centroid per department/part, with entry counts; document embeddings in embeddings.bin (+ embeddings-meta.json)
+- [Catalog manifest (JSON)]({site}catalog/manifest.json)
+- [Catalog shards (JSON, per year)]({site}catalog/<year>.json)
+- [Full catalog (JSONL, gzip)]({site}artifacts/catalog.jsonl.gz)
+- [G.O. index (JSON)]({site}go/index.json) and [manifest]({site}go/manifest.json)
+- [Prompt template (JSON)]({site}prompts/template.json)
 
 ## Search API (client-side)
 
 The homepage search accepts deep links: `{site}?q=land+acquisition` and `{site}?q=name+change&year=2025`. The index at search-index.json contains one record per entry with issue number, date, title/subject, department/part and the live (or Wayback) document URL.
+
+## Goal prompts & catalog (agent-native)
+
+The builder at {site}goal.html accepts a free-text goal (English prompts; answers may be requested in Tamil) and generates a visible research prompt plus a complete candidate list. It uses the separate catalog index — per-year shards catalog/<year>.json with manifest catalog/manifest.json, and the full corpus artifacts/catalog.jsonl.gz (one row per notification: uid, issue_date, subject, notification_no, url, wayback_url, status). Catalog rows are links + metadata only; agents must open the PDFs to read villages, survey numbers and details. search-index.json is unchanged by this feature. Deep links: {site}goal.html?g=land+acquisition+highway&from=2023&to=2023&lang=ta
 
 ## Citation
 
@@ -639,6 +667,8 @@ http_status: 200 = live on source, 404 = dead at source, -1 = source unreachable
 - How many documents? {fmt(tot)} entries, {fmt(distinct)} distinct PDFs, {len(stats['years'])} years.
 - How do I search? Homepage search box (by name, place, department, issue or keyword), year filter, or deep links like {site}?q=land+acquisition
 - How do I download? SQLite DB and CSVs under {site}artifacts/ ; see llms.txt.
+- How do I get an AI agent to research a question? Use the goal-prompt builder at {site}goal.html (deep link ?g=...&from=YYYY&to=YYYY&lang=ta), or fetch artifacts/catalog.jsonl.gz and filter it yourself. Prompts are in English; the answer language (including Tamil) is a prompt setting.
+- What can the prompt builder not do? It ships links + metadata only — no PDF text. Place/survey details require opening PDFs; unreachable rows are gaps, not proof of non-publication; plain chat without browsing/code execution is lossy. See {site}goal.html and {site}about.html.
 - Is it official? No — independent preservation project; documents are published by the Government of Tamil Nadu.
 - How do I cite? DOI 10.5281/zenodo.7855631 (https://doi.org/10.5281/zenodo.7855631).
 """, encoding="utf-8")
@@ -666,7 +696,7 @@ Sitemap: {site}sitemap.xml
     lastmod = now.strftime("%Y-%m-%d")
     urls = "".join(
         f"  <url><loc>{site}{loc}</loc><lastmod>{lastmod}</lastmod></url>\n"
-        for loc in ("", "ta/", "dashboard.html"))
+        for loc in ("", "ta/", "dashboard.html", "goal.html", "about.html", "go.html"))
     (out / "sitemap.xml").write_text(
         '<?xml version="1.0" encoding="UTF-8"?>\n'
         '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + urls + "</urlset>\n",
@@ -705,8 +735,11 @@ def copy_org_docs(out):
     src = ROOT / "docs"
     if not src.exists():
         return
+    # about.html is superseded by the generated site/about.html (this org copy
+    # predates the current pipeline); skip it so the fresh page wins.
     skip = {"launch-video.mp4", "launch-video-ta.mp4",
-            "launch-video-poster.jpg", "launch-video-ta-poster.jpg", ".nojekyll"}
+            "launch-video-poster.jpg", "launch-video-ta-poster.jpg", ".nojekyll",
+            "about.html"}
     copied = 0
     for f in src.rglob("*"):
         if not f.is_file() or f.name in skip:
@@ -768,6 +801,45 @@ def main(argv=None):
     probe = (False, "probe skipped") if args.no_probe else probe_source()
     artifacts, art_bytes = artifacts_info(out, args.artifacts)
 
+    # Separate agent catalog index (per-year shards under catalog/). Built
+    # from the same DB; search-index.json below is untouched by design. The
+    # gzipped full corpus only ships with artifacts (the --artifacts none
+    # test build must not create the artifacts/ directory).
+    catalog_manifest = None
+    try:
+        import build_catalog as _catalog
+        catalog_manifest = _catalog.build_catalog(
+            DB_PATH, out, write_jsonl=(args.artifacts != "none"))
+        _gz = catalog_manifest.get("catalog_jsonl_gz")
+        if _gz:
+            artifacts.append({
+                "file": "catalog.jsonl.gz", "size_bytes": _gz["bytes"],
+                "size": human_size(_gz["bytes"]), "sha256": _gz["sha256"],
+                "modified_in_git": None, "url": "artifacts/catalog.jsonl.gz",
+                "kind": "JSONL (gzip) catalog",
+            })
+            art_bytes += _gz["bytes"]
+        print(f"catalog: {catalog_manifest['totals']['entries']} entries "
+              f"in {len(catalog_manifest['years'])} year shards")
+    except Exception as e:  # catalog is additive; never block the site build
+        print(f"WARNING: catalog build failed ({type(e).__name__}: {e})", file=sys.stderr)
+
+    # G.O. index parsed from notification references (additive, like catalog).
+    go_manifest = None
+    try:
+        import build_go_index as _go
+        go_manifest = _go.build_go_index(DB_PATH, out)
+        artifacts.append({
+            "file": "go/index.json", "size_bytes": go_manifest["bytes"],
+            "size": human_size(go_manifest["bytes"]),
+            "sha256": go_manifest["sha256"], "modified_in_git": None,
+            "url": "go/index.json", "kind": "G.O. index (JSON)",
+        })
+        art_bytes += go_manifest["bytes"]
+        print(f"go index: {go_manifest['totals']['go_entries']} G.O.s")
+    except Exception as e:
+        print(f"WARNING: GO index build failed ({type(e).__name__}: {e})", file=sys.stderr)
+
     now = datetime.now(timezone.utc)
     branch = os.environ.get("GITHUB_REF_NAME") or ""
     if not branch:
@@ -815,9 +887,10 @@ def main(argv=None):
     payload["dashboard_url"] = "dashboard.html"
     landing_template = (ROOT / "site" / "landing.html").read_text(encoding="utf-8")
     landing_page = landing_template
-    for k, v in render_landing(stats, landing, artifacts, repo, branch, now).items():
+    landing_repl = render_landing(stats, landing, artifacts, repo, branch, now)
+    for k, v in landing_repl.items():
         landing_page = landing_page.replace(k, v)
-    landing_page = landing_page.replace('href="assets/style.css"', f'href="assets/style.css?v={_v}"').replace('src="assets/landing.js"', f'src="assets/landing.js?v={_v}"')
+    landing_page = landing_page.replace('href="assets/style.css"', f'href="assets/style.css?v={_v}"').replace('src="assets/landing.js"', f'src="assets/landing.js?v={_v}"').replace('src="assets/drawer.js"', f'src="assets/drawer.js?v={_v}"')
     (out / "index.html").write_text(landing_page, encoding="utf-8")
 
     # Tamil landing page at /ta/ (same data, localized generated strings).
@@ -826,9 +899,11 @@ def main(argv=None):
     for k, v in render_landing(stats, landing, artifacts, repo, branch, now, lang="ta").items():
         ta_page = ta_page.replace(k, v)
     (out / "ta").mkdir(parents=True, exist_ok=True)
-    ta_page = ta_page.replace('href="../assets/style.css"', f'href="../assets/style.css?v={_v}"').replace('src="../assets/landing.js"', f'src="../assets/landing.js?v={_v}"')
+    ta_page = ta_page.replace('href="../assets/style.css"', f'href="../assets/style.css?v={_v}"').replace('src="../assets/landing.js"', f'src="../assets/landing.js?v={_v}"').replace('src="../assets/drawer.js"', f'src="../assets/drawer.js?v={_v}"')
     (out / "ta" / "index.html").write_text(ta_page, encoding="utf-8")
     payload["languages"] = ["en", "ta"]
+    payload["catalog"] = catalog_manifest
+    payload["go_index"] = go_manifest
     (out / "search-index.json").write_text(
         json.dumps(landing["search_index"], separators=(",", ":"), ensure_ascii=False),
         encoding="utf-8")
@@ -837,10 +912,37 @@ def main(argv=None):
     (out / "data.json").write_text(json.dumps(payload, indent=2), encoding="utf-8")
     write_seo_files(out, stats, repo, now)
     copy_org_docs(out)
+
+    # Goal prompt builder (static page; JS fetches catalog shards + template).
+    goal_page = (ROOT / "site" / "goal.html").read_text(encoding="utf-8")
+    for _old, _new in [('href="assets/style.css"', f'href="assets/style.css?v={_v}"'),
+                       ('src="assets/prompt.js"', f'src="assets/prompt.js?v={_v}"'),
+                       ('src="assets/goal.js"', f'src="assets/goal.js?v={_v}"'),
+                       ('src="assets/drawer.js"', f'src="assets/drawer.js?v={_v}"')]:
+        goal_page = goal_page.replace(_old, _new)
+    (out / "goal.html").write_text(goal_page, encoding="utf-8")
+
+    # About page (generated; supersedes the stale org copy in docs/).
+    about_page = (ROOT / "site" / "about.html").read_text(encoding="utf-8")
+    for k, v in landing_repl.items():
+        about_page = about_page.replace(k, v)
+    about_page = about_page.replace('href="assets/style.css"', f'href="assets/style.css?v={_v}"')
+    (out / "about.html").write_text(about_page, encoding="utf-8")
+
+    # G.O. index search page (static; JS fetches go/index.json lazily).
+    go_page = (ROOT / "site" / "go.html").read_text(encoding="utf-8")
+    go_page = go_page.replace('href="assets/style.css"', f'href="assets/style.css?v={_v}"')
+    go_page = go_page.replace('src="assets/go.js"', f'src="assets/go.js?v={_v}"')
+    (out / "go.html").write_text(go_page, encoding="utf-8")
+
     assets = out / "assets"
     assets.mkdir(exist_ok=True)
-    for name in ("style.css", "app.js", "landing.js"):
+    for name in ("style.css", "app.js", "landing.js", "prompt.js", "goal.js", "drawer.js", "go.js"):
         shutil.copy2(ROOT / "site" / "assets" / name, assets / name)
+    prompts_dir = out / "prompts"
+    prompts_dir.mkdir(exist_ok=True)
+    shutil.copy2(ROOT / "site" / "prompts" / "template.json",
+                 prompts_dir / "template.json")
     print(f"Built {out}/index.html (landing) + dashboard.html  (repo={repo}, branch={branch or '?'}, "
           f"runs={len(runs)}, artifacts={len(artifacts)} copied={args.artifacts}, "
           f"search={len(landing['search_index'])})")

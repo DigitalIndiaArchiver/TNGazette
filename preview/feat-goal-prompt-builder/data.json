@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-13T05:28:31.302731+00:00",
+  "generated_at": "2026-12-13T06:00:18.481803+00:00",
   "repo": "DigitalIndiaArchiver/TNGazette",
   "branch": "37/merge",
   "stats": {
@@ -424,8 +424,26 @@
       {
         "date": "2026-12-13",
         "author": "Srikanth L",
-        "subject": "Merge 977866782866b8d8b1ab03babaa80ef82afcb4fc into f68ee08052cd4164b137ade122595282128377cd",
-        "sha": "bf150564"
+        "subject": "Merge 982445c69e2a7c8e129494dfec32e51ff49e22bc into f68ee08052cd4164b137ade122595282128377cd",
+        "sha": "3bd97df6"
+      },
+      {
+        "date": "2026-12-13",
+        "author": "TNGazette Bot",
+        "subject": "feat(embeddings): all issuers exposed + explorer",
+        "sha": "982445c6"
+      },
+      {
+        "date": "2026-12-13",
+        "author": "TNGazette Bot",
+        "subject": "eval+fix(goal): builder eval harness, OR-scope recall fix, ranked truncation",
+        "sha": "edf1f215"
+      },
+      {
+        "date": "2026-12-13",
+        "author": "TNGazette Bot",
+        "subject": "feat(goal): metadata-first funnel + ranked truncation (prompt v3)",
+        "sha": "7af2cdf8"
       },
       {
         "date": "2026-12-13",
@@ -474,30 +492,12 @@
         "author": "TNGazette Bot",
         "subject": "site: merge org docs pages into the Pages build (overview/data/archives/about/daily)",
         "sha": "c5109229"
-      },
-      {
-        "date": "2026-12-12",
-        "author": "Srikanth L",
-        "subject": "ci: install requirements in datasette check (scraper init needs requests/bs4/lxml)",
-        "sha": "3e0c3c4d"
-      },
-      {
-        "date": "2026-12-12",
-        "author": "Srikanth L",
-        "subject": "ci: init DB from CSVs before datasette inspect (no committed DB on org tree)",
-        "sha": "78dc7ef6"
-      },
-      {
-        "date": "2026-12-12",
-        "author": "Srikanth L",
-        "subject": "ci: fix preview checkout for cross-repo PRs (drop explicit head_ref)",
-        "sha": "09c20941"
       }
     ],
     "contributors": {
       "srikanthlogic": 194,
       "Srikanth L": 54,
-      "TNGazette Bot": 32,
+      "TNGazette Bot": 35,
       "github-actions[bot]": 14,
       "Sisyphus": 12,
       "Srikanth": 4,
@@ -511,8 +511,41 @@
       "conclusion": null,
       "event": "pull_request",
       "branch": "feat/goal-prompt-builder",
-      "created_at": "2026-12-13T05:27:57Z",
+      "created_at": "2026-12-13T05:59:42Z",
       "duration_min": 0.1,
+      "html_url": "https://github.com/DigitalIndiaArchiver/TNGazette/actions/runs/49074354239",
+      "run_number": 6
+    },
+    {
+      "name": "Deploy branch preview",
+      "status": "completed",
+      "conclusion": "cancelled",
+      "event": "push",
+      "branch": "feat/goal-prompt-builder",
+      "created_at": "2026-12-13T05:59:39Z",
+      "duration_min": 0.1,
+      "html_url": "https://github.com/DigitalIndiaArchiver/TNGazette/actions/runs/49074350859",
+      "run_number": 5
+    },
+    {
+      "name": "pages build and deployment",
+      "status": "completed",
+      "conclusion": "success",
+      "event": "dynamic",
+      "branch": "gh-pages",
+      "created_at": "2026-12-13T05:28:39Z",
+      "duration_min": 0.4,
+      "html_url": "https://github.com/DigitalIndiaArchiver/TNGazette/actions/runs/49071794977",
+      "run_number": 160
+    },
+    {
+      "name": "Deploy branch preview",
+      "status": "completed",
+      "conclusion": "success",
+      "event": "pull_request",
+      "branch": "feat/goal-prompt-builder",
+      "created_at": "2026-12-13T05:27:57Z",
+      "duration_min": 0.8,
       "html_url": "https://github.com/DigitalIndiaArchiver/TNGazette/actions/runs/49071739265",
       "run_number": 4
     },
@@ -801,39 +834,6 @@
       "duration_min": 1.8,
       "html_url": "https://github.com/DigitalIndiaArchiver/TNGazette/actions/runs/43678849729",
       "run_number": 112
-    },
-    {
-      "name": "pages build and deployment",
-      "status": "completed",
-      "conclusion": "success",
-      "event": "dynamic",
-      "branch": "main",
-      "created_at": "2026-11-08T04:42:39Z",
-      "duration_min": 0.6,
-      "html_url": "https://github.com/DigitalIndiaArchiver/TNGazette/actions/runs/42447899611",
-      "run_number": 152
-    },
-    {
-      "name": "Weekly Extract",
-      "status": "completed",
-      "conclusion": "success",
-      "event": "schedule",
-      "branch": "main",
-      "created_at": "2026-11-08T04:36:15Z",
-      "duration_min": 6.5,
-      "html_url": "https://github.com/DigitalIndiaArchiver/TNGazette/actions/runs/42447485998",
-      "run_number": 111
-    },
-    {
-      "name": "pages build and deployment",
-      "status": "completed",
-      "conclusion": "success",
-      "event": "dynamic",
-      "branch": "main",
-      "created_at": "2026-11-01T04:38:33Z",
-      "duration_min": 0.7,
-      "html_url": "https://github.com/DigitalIndiaArchiver/TNGazette/actions/runs/41273883634",
-      "run_number": 151
     }
   ],
   "artifacts": [
@@ -841,7 +841,7 @@
       "file": "tngazette.db",
       "size_bytes": 10190848,
       "size": "9.7 MB",
-      "sha256": "f474d11fcfe1e4c8fc8a700c999b3d8c6a130bf577ae6b23e389863fd64b2cd5",
+      "sha256": "29fc4d9a49af9d4ccbc31ee0ac69f5c1fcbc733ebc2b1a89582f75431a9cbf72",
       "modified_in_git": null,
       "url": "artifacts/tngazette.db",
       "kind": "SQLite DB"
@@ -916,7 +916,7 @@
   },
   "embeddings": {
     "documents": 12589,
-    "issuers": 200,
+    "issuers": 5108,
     "embeddings_bytes": 3222784
   },
   "landing": {
@@ -955,8 +955,8 @@
   ],
   "catalog": {
     "schema_version": 1,
-    "generated_at": "2026-12-13T05:28:30.997662+00:00",
-    "db_sha256": "f474d11fcfe1e4c8fc8a700c999b3d8c6a130bf577ae6b23e389863fd64b2cd5",
+    "generated_at": "2026-12-13T06:00:18.112378+00:00",
+    "db_sha256": "29fc4d9a49af9d4ccbc31ee0ac69f5c1fcbc733ebc2b1a89582f75431a9cbf72",
     "totals": {
       "entries": 12589,
       "extraordinary": 6037,

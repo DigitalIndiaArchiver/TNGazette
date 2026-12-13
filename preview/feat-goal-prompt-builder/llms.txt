@@ -19,6 +19,7 @@
 - [Gazette issues CSV](https://DigitalIndiaArchiver.github.io/TNGazette/artifacts/GazatteIssues.csv)
 - [Machine-readable stats (JSON)](https://DigitalIndiaArchiver.github.io/TNGazette/data.json)
 - [Search index JSON](https://DigitalIndiaArchiver.github.io/TNGazette/search-index.json)
+- [Per-issuer embedding vectors (JSON)](https://DigitalIndiaArchiver.github.io/TNGazette/issuers.json) — one 256-dim centroid per department/part, with entry counts; document embeddings in embeddings.bin (+ embeddings-meta.json)
 - [Catalog manifest (JSON)](https://DigitalIndiaArchiver.github.io/TNGazette/catalog/manifest.json)
 - [Catalog shards (JSON, per year)](https://DigitalIndiaArchiver.github.io/TNGazette/catalog/<year>.json)
 - [Full catalog (JSONL, gzip)](https://DigitalIndiaArchiver.github.io/TNGazette/artifacts/catalog.jsonl.gz)

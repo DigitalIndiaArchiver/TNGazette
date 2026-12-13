@@ -101,22 +101,28 @@ def build_from_documents(docs, out_dir):
         "idf": [round(float(x), 5) for x in idf],
     }), encoding="utf-8")
 
-    # Issuer centroids from the same float matrix.
+    # Issuer centroids from the same float matrix. Group case-insensitively
+    # (source data has "LAW DEPARTMENT" vs "Law Department" variants);
+    # display name is the most common original form.
+    from collections import Counter
     groups = {}
     for i, d in enumerate(docs):
         issuer = (d.get("issuer") or "").strip()
         if issuer:
-            groups.setdefault(issuer, []).append(i)
+            key = " ".join(issuer.upper().split())
+            groups.setdefault(key, []).append((issuer, i))
     issuers = []
-    for issuer, idxs in sorted(groups.items(), key=lambda kv: -len(kv[1])):
+    for key, pairs in sorted(groups.items(), key=lambda kv: -len(kv[1])):
+        idxs = [i for _n, i in pairs]
         centroid = mat[idxs].mean(axis=0)
         norm = np.linalg.norm(centroid)
         if norm == 0:
             continue
         centroid = (centroid / norm).astype(np.float32)
-        issuers.append({"issuer": issuer, "count": len(idxs),
+        display = Counter(n for n, _i in pairs).most_common(1)[0][0]
+        issuers.append({"issuer": display, "count": len(idxs),
                         "vector": [round(float(x), 4) for x in centroid]})
-    issuers = issuers[:200]  # top issuers by count; full set is derivable from the DB
+    # All issuers ship (no top-N cap): ~400 departments + gazette parts.
     (out / "issuers.json").write_text(json.dumps(issuers, ensure_ascii=False), encoding="utf-8")
     return {"documents": len(docs), "issuers": len(issuers), "issuer_rows": issuers,
             "embeddings_bytes": (out / "embeddings.bin").stat().st_size}

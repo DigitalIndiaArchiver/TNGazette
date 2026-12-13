@@ -115,6 +115,16 @@ class TestBuildSite(unittest.TestCase):
             self.assertIsNone(manifest["catalog_jsonl_gz"],
                               "artifacts=none must not ship catalog.jsonl.gz")
             self.assertIn("goal.html", (out / "sitemap.xml").read_text(encoding="utf-8"))
+            self.assertIn('id="issuer-q"', dash)
+            self.assertIn("dashboard.html#issuers", page)
+            if (out / "issuers.json").exists():  # embeddings need numpy (pandas pulls it in CI)
+                issuers = json.loads((out / "issuers.json").read_text(encoding="utf-8"))
+                self.assertGreaterEqual(len(issuers), 200)
+                self.assertTrue(all(len(r["vector"]) == 256 for r in issuers[:20]))
+                self.assertEqual(sum(r["count"] for r in issuers),
+                                 stats["extraordinary_total"] + stats["gazettes_total"])
+                counts = [r["count"] for r in issuers]
+                self.assertEqual(counts, sorted(counts, reverse=True))
 
             llms = (out / "llms.txt").read_text(encoding="utf-8")
             self.assertIn("tngazette.db", llms)

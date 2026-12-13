@@ -435,8 +435,15 @@ def render(stats, activity, runs, artifacts, art_bytes, repo, branch, probe, now
             f'<td style="text-align:left">{esc(b["issuer"])}</td><td>{fmt(b["count"])}</td><td>{sim:.3f}</td></tr>'
             for sim, a, b in _pairs[:8])
         issuer_html = ("<p class=\"small\">Most similar issuing departments by embedding centroid "
-                       f"(of {fmt(len(issuer_rows))} issuers; full vectors in <a href=\"issuers.json\">issuers.json</a>).</p>"
-                       f'<table><thead><tr><th>Issuer</th><th>Entries</th><th>Issuer</th><th>Entries</th><th>Cosine</th></tr></thead><tbody>{_rows}</tbody></table>')
+                       f"(of {fmt(len(issuer_rows))} issuers; full vectors in <a href=\"issuers.json\">issuers.json</a>). "
+                       "Centroids are 256-dim hashed TF-IDF over entry metadata, computed at build time.</p>"
+                       '<div class="card"><label for="issuer-q"><strong>Find similar issuers</strong></label> '
+                       '<input id="issuer-q" type="search" list="issuer-names" autocomplete="off" '
+                       'placeholder="Type a department, e.g. LAW DEPARTMENT" style="width:min(480px,100%);font-size:1rem;padding:.5rem .8rem;border:1.5px solid var(--ink);border-radius:8px;background:#fff"> '
+                       '<datalist id="issuer-names"></datalist>'
+                       '<div id="issuer-results" class="small" style="margin-top:.6rem">Start typing — nearest issuers by centroid cosine appear here.</div></div>'
+                       '<details><summary>Similar departments table</summary>'
+                       f'<table><thead><tr><th>Issuer</th><th>Entries</th><th>Issuer</th><th>Entries</th><th>Cosine</th></tr></thead><tbody>{_rows}</tbody></table></details>')
     return {
         "__REPO__": repo, "__REPO_URL__": f"https://github.com/{repo}",
         "__GENERATED_AT__": generated, "__DATA_AS_OF__": esc(data_as_of),
@@ -515,7 +522,11 @@ def render_landing(stats, landing, artifacts, repo, branch, now, lang="en"):
 
     dept_items = "".join(f'<li>{esc(d["department"])} <span class="small">({fmt(d["n"])} entries)</span></li>'
                          for d in landing["departments"]) or "<li>—</li>"
-    categories_html = f'<ul class="search-results">{dept_items}</ul>'
+    _exp_link = ("Explore all departments and similar issuers →" if lang == "en"
+                 else "அனைத்துத் துறைகளையும் ஒத்த துறைகளையும் ஆராயுங்கள் →")
+    _exp_href = "dashboard.html#issuers" if lang == "en" else "../dashboard.html#issuers"
+    categories_html = (f'<ul class="search-results">{dept_items}</ul>'
+                       f'<p class="small"><a href="{_exp_href}">{_exp_link}</a></p>')
 
     if lang == "ta":
         type_cards = (
@@ -614,6 +625,7 @@ def write_seo_files(out, stats, repo, now):
 - [Gazette issues CSV]({site}artifacts/GazatteIssues.csv)
 - [Machine-readable stats (JSON)]({site}data.json)
 - [Search index JSON]({site}search-index.json)
+- [Per-issuer embedding vectors (JSON)]({site}issuers.json) — one 256-dim centroid per department/part, with entry counts; document embeddings in embeddings.bin (+ embeddings-meta.json)
 - [Catalog manifest (JSON)]({site}catalog/manifest.json)
 - [Catalog shards (JSON, per year)]({site}catalog/<year>.json)
 - [Full catalog (JSONL, gzip)]({site}artifacts/catalog.jsonl.gz)

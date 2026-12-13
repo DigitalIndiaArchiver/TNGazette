@@ -30,6 +30,16 @@ const deadRow = row({subject:'Acquisition of Lands--HIGHWAYS ACT notice', notifi
 const quarryRow = row({subject:'Quarry lease renewal orders', notification_no:'Notification No. II(2)/9/2023', url:'https://example.invalid/q.pdf'});
 const goal = 'I own land near Dindigul town. Is the government acquiring land for the Dindigul bypass road? Which villages and survey numbers are affected?';
 
+let rankRows = [];
+for (let i = 0; i < 11; i++) {
+  rankRows.push(row({issue_date:'2023-01-' + String(i + 1).padStart(2, '0'), subject:'Acquisition of Lands--HIGHWAYS ACT notice',
+    notification_no:'Notification No. VI(1)/1(a-' + i + ')/2023',
+    url:'https://example.invalid/early' + i + '.pdf'}));
+}
+rankRows.push(row({issue_date:'2023-12-31', subject:'Dindigul bypass road land acquisition highway notification',
+  notification_no:'Notification No. VI(1)/172(a-5)/2023', url:'https://example.invalid/late-but-relevant.pdf'}));
+const rankChat = P.matchRows(rankRows, goal, {mode:'chat'});
+
 let many = [highwayRow];
 for (let i = 0; i < 11; i++) {
   many.push(row({subject:'Acquisition of Lands--HIGHWAYS ACT notice ' + i,
@@ -57,7 +67,9 @@ const out = {
   chatPdfs: chat.stats.pdfsInPrompt, chatTruncated: chat.stats.truncated,
   kwMethod: kw.method, kwMatched: kw.stats.matched,
   promptEn: promptEn, promptTa: promptTa, promptHarness: promptHarness, promptChat: promptChat,
+  rankIncluded: rankChat.candidates.map(r => r.url),
   csv: P.candidatesToCsv(m.candidates),
+  jsonl: P.candidatesToJsonl(m.candidates),
   tsv: P.candidatesToTsv(m.candidates),
   md: P.candidatesMarkdown(m.candidates),
   slug: P.slugify(goal)
@@ -72,7 +84,8 @@ class TestTemplate(unittest.TestCase):
         self.assertGreaterEqual(tpl["prompt_version"], 1)
         for key in ("role", "goal", "scope", "data_note", "procedure",
                     "run_block", "fallback", "candidates_intro", "rules",
-                    "harness_header", "harness_workspace", "harness_script", "chat_note"):
+                    "harness_header", "harness_workspace", "harness_script", "chat_note",
+                    "prefilter_note"):
             self.assertIn(key, tpl["sections"], key)
             self.assertTrue(tpl["sections"][key].strip(), key)
         body = json.dumps(tpl["sections"])
@@ -158,8 +171,21 @@ class TestPromptJS(unittest.TestCase):
         self.assertNotIn("curl", p)
         self.assertNotIn("{{", p)
 
+    def test_prefilter_and_ranking(self):
+        # Metadata-first funnel is present for shell targets, absent for chat.
+        self.assertIn("METADATA FIRST", self.r["promptHarness"])
+        self.assertIn("candidates.jsonl", self.r["promptHarness"])
+        self.assertIn("catalog/manifest.json", self.r["promptHarness"])
+        self.assertNotIn("METADATA FIRST", self.r["promptChat"])
+        # Truncation keeps the goal-term-rich PDF and drops two generic ones.
+        self.assertIn("https://example.invalid/late-but-relevant.pdf", self.r["rankIncluded"])
+        self.assertEqual(len(self.r["rankIncluded"]), 10)
+        self.assertLess(len(set(self.r["rankIncluded"])), 12)
+
     def test_exports(self):
         self.assertIn("172(a-5)", self.r["csv"])
+        self.assertIn('"notification_no"', self.r["jsonl"])
+        self.assertIn("172(a-5)", self.r["jsonl"])
         self.assertIn("https://example.invalid/86.pdf\t", self.r["tsv"])
         self.assertIn("PDF 1", self.r["md"])
         self.assertTrue(self.r["slug"].startswith("i-own-land-near-dindigul"))

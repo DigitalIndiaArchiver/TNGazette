@@ -159,6 +159,9 @@
   document.getElementById('btn-csv').addEventListener('click', function () {
     if (current) download(P.slugify(els.goal.value) + '-candidates.csv', P.candidatesToCsv(current.rows), 'text/csv;charset=utf-8');
   });
+  document.getElementById('btn-jsonl').addEventListener('click', function () {
+    if (current) download(P.slugify(els.goal.value) + '-candidates.jsonl', P.candidatesToJsonl(current.rows), 'application/x-ndjson;charset=utf-8');
+  });
   document.getElementById('btn-tsv').addEventListener('click', function () {
     if (current) download(P.slugify(els.goal.value) + '-candidates.tsv', P.candidatesToTsv(current.rows), 'text/tab-separated-values;charset=utf-8');
   });

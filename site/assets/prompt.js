@@ -160,7 +160,23 @@
       if (k && !seenPdf[k]) { seenPdf[k] = 1; pdfs.push(k); }
     });
     var truncated = pdfs.length > maxPdfs;
-    var allowed = truncated ? new Set(pdfs.slice(0, maxPdfs)) : null;
+    var allowed = null;
+    if (truncated) {
+      /* Keep the most promising PDFs, not the earliest: score each PDF by
+         goal-term hits across its rows' metadata (subject/department/
+         notification_no), chronological order breaks ties. */
+      var scoreByPdf = {};
+      reachable.forEach(function (r) {
+        var h = rowHaystack(r), hits = 0;
+        terms.forEach(function (t) { if (h.indexOf(t) !== -1) hits++; });
+        var k = pdfKey(r);
+        scoreByPdf[k] = (scoreByPdf[k] || 0) + hits;
+      });
+      var ranked = pdfs.slice().sort(function (a, b) {
+        return (scoreByPdf[b] - scoreByPdf[a]) || (a < b ? -1 : 1);
+      });
+      allowed = new Set(ranked.slice(0, maxPdfs));
+    }
     var promptRows = allowed ? reachable.filter(function (r) { return allowed.has(pdfKey(r)); }) : reachable;
     var unreachablePdfs = new Set(unreachable.map(pdfKey).filter(Boolean)).size;
     return {
@@ -236,7 +252,7 @@
     var text = what + ', ' + yearsLabel + ': ' + s.matched + ' notifications in ' +
       s.pdfsMatched + ' PDFs, of which ' + s.unreachablePdfs + ' PDF(s) unreachable at catalogue time.';
     if (s.truncated) {
-      text += ' Prompt includes the first ' + s.pdfsInPrompt + ' PDFs (' + s.droppedPdfs +
+      text += ' Prompt includes the ' + s.pdfsInPrompt + ' highest-ranked PDFs by goal-term match in metadata (' + s.droppedPdfs +
         ' more omitted — narrow the years to see them).';
     }
     if (match.mode === 'chat') text += ' Chat mode: at most ' + s.pdfsInPrompt + ' PDFs — details may be incomplete.';
@@ -273,13 +289,16 @@
       sec.data_note,
       sec.procedure
     );
-    if (target === 'harness') {
-      if (sec.harness_workspace) parts.push(sec.harness_workspace);
-      if (sec.harness_script) parts.push(sec.harness_script);
-    } else if (target === 'chat') {
+    if (target === 'chat') {
       if (sec.chat_note) parts.push(sec.chat_note);
     } else {
-      parts.push(sec.run_block);
+      if (sec.prefilter_note) parts.push(fill(sec.prefilter_note, values));
+      if (target === 'harness') {
+        if (sec.harness_workspace) parts.push(sec.harness_workspace);
+        if (sec.harness_script) parts.push(sec.harness_script);
+      } else {
+        parts.push(sec.run_block);
+      }
     }
     parts.push(fill(sec.candidates_intro, values));
     if (ctx.match.unreachable.length) parts.push(fill(sec.unreachable_intro, values));
@@ -301,6 +320,17 @@
       lines.push(cols.map(function (c) { return csvCell(r[c]); }).join(','));
     });
     return lines.join('\n') + '\n';
+  }
+
+  function candidatesToJsonl(rows) {
+    var cols = ['uid', 'issue_date', 'issue_no', 'gazette_number', 'category',
+                'department', 'subject', 'notification_no', 'url',
+                'wayback_url', 'status', 'reachable'];
+    return (rows || []).map(function (r) {
+      var o = {};
+      cols.forEach(function (c) { o[c] = r[c] == null ? '' : r[c]; });
+      return JSON.stringify(o);
+    }).join('\n') + ((rows && rows.length) ? '\n' : '');
   }
 
   function candidatesToTsv(rows) {
@@ -325,6 +355,7 @@
     queryGroups: queryGroups, matchRows: matchRows,
     candidatesMarkdown: candidatesMarkdown, buildPrompt: buildPrompt,
     candidatesToCsv: candidatesToCsv, candidatesToTsv: candidatesToTsv,
+    candidatesToJsonl: candidatesToJsonl,
     scopeDescription: scopeDescription, slugify: slugify
   };
   global.GazettePrompt = api;

@@ -1,0 +1,40 @@
+# TN Gazette Archiver — full reference
+
+## What this is
+An independent, free archive of Tamil Nadu government gazettes (2008-2026) from the Stationery and Printing Department (https://www.stationeryprinting.tn.gov.in/). It collects extraordinary notifications (12,165 entries) and weekly gazette sections (8,183 entries) — 12,589 entries in total mapping to 12,566 distinct PDFs (many notifications share one PDF). 12,447 entries (98.9%) are reachable live or via the Wayback Machine; 12,447 entries have a Wayback backup. Bilingual homepage: English at https://DigitalIndiaArchiver.github.io/TNGazette/ and Tamil at https://DigitalIndiaArchiver.github.io/TNGazette/ta/.
+
+## Coverage by year (total entries per year)
+| Year | Entries |
+|---|---|
+| 2008 | 153 |
+| 2009 | 862 |
+| 2010 | 865 |
+| 2011 | 894 |
+| 2012 | 794 |
+| 2013 | 816 |
+| 2014 | 688 |
+| 2015 | 703 |
+| 2016 | 732 |
+| 2017 | 931 |
+| 2018 | 938 |
+| 2019 | 937 |
+| 2020 | 938 |
+| 2021 | 1053 |
+| 2022 | 1042 |
+| 2023 | 243 |
+
+## Database schema (data/tngazette.db, SQLite)
+- extraordinary(id, issue_no, issue_date, gazette_number, category, department, subject, notification_no, uid, url, url_source, http_status, last_checked, wayback_url, wayback_date, first_seen, last_seen, notes) — uid is a content hash; many rows can share one url/PDF.
+- gazettes(id, issue_id, part, content, url, url_source, issue_date, year, http_status, last_checked, wayback_url, wayback_date, first_seen, last_seen, notes)
+- gazette_issues(id, year, issue_no, issue_date, particulars, url)
+http_status: 200 = live on source, 404 = dead at source, -1 = source unreachable at check time, NULL = unchecked. A dead row may still be reachable via wayback_url.
+
+## Frequently asked questions
+- What is this? A free independent archive of Tamil Nadu gazettes, 2008-2026.
+- How many documents? 12,589 entries, 12,566 distinct PDFs, 16 years.
+- How do I search? Homepage search box (by name, place, department, issue or keyword), year filter, or deep links like https://DigitalIndiaArchiver.github.io/TNGazette/?q=land+acquisition
+- How do I download? SQLite DB and CSVs under https://DigitalIndiaArchiver.github.io/TNGazette/artifacts/ ; see llms.txt.
+- How do I get an AI agent to research a question? Use the goal-prompt builder at https://DigitalIndiaArchiver.github.io/TNGazette/goal.html (deep link ?g=...&from=YYYY&to=YYYY&lang=ta), or fetch artifacts/catalog.jsonl.gz and filter it yourself. Prompts are in English; the answer language (including Tamil) is a prompt setting.
+- What can the prompt builder not do? It ships links + metadata only — no PDF text. Place/survey details require opening PDFs; unreachable rows are gaps, not proof of non-publication; plain chat without browsing/code execution is lossy. See https://DigitalIndiaArchiver.github.io/TNGazette/goal.html and https://DigitalIndiaArchiver.github.io/TNGazette/about.html.
+- Is it official? No — independent preservation project; documents are published by the Government of Tamil Nadu.
+- How do I cite? DOI 10.5281/zenodo.7855631 (https://doi.org/10.5281/zenodo.7855631).

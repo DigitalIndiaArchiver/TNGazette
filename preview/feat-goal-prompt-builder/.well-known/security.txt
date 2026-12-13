@@ -1,0 +1,4 @@
+Contact: https://github.com/DigitalIndiaArchiver/TNGazette/security/advisories/new
+Expires: 2027-12-13T00:00:00Z
+Canonical: https://DigitalIndiaArchiver.github.io/TNGazette/.well-known/security.txt
+Preferred-Languages: en, ta

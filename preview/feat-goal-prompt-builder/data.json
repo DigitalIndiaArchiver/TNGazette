@@ -1,0 +1,1154 @@
+{
+  "generated_at": "2026-12-13T05:28:31.302731+00:00",
+  "repo": "DigitalIndiaArchiver/TNGazette",
+  "branch": "37/merge",
+  "stats": {
+    "extraordinary": {
+      "total": 6037,
+      "live": 0,
+      "dead404": 0,
+      "unchecked": 6037,
+      "other": 0,
+      "wayback": 5978,
+      "reachable": 5978,
+      "distinct_urls": 6032,
+      "last_checked": null
+    },
+    "gazettes": {
+      "total": 6552,
+      "live": 0,
+      "dead404": 0,
+      "unchecked": 6552,
+      "other": 0,
+      "wayback": 6469,
+      "reachable": 6469,
+      "distinct_urls": 6534,
+      "last_checked": null
+    },
+    "gazette_issues_total": 746,
+    "extraordinary_by_year": [
+      {
+        "year": 2008,
+        "total": 29,
+        "live": 0,
+        "dead404": 0,
+        "unchecked": 29,
+        "other": 0,
+        "wayback": 29,
+        "reachable": 29
+      },
+      {
+        "year": 2009,
+        "total": 362,
+        "live": 0,
+        "dead404": 0,
+        "unchecked": 362,
+        "other": 0,
+        "wayback": 362,
+        "reachable": 362
+      },
+      {
+        "year": 2010,
+        "total": 392,
+        "live": 0,
+        "dead404": 0,
+        "unchecked": 392,
+        "other": 0,
+        "wayback": 392,
+        "reachable": 392
+      },
+      {
+        "year": 2011,
+        "total": 472,
+        "live": 0,
+        "dead404": 0,
+        "unchecked": 472,
+        "other": 0,
+        "wayback": 472,
+        "reachable": 472
+      },
+      {
+        "year": 2012,
+        "total": 357,
+        "live": 0,
+        "dead404": 0,
+        "unchecked": 357,
+        "other": 0,
+        "wayback": 357,
+        "reachable": 357
+      },
+      {
+        "year": 2013,
+        "total": 388,
+        "live": 0,
+        "dead404": 0,
+        "unchecked": 388,
+        "other": 0,
+        "wayback": 388,
+        "reachable": 388
+      },
+      {
+        "year": 2014,
+        "total": 261,
+        "live": 0,
+        "dead404": 0,
+        "unchecked": 261,
+        "other": 0,
+        "wayback": 261,
+        "reachable": 261
+      },
+      {
+        "year": 2015,
+        "total": 263,
+        "live": 0,
+        "dead404": 0,
+        "unchecked": 263,
+        "other": 0,
+        "wayback": 263,
+        "reachable": 263
+      },
+      {
+        "year": 2016,
+        "total": 296,
+        "live": 0,
+        "dead404": 0,
+        "unchecked": 296,
+        "other": 0,
+        "wayback": 296,
+        "reachable": 296
+      },
+      {
+        "year": 2017,
+        "total": 423,
+        "live": 0,
+        "dead404": 0,
+        "unchecked": 423,
+        "other": 0,
+        "wayback": 423,
+        "reachable": 423
+      },
+      {
+        "year": 2018,
+        "total": 429,
+        "live": 0,
+        "dead404": 0,
+        "unchecked": 429,
+        "other": 0,
+        "wayback": 429,
+        "reachable": 429
+      },
+      {
+        "year": 2019,
+        "total": 484,
+        "live": 0,
+        "dead404": 0,
+        "unchecked": 484,
+        "other": 0,
+        "wayback": 484,
+        "reachable": 484
+      },
+      {
+        "year": 2020,
+        "total": 558,
+        "live": 0,
+        "dead404": 0,
+        "unchecked": 558,
+        "other": 0,
+        "wayback": 558,
+        "reachable": 558
+      },
+      {
+        "year": 2021,
+        "total": 629,
+        "live": 0,
+        "dead404": 0,
+        "unchecked": 629,
+        "other": 0,
+        "wayback": 629,
+        "reachable": 629
+      },
+      {
+        "year": 2022,
+        "total": 583,
+        "live": 0,
+        "dead404": 0,
+        "unchecked": 583,
+        "other": 0,
+        "wayback": 582,
+        "reachable": 582
+      },
+      {
+        "year": 2023,
+        "total": 111,
+        "live": 0,
+        "dead404": 0,
+        "unchecked": 111,
+        "other": 0,
+        "wayback": 53,
+        "reachable": 53
+      }
+    ],
+    "gazettes_by_year": [
+      {
+        "year": 2008,
+        "total": 124,
+        "live": 0,
+        "dead404": 0,
+        "unchecked": 124,
+        "other": 0,
+        "wayback": 123,
+        "reachable": 123
+      },
+      {
+        "year": 2009,
+        "total": 500,
+        "live": 0,
+        "dead404": 0,
+        "unchecked": 500,
+        "other": 0,
+        "wayback": 500,
+        "reachable": 500
+      },
+      {
+        "year": 2010,
+        "total": 473,
+        "live": 0,
+        "dead404": 0,
+        "unchecked": 473,
+        "other": 0,
+        "wayback": 462,
+        "reachable": 462
+      },
+      {
+        "year": 2011,
+        "total": 422,
+        "live": 0,
+        "dead404": 0,
+        "unchecked": 422,
+        "other": 0,
+        "wayback": 415,
+        "reachable": 415
+      },
+      {
+        "year": 2012,
+        "total": 437,
+        "live": 0,
+        "dead404": 0,
+        "unchecked": 437,
+        "other": 0,
+        "wayback": 424,
+        "reachable": 424
+      },
+      {
+        "year": 2013,
+        "total": 428,
+        "live": 0,
+        "dead404": 0,
+        "unchecked": 428,
+        "other": 0,
+        "wayback": 422,
+        "reachable": 422
+      },
+      {
+        "year": 2014,
+        "total": 427,
+        "live": 0,
+        "dead404": 0,
+        "unchecked": 427,
+        "other": 0,
+        "wayback": 425,
+        "reachable": 425
+      },
+      {
+        "year": 2015,
+        "total": 440,
+        "live": 0,
+        "dead404": 0,
+        "unchecked": 440,
+        "other": 0,
+        "wayback": 439,
+        "reachable": 439
+      },
+      {
+        "year": 2016,
+        "total": 436,
+        "live": 0,
+        "dead404": 0,
+        "unchecked": 436,
+        "other": 0,
+        "wayback": 436,
+        "reachable": 436
+      },
+      {
+        "year": 2017,
+        "total": 508,
+        "live": 0,
+        "dead404": 0,
+        "unchecked": 508,
+        "other": 0,
+        "wayback": 508,
+        "reachable": 508
+      },
+      {
+        "year": 2018,
+        "total": 509,
+        "live": 0,
+        "dead404": 0,
+        "unchecked": 509,
+        "other": 0,
+        "wayback": 509,
+        "reachable": 509
+      },
+      {
+        "year": 2019,
+        "total": 453,
+        "live": 0,
+        "dead404": 0,
+        "unchecked": 453,
+        "other": 0,
+        "wayback": 453,
+        "reachable": 453
+      },
+      {
+        "year": 2020,
+        "total": 380,
+        "live": 0,
+        "dead404": 0,
+        "unchecked": 380,
+        "other": 0,
+        "wayback": 380,
+        "reachable": 380
+      },
+      {
+        "year": 2021,
+        "total": 424,
+        "live": 0,
+        "dead404": 0,
+        "unchecked": 424,
+        "other": 0,
+        "wayback": 424,
+        "reachable": 424
+      },
+      {
+        "year": 2022,
+        "total": 459,
+        "live": 0,
+        "dead404": 0,
+        "unchecked": 459,
+        "other": 0,
+        "wayback": 459,
+        "reachable": 459
+      },
+      {
+        "year": 2023,
+        "total": 132,
+        "live": 0,
+        "dead404": 0,
+        "unchecked": 132,
+        "other": 0,
+        "wayback": 90,
+        "reachable": 90
+      }
+    ],
+    "years": [
+      2008,
+      2009,
+      2010,
+      2011,
+      2012,
+      2013,
+      2014,
+      2015,
+      2016,
+      2017,
+      2018,
+      2019,
+      2020,
+      2021,
+      2022,
+      2023
+    ]
+  },
+  "activity": {
+    "commits_by_month": [
+      {
+        "month": "2025-12",
+        "commits": 0
+      },
+      {
+        "month": "2026-01",
+        "commits": 0
+      },
+      {
+        "month": "2026-02",
+        "commits": 0
+      },
+      {
+        "month": "2026-03",
+        "commits": 0
+      },
+      {
+        "month": "2026-04",
+        "commits": 0
+      },
+      {
+        "month": "2026-05",
+        "commits": 0
+      },
+      {
+        "month": "2026-06",
+        "commits": 30
+      },
+      {
+        "month": "2026-07",
+        "commits": 0
+      },
+      {
+        "month": "2026-08",
+        "commits": 3
+      },
+      {
+        "month": "2026-09",
+        "commits": 64
+      },
+      {
+        "month": "2026-10",
+        "commits": 139
+      },
+      {
+        "month": "2026-11",
+        "commits": 2
+      }
+    ],
+    "recent_commits": [
+      {
+        "date": "2026-12-13",
+        "author": "Srikanth L",
+        "subject": "Merge 977866782866b8d8b1ab03babaa80ef82afcb4fc into f68ee08052cd4164b137ade122595282128377cd",
+        "sha": "bf150564"
+      },
+      {
+        "date": "2026-12-13",
+        "author": "TNGazette Bot",
+        "subject": "feat(goal): harness/chat/generic prompt targets",
+        "sha": "97786678"
+      },
+      {
+        "date": "2026-12-13",
+        "author": "TNGazette Bot",
+        "subject": "feat(ux): drawers, tooltip popovers, and collapsed sections",
+        "sha": "93f1d96a"
+      },
+      {
+        "date": "2026-12-13",
+        "author": "TNGazette Bot",
+        "subject": "fix(responsive): mobile audit fixes across site pages",
+        "sha": "f77c3c8f"
+      },
+      {
+        "date": "2026-12-13",
+        "author": "TNGazette Bot",
+        "subject": "style(goal): redesign with frontend-design skill",
+        "sha": "c4694ced"
+      },
+      {
+        "date": "2026-12-13",
+        "author": "TNGazette Bot",
+        "subject": "feat: goal prompt builder, agent catalog index, and about page",
+        "sha": "8bc80e98"
+      },
+      {
+        "date": "2026-12-13",
+        "author": "TNGazette Bot",
+        "subject": "build: lazy embeddings import (site builds even without numpy)",
+        "sha": "f68ee080"
+      },
+      {
+        "date": "2026-12-13",
+        "author": "TNGazette Bot",
+        "subject": "embeddings: semantic search mode + issuer similarity (document & department vectors)",
+        "sha": "81d8a896"
+      },
+      {
+        "date": "2026-12-12",
+        "author": "TNGazette Bot",
+        "subject": "site: merge org docs pages into the Pages build (overview/data/archives/about/daily)",
+        "sha": "c5109229"
+      },
+      {
+        "date": "2026-12-12",
+        "author": "Srikanth L",
+        "subject": "ci: install requirements in datasette check (scraper init needs requests/bs4/lxml)",
+        "sha": "3e0c3c4d"
+      },
+      {
+        "date": "2026-12-12",
+        "author": "Srikanth L",
+        "subject": "ci: init DB from CSVs before datasette inspect (no committed DB on org tree)",
+        "sha": "78dc7ef6"
+      },
+      {
+        "date": "2026-12-12",
+        "author": "Srikanth L",
+        "subject": "ci: fix preview checkout for cross-repo PRs (drop explicit head_ref)",
+        "sha": "09c20941"
+      }
+    ],
+    "contributors": {
+      "srikanthlogic": 194,
+      "Srikanth L": 54,
+      "TNGazette Bot": 32,
+      "github-actions[bot]": 14,
+      "Sisyphus": 12,
+      "Srikanth": 4,
+      "dependabot[bot]": 1
+    }
+  },
+  "runs": [
+    {
+      "name": "Deploy branch preview",
+      "status": "in_progress",
+      "conclusion": null,
+      "event": "pull_request",
+      "branch": "feat/goal-prompt-builder",
+      "created_at": "2026-12-13T05:27:57Z",
+      "duration_min": 0.1,
+      "html_url": "https://github.com/DigitalIndiaArchiver/TNGazette/actions/runs/49071739265",
+      "run_number": 4
+    },
+    {
+      "name": "Deploy branch preview",
+      "status": "completed",
+      "conclusion": "cancelled",
+      "event": "push",
+      "branch": "feat/goal-prompt-builder",
+      "created_at": "2026-12-13T05:27:52Z",
+      "duration_min": 0.1,
+      "html_url": "https://github.com/DigitalIndiaArchiver/TNGazette/actions/runs/49071732082",
+      "run_number": 3
+    },
+    {
+      "name": "pages build and deployment",
+      "status": "completed",
+      "conclusion": "success",
+      "event": "dynamic",
+      "branch": "gh-pages",
+      "created_at": "2026-12-13T01:51:13Z",
+      "duration_min": 0.4,
+      "html_url": "https://github.com/DigitalIndiaArchiver/TNGazette/actions/runs/49053270214",
+      "run_number": 159
+    },
+    {
+      "name": "Deploy GitHub Pages",
+      "status": "completed",
+      "conclusion": "success",
+      "event": "push",
+      "branch": "main",
+      "created_at": "2026-12-13T01:50:29Z",
+      "duration_min": 0.8,
+      "html_url": "https://github.com/DigitalIndiaArchiver/TNGazette/actions/runs/49053205025",
+      "run_number": 4
+    },
+    {
+      "name": "Weekly Extract",
+      "status": "completed",
+      "conclusion": "failure",
+      "event": "push",
+      "branch": "main",
+      "created_at": "2026-12-13T01:50:29Z",
+      "duration_min": 1.9,
+      "html_url": "https://github.com/DigitalIndiaArchiver/TNGazette/actions/runs/49053205023",
+      "run_number": 119
+    },
+    {
+      "name": "pages build and deployment",
+      "status": "completed",
+      "conclusion": "success",
+      "event": "dynamic",
+      "branch": "gh-pages",
+      "created_at": "2026-12-13T01:48:36Z",
+      "duration_min": 0.4,
+      "html_url": "https://github.com/DigitalIndiaArchiver/TNGazette/actions/runs/49053040059",
+      "run_number": 158
+    },
+    {
+      "name": "Weekly Extract",
+      "status": "completed",
+      "conclusion": "failure",
+      "event": "push",
+      "branch": "main",
+      "created_at": "2026-12-13T01:48:01Z",
+      "duration_min": 2.0,
+      "html_url": "https://github.com/DigitalIndiaArchiver/TNGazette/actions/runs/49052990916",
+      "run_number": 118
+    },
+    {
+      "name": "Deploy GitHub Pages",
+      "status": "completed",
+      "conclusion": "success",
+      "event": "push",
+      "branch": "main",
+      "created_at": "2026-12-13T01:48:01Z",
+      "duration_min": 0.6,
+      "html_url": "https://github.com/DigitalIndiaArchiver/TNGazette/actions/runs/49052990894",
+      "run_number": 3
+    },
+    {
+      "name": "pages build and deployment",
+      "status": "completed",
+      "conclusion": "success",
+      "event": "dynamic",
+      "branch": "gh-pages",
+      "created_at": "2026-12-12T18:44:16Z",
+      "duration_min": 0.4,
+      "html_url": "https://github.com/DigitalIndiaArchiver/TNGazette/actions/runs/49011790709",
+      "run_number": 157
+    },
+    {
+      "name": "Weekly Extract",
+      "status": "completed",
+      "conclusion": "failure",
+      "event": "push",
+      "branch": "main",
+      "created_at": "2026-12-12T18:43:34Z",
+      "duration_min": 1.9,
+      "html_url": "https://github.com/DigitalIndiaArchiver/TNGazette/actions/runs/49011719761",
+      "run_number": 117
+    },
+    {
+      "name": "Deploy GitHub Pages",
+      "status": "completed",
+      "conclusion": "success",
+      "event": "push",
+      "branch": "main",
+      "created_at": "2026-12-12T18:43:34Z",
+      "duration_min": 0.7,
+      "html_url": "https://github.com/DigitalIndiaArchiver/TNGazette/actions/runs/49011719708",
+      "run_number": 2
+    },
+    {
+      "name": "Deploy branch preview",
+      "status": "completed",
+      "conclusion": "success",
+      "event": "push",
+      "branch": "preview-fix-test",
+      "created_at": "2026-12-12T18:34:20Z",
+      "duration_min": 0.8,
+      "html_url": "https://github.com/DigitalIndiaArchiver/TNGazette/actions/runs/49010759766",
+      "run_number": 2
+    },
+    {
+      "name": "Datasette check",
+      "status": "completed",
+      "conclusion": "success",
+      "event": "push",
+      "branch": "main",
+      "created_at": "2026-12-12T18:34:13Z",
+      "duration_min": 0.6,
+      "html_url": "https://github.com/DigitalIndiaArchiver/TNGazette/actions/runs/49010746946",
+      "run_number": 31
+    },
+    {
+      "name": "pages build and deployment",
+      "status": "completed",
+      "conclusion": "success",
+      "event": "dynamic",
+      "branch": "main",
+      "created_at": "2026-12-12T18:34:12Z",
+      "duration_min": 0.8,
+      "html_url": "https://github.com/DigitalIndiaArchiver/TNGazette/actions/runs/49010745634",
+      "run_number": 156
+    },
+    {
+      "name": "Datasette check",
+      "status": "completed",
+      "conclusion": "failure",
+      "event": "push",
+      "branch": "main",
+      "created_at": "2026-12-12T18:32:51Z",
+      "duration_min": 0.5,
+      "html_url": "https://github.com/DigitalIndiaArchiver/TNGazette/actions/runs/49010606339",
+      "run_number": 30
+    },
+    {
+      "name": "pages build and deployment",
+      "status": "completed",
+      "conclusion": "success",
+      "event": "dynamic",
+      "branch": "main",
+      "created_at": "2026-12-12T18:32:50Z",
+      "duration_min": 0.8,
+      "html_url": "https://github.com/DigitalIndiaArchiver/TNGazette/actions/runs/49010605227",
+      "run_number": 155
+    },
+    {
+      "name": "pages build and deployment",
+      "status": "completed",
+      "conclusion": "cancelled",
+      "event": "dynamic",
+      "branch": "main",
+      "created_at": "2026-12-12T18:32:10Z",
+      "duration_min": 0.8,
+      "html_url": "https://github.com/DigitalIndiaArchiver/TNGazette/actions/runs/49010537351",
+      "run_number": 154
+    },
+    {
+      "name": "Graph Update: pip in /. #1783444460",
+      "status": "completed",
+      "conclusion": "success",
+      "event": "dynamic",
+      "branch": "main",
+      "created_at": "2026-12-12T18:31:34Z",
+      "duration_min": 1.2,
+      "html_url": "https://github.com/DigitalIndiaArchiver/TNGazette/actions/runs/49010473224",
+      "run_number": 5
+    },
+    {
+      "name": "Datasette check",
+      "status": "completed",
+      "conclusion": "failure",
+      "event": "push",
+      "branch": "main",
+      "created_at": "2026-12-12T18:31:31Z",
+      "duration_min": 0.5,
+      "html_url": "https://github.com/DigitalIndiaArchiver/TNGazette/actions/runs/49010468706",
+      "run_number": 29
+    },
+    {
+      "name": "Weekly Extract",
+      "status": "completed",
+      "conclusion": "failure",
+      "event": "push",
+      "branch": "main",
+      "created_at": "2026-12-12T18:31:31Z",
+      "duration_min": 1.9,
+      "html_url": "https://github.com/DigitalIndiaArchiver/TNGazette/actions/runs/49010468658",
+      "run_number": 116
+    },
+    {
+      "name": "Deploy GitHub Pages",
+      "status": "completed",
+      "conclusion": "success",
+      "event": "push",
+      "branch": "main",
+      "created_at": "2026-12-12T18:31:31Z",
+      "duration_min": 0.8,
+      "html_url": "https://github.com/DigitalIndiaArchiver/TNGazette/actions/runs/49010468646",
+      "run_number": 1
+    },
+    {
+      "name": "pages build and deployment",
+      "status": "completed",
+      "conclusion": "success",
+      "event": "dynamic",
+      "branch": "main",
+      "created_at": "2026-12-12T18:31:30Z",
+      "duration_min": 0.7,
+      "html_url": "https://github.com/DigitalIndiaArchiver/TNGazette/actions/runs/49010467509",
+      "run_number": 153
+    },
+    {
+      "name": "Deploy branch preview",
+      "status": "completed",
+      "conclusion": "failure",
+      "event": "pull_request",
+      "branch": "port-v2-to-upstream",
+      "created_at": "2026-12-12T17:19:11Z",
+      "duration_min": 0.2,
+      "html_url": "https://github.com/DigitalIndiaArchiver/TNGazette/actions/runs/49002986583",
+      "run_number": 1
+    },
+    {
+      "name": "Weekly Extract",
+      "status": "completed",
+      "conclusion": "failure",
+      "event": "schedule",
+      "branch": "main",
+      "created_at": "2026-12-06T05:55:30Z",
+      "duration_min": 1.9,
+      "html_url": "https://github.com/DigitalIndiaArchiver/TNGazette/actions/runs/47615369701",
+      "run_number": 115
+    },
+    {
+      "name": "Weekly Extract",
+      "status": "completed",
+      "conclusion": "failure",
+      "event": "schedule",
+      "branch": "main",
+      "created_at": "2026-11-29T05:44:31Z",
+      "duration_min": 1.8,
+      "html_url": "https://github.com/DigitalIndiaArchiver/TNGazette/actions/runs/46230440691",
+      "run_number": 114
+    },
+    {
+      "name": "Weekly Extract",
+      "status": "completed",
+      "conclusion": "failure",
+      "event": "schedule",
+      "branch": "main",
+      "created_at": "2026-11-22T05:13:32Z",
+      "duration_min": 1.8,
+      "html_url": "https://github.com/DigitalIndiaArchiver/TNGazette/actions/runs/44988466837",
+      "run_number": 113
+    },
+    {
+      "name": "Weekly Extract",
+      "status": "completed",
+      "conclusion": "failure",
+      "event": "schedule",
+      "branch": "main",
+      "created_at": "2026-11-15T04:55:38Z",
+      "duration_min": 1.8,
+      "html_url": "https://github.com/DigitalIndiaArchiver/TNGazette/actions/runs/43678849729",
+      "run_number": 112
+    },
+    {
+      "name": "pages build and deployment",
+      "status": "completed",
+      "conclusion": "success",
+      "event": "dynamic",
+      "branch": "main",
+      "created_at": "2026-11-08T04:42:39Z",
+      "duration_min": 0.6,
+      "html_url": "https://github.com/DigitalIndiaArchiver/TNGazette/actions/runs/42447899611",
+      "run_number": 152
+    },
+    {
+      "name": "Weekly Extract",
+      "status": "completed",
+      "conclusion": "success",
+      "event": "schedule",
+      "branch": "main",
+      "created_at": "2026-11-08T04:36:15Z",
+      "duration_min": 6.5,
+      "html_url": "https://github.com/DigitalIndiaArchiver/TNGazette/actions/runs/42447485998",
+      "run_number": 111
+    },
+    {
+      "name": "pages build and deployment",
+      "status": "completed",
+      "conclusion": "success",
+      "event": "dynamic",
+      "branch": "main",
+      "created_at": "2026-11-01T04:38:33Z",
+      "duration_min": 0.7,
+      "html_url": "https://github.com/DigitalIndiaArchiver/TNGazette/actions/runs/41273883634",
+      "run_number": 151
+    }
+  ],
+  "artifacts": [
+    {
+      "file": "tngazette.db",
+      "size_bytes": 10190848,
+      "size": "9.7 MB",
+      "sha256": "f474d11fcfe1e4c8fc8a700c999b3d8c6a130bf577ae6b23e389863fd64b2cd5",
+      "modified_in_git": null,
+      "url": "artifacts/tngazette.db",
+      "kind": "SQLite DB"
+    },
+    {
+      "file": "ExtraOrdinaryGazattes.csv",
+      "size_bytes": 2959526,
+      "size": "2.8 MB",
+      "sha256": "421b017ca92fdca7f53e30fd4238f98b6fc2a449fd16c49b724b1a33c8ced062",
+      "modified_in_git": "2023-04-23",
+      "url": "artifacts/ExtraOrdinaryGazattes.csv",
+      "kind": "CSV export"
+    },
+    {
+      "file": "Gazattes.csv",
+      "size_bytes": 3301388,
+      "size": "3.1 MB",
+      "sha256": "34031daea76a19cb67e48f3ff1f3bd20e91e8832ab167f7284ac4c2860f01d22",
+      "modified_in_git": "2023-04-23",
+      "url": "artifacts/Gazattes.csv",
+      "kind": "CSV export"
+    },
+    {
+      "file": "GazatteIssues.csv",
+      "size_bytes": 657834,
+      "size": "642.4 KB",
+      "sha256": "f3ebd0512ffe5cfae9beb826e2d01106b0bf39e15e529398bc7ab510727c7985",
+      "modified_in_git": "2023-04-23",
+      "url": "artifacts/GazatteIssues.csv",
+      "kind": "CSV export"
+    },
+    {
+      "file": "ExtraOrdinaryGazattes_2023.csv",
+      "size_bytes": 140753,
+      "size": "137.5 KB",
+      "sha256": "18aaa23755d343f4a478077e6209421971c69ff86975bcb80dd965206c4af083",
+      "modified_in_git": "2023-10-29",
+      "url": "artifacts/ExtraOrdinaryGazattes_2023.csv",
+      "kind": "CSV export"
+    },
+    {
+      "file": "Gazattes_2023.csv",
+      "size_bytes": 171495,
+      "size": "167.5 KB",
+      "sha256": "2172ff4d3e6563bdeb48f9fc736016a3daffafacb3a81b4fa7f553412dac3e4f",
+      "modified_in_git": "2023-10-29",
+      "url": "artifacts/Gazattes_2023.csv",
+      "kind": "CSV export"
+    },
+    {
+      "file": "GazatteIssues_2023.csv",
+      "size_bytes": 39589,
+      "size": "38.7 KB",
+      "sha256": "89cf864d919d5ecad346ba6e55d9132f4492ca7a1c8a6d4c22598ead4a28d24c",
+      "modified_in_git": "2023-10-29",
+      "url": "artifacts/GazatteIssues_2023.csv",
+      "kind": "CSV export"
+    },
+    {
+      "file": "catalog.jsonl.gz",
+      "size_bytes": 1107960,
+      "size": "1.1 MB",
+      "sha256": "a5af3bcd437ae490493fb7f5063db1bf679e881b4364cd31f710ea36be8268ae",
+      "modified_in_git": null,
+      "url": "artifacts/catalog.jsonl.gz",
+      "kind": "JSONL (gzip) catalog"
+    }
+  ],
+  "source_site": {
+    "online": true,
+    "detail": "HTTP 200 at build time"
+  },
+  "embeddings": {
+    "documents": 12589,
+    "issuers": 200,
+    "embeddings_bytes": 3222784
+  },
+  "landing": {
+    "samples": [],
+    "departments": [
+      {
+        "department": "FINANCE DEPARTMENT - MARKET BORROWING PROGRAMME OF STATE GOVERNMENT BY AUCTION",
+        "n": 213
+      },
+      {
+        "department": "INDUSTRIES DEPARTMENT - ACQUISITION OF LANDS",
+        "n": 179
+      },
+      {
+        "department": "TRANSPORT DEPARTMENT - ACQUISITION OF LANDS",
+        "n": 160
+      },
+      {
+        "department": "THE COMMISSIONER OF LAND ADMINISTRATION, CHEPAUK, CHENNAI-600 005 - Acquisition of Lands",
+        "n": 112
+      },
+      {
+        "department": "HIGHWAYS AND MINOR PORTS DEPARTMENT - ACQUISITION OF LANDS",
+        "n": 58
+      },
+      {
+        "department": "PUBLIC WORKS DEPARTMENT - ACQUISITION OF LANDS",
+        "n": 55
+      }
+    ]
+  },
+  "dashboard_url": "dashboard.html",
+  "languages": [
+    "en",
+    "ta"
+  ],
+  "catalog": {
+    "schema_version": 1,
+    "generated_at": "2026-12-13T05:28:30.997662+00:00",
+    "db_sha256": "f474d11fcfe1e4c8fc8a700c999b3d8c6a130bf577ae6b23e389863fd64b2cd5",
+    "totals": {
+      "entries": 12589,
+      "extraordinary": 6037,
+      "gazettes": 6552,
+      "distinct_pdfs": 12566,
+      "reachable": 12447,
+      "unreachable": 142
+    },
+    "years": {
+      "2008": {
+        "entries": 153,
+        "extraordinary": 29,
+        "gazettes": 124,
+        "reachable": 152,
+        "unreachable": 1,
+        "distinct_pdfs": 153,
+        "file": "catalog/2008.json",
+        "bytes": 97375,
+        "sha256": "75af55e9fa702c6b5791347df3e2b0f74f32aefa748860adbdf3ed0a33987d67"
+      },
+      "2009": {
+        "entries": 862,
+        "extraordinary": 362,
+        "gazettes": 500,
+        "reachable": 862,
+        "unreachable": 0,
+        "distinct_pdfs": 862,
+        "file": "catalog/2009.json",
+        "bytes": 649855,
+        "sha256": "cd8095261e992e4ba55346dce02ee56e539e01e5f47695b91ab0afaa652e37b4"
+      },
+      "2010": {
+        "entries": 865,
+        "extraordinary": 392,
+        "gazettes": 473,
+        "reachable": 854,
+        "unreachable": 11,
+        "distinct_pdfs": 853,
+        "file": "catalog/2010.json",
+        "bytes": 652695,
+        "sha256": "34836aad1e7412468aa82ef8836fd6c081cdf36cbc5e29744b6d94328224615d"
+      },
+      "2011": {
+        "entries": 894,
+        "extraordinary": 472,
+        "gazettes": 422,
+        "reachable": 887,
+        "unreachable": 7,
+        "distinct_pdfs": 890,
+        "file": "catalog/2011.json",
+        "bytes": 665827,
+        "sha256": "b815ae31166ee602f3c4e56d2efe569b7d2caeb6d0593398bdfc16b56563982b"
+      },
+      "2012": {
+        "entries": 794,
+        "extraordinary": 357,
+        "gazettes": 437,
+        "reachable": 781,
+        "unreachable": 13,
+        "distinct_pdfs": 793,
+        "file": "catalog/2012.json",
+        "bytes": 591549,
+        "sha256": "819b1c312f0e1e088ea35300c082d179bc154bdb2a43c11944fcf7f0cbdb5b17"
+      },
+      "2013": {
+        "entries": 816,
+        "extraordinary": 388,
+        "gazettes": 428,
+        "reachable": 810,
+        "unreachable": 6,
+        "distinct_pdfs": 815,
+        "file": "catalog/2013.json",
+        "bytes": 613309,
+        "sha256": "3611657616359866610ba4a3b497a3a6e744cc2d6762f271f33dedf81c6cad03"
+      },
+      "2014": {
+        "entries": 688,
+        "extraordinary": 261,
+        "gazettes": 427,
+        "reachable": 686,
+        "unreachable": 2,
+        "distinct_pdfs": 687,
+        "file": "catalog/2014.json",
+        "bytes": 528586,
+        "sha256": "3fc58560cdc04c1600d56013e51e918d17a8892120119ef04d8029dfa500b496"
+      },
+      "2015": {
+        "entries": 703,
+        "extraordinary": 263,
+        "gazettes": 440,
+        "reachable": 702,
+        "unreachable": 1,
+        "distinct_pdfs": 703,
+        "file": "catalog/2015.json",
+        "bytes": 539731,
+        "sha256": "3de8a4b1dc062876e177e74c93c89c524449ba3c3f51e121a4972ee69098e9a7"
+      },
+      "2016": {
+        "entries": 732,
+        "extraordinary": 296,
+        "gazettes": 436,
+        "reachable": 732,
+        "unreachable": 0,
+        "distinct_pdfs": 732,
+        "file": "catalog/2016.json",
+        "bytes": 559167,
+        "sha256": "94bebf5f92bf31a108867f2d7d21ca2341d958af4e91b1aa303e1e7051d86fc4"
+      },
+      "2017": {
+        "entries": 931,
+        "extraordinary": 423,
+        "gazettes": 508,
+        "reachable": 931,
+        "unreachable": 0,
+        "distinct_pdfs": 930,
+        "file": "catalog/2017.json",
+        "bytes": 705088,
+        "sha256": "6683bd2756678bc54b657ea39e1d898e95875c15e72b287ce23992519fb5f089"
+      },
+      "2018": {
+        "entries": 938,
+        "extraordinary": 429,
+        "gazettes": 509,
+        "reachable": 938,
+        "unreachable": 0,
+        "distinct_pdfs": 938,
+        "file": "catalog/2018.json",
+        "bytes": 720530,
+        "sha256": "77c8d7b64a720b7e4c04568663fcac3795f77156b366a9056515d731f303daa7"
+      },
+      "2019": {
+        "entries": 937,
+        "extraordinary": 484,
+        "gazettes": 453,
+        "reachable": 937,
+        "unreachable": 0,
+        "distinct_pdfs": 936,
+        "file": "catalog/2019.json",
+        "bytes": 717769,
+        "sha256": "b4156249700bf8e738b520739083bef8959fa32f6a697460e56e68e6f25e08a1"
+      },
+      "2020": {
+        "entries": 938,
+        "extraordinary": 558,
+        "gazettes": 380,
+        "reachable": 938,
+        "unreachable": 0,
+        "distinct_pdfs": 937,
+        "file": "catalog/2020.json",
+        "bytes": 715953,
+        "sha256": "5cc684fed1dec7d88b0eab09d4f610f777216a52348235d87836f847d2dacd83"
+      },
+      "2021": {
+        "entries": 1053,
+        "extraordinary": 629,
+        "gazettes": 424,
+        "reachable": 1053,
+        "unreachable": 0,
+        "distinct_pdfs": 1053,
+        "file": "catalog/2021.json",
+        "bytes": 804950,
+        "sha256": "1a303cdd4c4d48e5cc447aaf4502f0ea136630ad396aa154b54e2d7ec35dd851"
+      },
+      "2022": {
+        "entries": 1042,
+        "extraordinary": 583,
+        "gazettes": 459,
+        "reachable": 1041,
+        "unreachable": 1,
+        "distinct_pdfs": 1041,
+        "file": "catalog/2022.json",
+        "bytes": 804993,
+        "sha256": "62b550c0ed69db8a1396e039e308db324643888e1627b2ce50240872015ac8b4"
+      },
+      "2023": {
+        "entries": 243,
+        "extraordinary": 111,
+        "gazettes": 132,
+        "reachable": 143,
+        "unreachable": 100,
+        "distinct_pdfs": 243,
+        "file": "catalog/2023.json",
+        "bytes": 173911,
+        "sha256": "07128c3c086bb15315ab77d6328cbb29242070ea82297ca8cbe4fb8beb3e87d3"
+      }
+    },
+    "catalog_jsonl_gz": {
+      "file": "artifacts/catalog.jsonl.gz",
+      "bytes": 1107960,
+      "sha256": "a5af3bcd437ae490493fb7f5063db1bf679e881b4364cd31f710ea36be8268ae",
+      "uncompressed_bytes": 9541272
+    },
+    "notes": "One row per notification/entry; never dedupe by URL. Gazette subject is a content excerpt. reachable = live (HTTP 200) or Wayback-backed. No PDF text is included \u2014 links + metadata only."
+  }
+}

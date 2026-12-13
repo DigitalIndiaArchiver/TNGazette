@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TN Gazette Archiver — Tamil Nadu's gazettes, archived and searchable</title>
+<meta name="description" content="Search and download Tamil Nadu government gazette PDFs from 2008 to today — extraordinary notifications and weekly gazettes, preserved with Wayback Machine backups.">
+<link rel="canonical" href="https://srikanthlogic.github.io/TNGazette/">
+<link rel="alternate" hreflang="en" href="https://srikanthlogic.github.io/TNGazette/">
+<link rel="alternate" hreflang="ta" href="https://srikanthlogic.github.io/TNGazette/ta/">
+<link rel="alternate" hreflang="x-default" href="https://srikanthlogic.github.io/TNGazette/">
+<meta name="index-url" content="search-index.json">
+<meta name="embeddings-url" content="embeddings.bin">
+<!--JSONLD_START-->
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[
+{"@type":"Dataset","@id":"https://srikanthlogic.github.io/TNGazette/#dataset","name":"TN Gazette Archiver","alternateName":"தமிழ்நாடு அரசிதழ் காப்பகம்","description":"Searchable archive of Tamil Nadu government gazette PDFs, 2008-2026: 12,589 entries (12,566 distinct PDFs) of extraordinary notifications and weekly gazettes, link-checked with Wayback Machine backups.","url":"https://srikanthlogic.github.io/TNGazette/","inLanguage":["en","ta"],"license":"https://opensource.org/licenses/MIT","isAccessibleForFree":true,"temporalCoverage":"2008/2026","creator":{"@type":"Organization","name":"DigitalIndiaArchiver","sameAs":"https://github.com/srikanthlogic/TNGazette"},"distribution":[{"@type":"DataDownload","encodingFormat":"application/x-sqlite3","contentUrl":"https://srikanthlogic.github.io/TNGazette/artifacts/tngazette.db"},{"@type":"DataDownload","encodingFormat":"text/csv","contentUrl":"https://srikanthlogic.github.io/TNGazette/artifacts/ExtraOrdinaryGazattes.csv"}]},
+{"@type":"WebSite","@id":"https://srikanthlogic.github.io/TNGazette/#website","url":"https://srikanthlogic.github.io/TNGazette/","name":"TN Gazette Archiver","inLanguage":["en","ta"],"potentialAction":{"@type":"SearchAction","target":"https://srikanthlogic.github.io/TNGazette/?q={search_term_string}","query-input":"required name=search_term_string"}},
+{"@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"What is the TN Gazette Archiver?","acceptedAnswer":{"@type":"Answer","text":"A free, independent archive of Tamil Nadu government gazettes published by the Stationery and Printing Department, covering 2008-2026 with 12,589 entries (12,566 distinct PDFs)."}},
+{"@type":"Question","name":"How many gazettes are archived?","acceptedAnswer":{"@type":"Answer","text":"12,589 entries covering 2008–2023 (12,566 distinct PDFs, since many notifications share one PDF); over 99% are reachable live or via the Wayback Machine."}},
+{"@type":"Question","name":"How do I search the archive?","acceptedAnswer":{"@type":"Answer","text":"Use the search box on the homepage: search by name, place, department, issue number or keyword. Deep links use ?q= and &year= query parameters."}},
+{"@type":"Question","name":"How do I download the data?","acceptedAnswer":{"@type":"Answer","text":"Download the SQLite database (tngazette.db) or CSV exports from the Download section of the homepage. The code is MIT licensed; cite the archive via DOI 10.5281/zenodo.7855631."}},
+{"@type":"Question","name":"Is this an official government website?","acceptedAnswer":{"@type":"Answer","text":"No. It is an independent archiving project. The documents are published by the Government of Tamil Nadu's Stationery and Printing Department; this archive collects and preserves their links."}}]}
+]}
+</script>
+<!--JSONLD_END-->
+<link rel="stylesheet" href="assets/style.css?v=202612130528">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🗞️</text></svg>">
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<header class="masthead landing-mast">
+  <p class="lang-switch"><strong>English</strong><a href="ta/" hreflang="ta" lang="ta">தமிழ்</a></p>
+  <p class="kicker">Tamil Nadu · Official publications · 2008–present</p>
+  <h1>The TN Gazette, archived<br>and finally searchable.</h1>
+  <p class="deck">Every extraordinary notification and weekly gazette published by the
+  Tamil Nadu Stationery &amp; Printing Department — collected, link-checked, backed up,
+  and free to download.</p>
+  <nav class="cta-row" aria-label="Sections">
+    <a class="button" href="#search">Search the archive</a>
+    <a class="button ghost" href="goal.html">Build a research prompt</a>
+    <a class="button ghost" href="#browse">Browse by year</a>
+    <a class="button ghost" href="#data">Download the data</a>
+  </nav>
+  <form class="hero-search" id="hero-search" role="search">
+    <label class="visually-hidden" for="q-hero">Search the gazette archive</label>
+    <input id="q-hero" type="search" autocomplete="off"
+           placeholder="Search by name, place, department or keyword…">
+    <button type="submit">Search</button>
+  </form>
+  <div class="herostats"><div><strong>12,589</strong> archive entries</div><div><strong>2008–2023</strong> · 16 years</div><div><strong>12,447</strong> reachable (98.9%)</div><div><strong>12,447</strong> entries backed up on Wayback</div><div><strong>12,566</strong> distinct PDFs (many notifications share one)</div></div>
+  <p class="banner">Preview build from branch <code>37/merge</code> of the archive site.</p>
+</header>
+
+<main id="main">
+  <section id="search">
+    <h2>Search the archive</h2>
+    <p>Try a name, place, department, issue number or keyword — e.g. <em>“land acquisition”</em>,
+    <em>“name change”</em>, or a G.O. number. Results link to the live document on the
+    government site, or to its archived copy when the original is gone.</p>
+    <div class="card search-card">
+      <label class="visually-hidden" for="q">Search gazettes</label>
+      <input id="q" type="search" autocomplete="off"
+             placeholder="Search 20,000+ gazette entries…">
+      <p class="small" id="search-status">The search index loads on first keystroke.</p>
+      <p class="year-filter"><label for="search-mode">Mode</label>
+        <select id="search-mode"><option value="keyword">Keyword</option><option value="semantic">Semantic</option></select>
+        <label for="year-filter">Year</label>
+        <select id="year-filter"><option value="">All years</option><option value="2023">2023</option><option value="2022">2022</option><option value="2021">2021</option><option value="2020">2020</option><option value="2019">2019</option><option value="2018">2018</option><option value="2017">2017</option><option value="2016">2016</option><option value="2015">2015</option><option value="2014">2014</option><option value="2013">2013</option><option value="2012">2012</option><option value="2011">2011</option><option value="2010">2010</option><option value="2009">2009</option><option value="2008">2008</option></select></p>
+      <div id="results" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <section id="browse">
+    <h2>Browse by year</h2>
+    <p class="small">Each year links to the official listing on the source website, where you can open the original PDFs issue by issue.</p>
+    <p><button type="button" class="button ghost" data-drawer="drawer-browse">Browse by year</button></p>
+  </section>
+
+  <section id="data">
+    <h2>Download the data</h2>
+    <p>For offline searching, analysis or reuse. The SQLite database is the complete
+    archive (best with a free SQLite browser); the CSVs open in any spreadsheet.</p>
+    <div class="dlgrid"><div class="dlcard"><div class="fn"><a href="artifacts/tngazette.db">tngazette.db</a></div><p class="small">9.7 MB · The complete archive in one file. Open with a free SQLite browser, or query it with Python/SQL.</p></div><div class="dlcard"><div class="fn"><a href="artifacts/ExtraOrdinaryGazattes.csv">ExtraOrdinaryGazattes.csv</a></div><p class="small">2.8 MB · Extraordinary gazettes as a spreadsheet. Includes subject, department and live/Wayback links.</p></div><div class="dlcard"><div class="fn"><a href="artifacts/Gazattes.csv">Gazattes.csv</a></div><p class="small">3.1 MB · Weekly gazette sections as a spreadsheet, with dates, parts and links.</p></div><div class="dlcard"><div class="fn"><a href="artifacts/GazatteIssues.csv">GazatteIssues.csv</a></div><p class="small">642.4 KB · Index of weekly issues with publication dates.</p></div><div class="dlcard"><div class="fn"><a href="artifacts/catalog.jsonl.gz">catalog.jsonl.gz</a></div><p class="small">1.1 MB · Agent-facing catalog: one row per notification with uid, notification number and live/Wayback links (gzip JSONL). See the goal-prompt builder.</p></div></div>
+    <p class="small">Cite: <em>TN Gazette Archiver</em> —
+      <a href="https://doi.org/10.5281/zenodo.7855631">doi:10.5281/zenodo.7855631</a>.
+      Documents themselves are published by the Government of Tamil Nadu.</p>
+  </section>
+
+  <section id="why">
+    <details class="more"><summary>Why this archive exists</summary>
+    <div class="grid3">
+      <div class="card">
+        <h3>📜 The legal record</h3>
+        <p>The gazette is where government action becomes official: laws, orders,
+        land-acquisition notices, name and religion changes, company notices and
+        appointments all take effect once published. If it happened officially in
+        Tamil Nadu, it is in here.</p>
+      </div>
+      <div class="card">
+        <h3>🌐 Links that disappear</h3>
+        <p>Department websites get redesigned and old PDFs vanish — hundreds of
+        links in this archive already return “not found”. We keep a Wayback Machine
+        backup for every document we can, so a dead link is rarely a lost record.</p>
+      </div>
+      <div class="card">
+        <h3>🔓 Open by default</h3>
+        <p>Public records should be usable records. The whole archive — database
+        and spreadsheets — is downloadable free, for citizens checking a notice,
+        journalists, researchers, and anyone building on open data.</p>
+      </div>
+    </div>
+  </details>
+  </section>
+
+  <section id="inside">
+    <details class="more"><summary>What's inside</summary>
+    <div class="grid3"><div class="card"><h3>Extraordinary gazettes</h3><p><strong>6,037</strong> notifications and orders published outside the weekly cycle — appointments, rules, land and company notices. 0 links live today, the rest backed up where possible.</p></div><div class="card"><h3>Weekly gazettes</h3><p><strong>6,552</strong> section-level documents across <strong>746</strong> weekly issues — the routine official record of government departments, courts and local bodies.</p></div><div class="card"><h3>And every link, checked</h3><p>Each document link is periodically verified against the source site and the Wayback Machine, so you can tell at a glance whether a document is live, archived, or lost.</p></div></div>
+    <div class="grid2">
+      <div class="card">
+        <h3>Most common departments</h3>
+        <ul class="search-results"><li>FINANCE DEPARTMENT - MARKET BORROWING PROGRAMME OF STATE GOVERNMENT BY AUCTION <span class="small">(213 entries)</span></li><li>INDUSTRIES DEPARTMENT - ACQUISITION OF LANDS <span class="small">(179 entries)</span></li><li>TRANSPORT DEPARTMENT - ACQUISITION OF LANDS <span class="small">(160 entries)</span></li><li>THE COMMISSIONER OF LAND ADMINISTRATION, CHEPAUK, CHENNAI-600 005 - Acquisition of Lands <span class="small">(112 entries)</span></li><li>HIGHWAYS AND MINOR PORTS DEPARTMENT - ACQUISITION OF LANDS <span class="small">(58 entries)</span></li><li>PUBLIC WORKS DEPARTMENT - ACQUISITION OF LANDS <span class="small">(55 entries)</span></li></ul>
+      </div>
+      <div class="card">
+        <h3>Recently added examples</h3>
+        <ul class="search-results"><li>No examples available.</li></ul>
+      </div>
+    </div>
+  </details>
+  </section>
+
+  <section id="faq">
+    <h2>Frequently asked questions</h2>
+    <details><summary>What is the TN Gazette Archiver?</summary>
+      <p>A free, independent archive of Tamil Nadu government gazettes published by the
+      Stationery and Printing Department, covering 2008–2026 with 12,589 entries
+      (12,566 distinct PDFs), link-checked with Wayback Machine backups.</p></details>
+    <details><summary>How many gazettes are archived?</summary>
+      <p>12,589 entries across 2008–2023 — extraordinary notifications plus
+      weekly gazette sections. One PDF often contains many notifications, hence fewer
+      distinct PDFs (12,566).</p></details>
+    <details><summary>How do I search?</summary>
+      <p>Use the search box at the top of this page or in the Search section: by name, place,
+      department, issue number or keyword. You can also filter by year, or share a search
+      with a <code>?q=…</code> deep link.</p></details>
+    <details><summary>How do I download the data?</summary>
+      <p>From the Download section: the complete SQLite database (<code>tngazette.db</code>)
+      or CSV spreadsheets. Free for citizens, journalists, researchers and builders.</p></details>
+    <details><summary>Is this an official government website?</summary>
+      <p>No — an independent preservation project. The documents are published by the
+      Government of Tamil Nadu; we collect their links and keep backups when links die.
+      Cite the archive via DOI <a href="https://doi.org/10.5281/zenodo.7855631">10.5281/zenodo.7855631</a>.</p></details>
+  </section>
+
+  <section id="about">
+    <details class="more"><summary>About &amp; honesty box</summary>
+    <p>This is an independent archiving project, not a government website. Documents
+    are published by the <a href="https://www.stationeryprinting.tn.gov.in/">Stationery
+    &amp; Printing Department, Tamil Nadu</a>; we collect their links, check that they
+    still work (last checked recently), and preserve backups when they don't. A small number
+    of documents are currently unreachable everywhere — we keep looking.</p>
+  </details>
+  </section>
+<aside class="drawer" id="drawer-browse" role="dialog" aria-modal="true" aria-labelledby="drawer-browse-title" hidden>
+  <div class="drawer-head"><h2 id="drawer-browse-title">Browse by year</h2><button type="button" class="drawer-close" data-drawer-close aria-label="Close year browser">×</button></div>
+  <div class="drawer-body"><p class="small">Each year links to the official listing on the source website,
+    where you can open the original PDFs issue by issue.</p>
+    <div class="years"><div class="yearcard"><div class="y">2008</div><div class="small">153 entries</div><a href="https://www.stationeryprinting.tn.gov.in/extra_ordinary_lists.php?id=MjAwOA==" target="_blank" rel="noopener">Extraordinary listings ↗</a><a href="https://www.stationeryprinting.tn.gov.in/Gazette_Publications_2008.php?id=MjAwOA==" target="_blank" rel="noopener">Weekly gazettes ↗</a></div><div class="yearcard"><div class="y">2009</div><div class="small">862 entries</div><a href="https://www.stationeryprinting.tn.gov.in/extra_ordinary_lists.php?id=MjAwOQ==" target="_blank" rel="noopener">Extraordinary listings ↗</a><a href="https://www.stationeryprinting.tn.gov.in/Gazette_Publications_2008.php?id=MjAwOQ==" target="_blank" rel="noopener">Weekly gazettes ↗</a></div><div class="yearcard"><div class="y">2010</div><div class="small">865 entries</div><a href="https://www.stationeryprinting.tn.gov.in/extra_ordinary_lists.php?id=MjAxMA==" target="_blank" rel="noopener">Extraordinary listings ↗</a><a href="https://www.stationeryprinting.tn.gov.in/Gazette_Publications_2008.php?id=MjAxMA==" target="_blank" rel="noopener">Weekly gazettes ↗</a></div><div class="yearcard"><div class="y">2011</div><div class="small">894 entries</div><a href="https://www.stationeryprinting.tn.gov.in/extra_ordinary_lists.php?id=MjAxMQ==" target="_blank" rel="noopener">Extraordinary listings ↗</a><a href="https://www.stationeryprinting.tn.gov.in/Gazette_Publications_2008.php?id=MjAxMQ==" target="_blank" rel="noopener">Weekly gazettes ↗</a></div><div class="yearcard"><div class="y">2012</div><div class="small">794 entries</div><a href="https://www.stationeryprinting.tn.gov.in/extra_ordinary_lists.php?id=MjAxMg==" target="_blank" rel="noopener">Extraordinary listings ↗</a><a href="https://www.stationeryprinting.tn.gov.in/Gazette_Publications_2008.php?id=MjAxMg==" target="_blank" rel="noopener">Weekly gazettes ↗</a></div><div class="yearcard"><div class="y">2013</div><div class="small">816 entries</div><a href="https://www.stationeryprinting.tn.gov.in/extra_ordinary_lists.php?id=MjAxMw==" target="_blank" rel="noopener">Extraordinary listings ↗</a><a href="https://www.stationeryprinting.tn.gov.in/Gazette_Publications_2008.php?id=MjAxMw==" target="_blank" rel="noopener">Weekly gazettes ↗</a></div><div class="yearcard"><div class="y">2014</div><div class="small">688 entries</div><a href="https://www.stationeryprinting.tn.gov.in/extra_ordinary_lists.php?id=MjAxNA==" target="_blank" rel="noopener">Extraordinary listings ↗</a><a href="https://www.stationeryprinting.tn.gov.in/Gazette_Publications_2008.php?id=MjAxNA==" target="_blank" rel="noopener">Weekly gazettes ↗</a></div><div class="yearcard"><div class="y">2015</div><div class="small">703 entries</div><a href="https://www.stationeryprinting.tn.gov.in/extra_ordinary_lists.php?id=MjAxNQ==" target="_blank" rel="noopener">Extraordinary listings ↗</a><a href="https://www.stationeryprinting.tn.gov.in/Gazette_Publications_2008.php?id=MjAxNQ==" target="_blank" rel="noopener">Weekly gazettes ↗</a></div><div class="yearcard"><div class="y">2016</div><div class="small">732 entries</div><a href="https://www.stationeryprinting.tn.gov.in/extra_ordinary_lists.php?id=MjAxNg==" target="_blank" rel="noopener">Extraordinary listings ↗</a><a href="https://www.stationeryprinting.tn.gov.in/Gazette_Publications_2008.php?id=MjAxNg==" target="_blank" rel="noopener">Weekly gazettes ↗</a></div><div class="yearcard"><div class="y">2017</div><div class="small">931 entries</div><a href="https://www.stationeryprinting.tn.gov.in/extra_ordinary_lists.php?id=MjAxNw==" target="_blank" rel="noopener">Extraordinary listings ↗</a><a href="https://www.stationeryprinting.tn.gov.in/Gazette_Publications_2008.php?id=MjAxNw==" target="_blank" rel="noopener">Weekly gazettes ↗</a></div><div class="yearcard"><div class="y">2018</div><div class="small">938 entries</div><a href="https://www.stationeryprinting.tn.gov.in/extra_ordinary_lists.php?id=MjAxOA==" target="_blank" rel="noopener">Extraordinary listings ↗</a><a href="https://www.stationeryprinting.tn.gov.in/Gazette_Publications_2008.php?id=MjAxOA==" target="_blank" rel="noopener">Weekly gazettes ↗</a></div><div class="yearcard"><div class="y">2019</div><div class="small">937 entries</div><a href="https://www.stationeryprinting.tn.gov.in/extra_ordinary_lists.php?id=MjAxOQ==" target="_blank" rel="noopener">Extraordinary listings ↗</a><a href="https://www.stationeryprinting.tn.gov.in/Gazette_Publications_2008.php?id=MjAxOQ==" target="_blank" rel="noopener">Weekly gazettes ↗</a></div><div class="yearcard"><div class="y">2020</div><div class="small">938 entries</div><a href="https://www.stationeryprinting.tn.gov.in/extra_ordinary_lists.php?id=MjAyMA==" target="_blank" rel="noopener">Extraordinary listings ↗</a><a href="https://www.stationeryprinting.tn.gov.in/Gazette_Publications_2008.php?id=MjAyMA==" target="_blank" rel="noopener">Weekly gazettes ↗</a></div><div class="yearcard"><div class="y">2021</div><div class="small">1,053 entries</div><a href="https://www.stationeryprinting.tn.gov.in/extra_ordinary_lists.php?id=MjAyMQ==" target="_blank" rel="noopener">Extraordinary listings ↗</a><a href="https://www.stationeryprinting.tn.gov.in/Gazette_Publications_2008.php?id=MjAyMQ==" target="_blank" rel="noopener">Weekly gazettes ↗</a></div><div class="yearcard"><div class="y">2022</div><div class="small">1,042 entries</div><a href="https://www.stationeryprinting.tn.gov.in/extra_ordinary_lists.php?id=MjAyMg==" target="_blank" rel="noopener">Extraordinary listings ↗</a><a href="https://www.stationeryprinting.tn.gov.in/Gazette_Publications_2008.php?id=MjAyMg==" target="_blank" rel="noopener">Weekly gazettes ↗</a></div><div class="yearcard"><div class="y">2023</div><div class="small">243 entries</div><a href="https://www.stationeryprinting.tn.gov.in/extra_ordinary_lists.php?id=MjAyMw==" target="_blank" rel="noopener">Extraordinary listings ↗</a><a href="https://www.stationeryprinting.tn.gov.in/Gazette_Publications_2008.php?id=MjAyMw==" target="_blank" rel="noopener">Weekly gazettes ↗</a></div></div></div>
+</aside>
+</main>
+
+<footer>
+  <p>TN Gazette Archiver · MIT-licensed code ·
+     <a href="https://www.stationeryprinting.tn.gov.in/">Source: stationeryprinting.tn.gov.in</a> ·
+     <a href="https://github.com/DigitalIndiaArchiver/TNGazette">GitHub repository</a> ·
+     Documentation: <a href="overview.html">Overview</a> · <a href="data.html">Data</a> ·
+     <a href="archives.html">Archives</a> · <a href="about.html">About</a> ·
+     <a href="goal.html">Research prompts</a> · <a href="daily/">Daily</a></p>
+  <p class="small">Maintainers: <a href="dashboard.html">project status dashboard</a>
+     (activity, automation runs, checksums) · Page generated 2026-12-13</p>
+</footer>
+
+<script src="assets/landing.js?v=202612130528"></script>
+<script src="assets/drawer.js?v=202612130528"></script>
+</body>
+</html>

@@ -94,12 +94,14 @@
     if (from > to) { var t = from; from = to; to = t; els.from.value = String(from); els.to.value = String(to); }
     var goal = els.goal.value.trim();
     loadRange(from, to).then(function (rows) {
-      var match = P.matchRows(rows, goal, { mode: els.mode.value });
+      var target = els.mode.value || 'harness';
+      var match = P.matchRows(rows, goal, { mode: target === 'chat' ? 'chat' : 'agentic' });
       var snapshot = (manifest.generated_at || '').slice(0, 10) +
         ' · catalog schema v' + manifest.schema_version +
         ' · prompt v' + template.prompt_version;
       var prompt = P.buildPrompt(template, {
-        goal: goal, match: match, language: els.lang.value,
+        goal: goal, match: match, language: els.lang.value, target: target,
+        slug: P.slugify(goal),
         yearsLabel: from + '–' + to, snapshot: snapshot,
         catalogUrl: BASE + 'artifacts/catalog.jsonl.gz'
       });
@@ -150,7 +152,9 @@
     } else { els.out.select(); document.execCommand('copy'); done(); }
   });
   document.getElementById('btn-md').addEventListener('click', function () {
-    if (current) download(P.slugify(els.goal.value) + '-prompt.md', current.prompt);
+    if (!current) return;
+    var suffix = els.mode.value === 'harness' ? '-SKILL.md' : '-prompt.md';
+    download(P.slugify(els.goal.value) + suffix, current.prompt);
   });
   document.getElementById('btn-csv').addEventListener('click', function () {
     if (current) download(P.slugify(els.goal.value) + '-candidates.csv', P.candidatesToCsv(current.rows), 'text/csv;charset=utf-8');
@@ -162,7 +166,11 @@
   /* Defaults: deep link wins; otherwise the highway-acquisition seed. */
   var initialGoal = params.get('g');
   if (els.lang) els.lang.value = params.get('lang') === 'ta' ? 'ta' : 'en';
-  if (els.mode && params.get('mode') === 'chat') els.mode.value = 'chat';
+  if (els.mode) {
+    var mv = params.get('mode');
+    if (mv === 'agentic') mv = 'generic';  // legacy deep links
+    if (mv === 'harness' || mv === 'generic' || mv === 'chat') els.mode.value = mv;
+  }
 
   Promise.all([
     fetch(BASE + 'catalog/manifest.json').then(function (r) {

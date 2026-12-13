@@ -245,25 +245,43 @@
 
   function buildPrompt(template, ctx) {
     var sec = template.sections;
+    /* Target shapes: 'harness' (Claude Code/Codex/Hermes: SKILL.md + fetch
+       script), 'chat' (no shell: no bash block), 'generic' (any agent with
+       tools). Legacy callers pass only ctx.match.mode. */
+    var target = ctx.target ||
+      (ctx.match && ctx.match.mode === 'chat' ? 'chat' : 'generic');
+    if (target !== 'harness' && target !== 'chat') target = 'generic';
+    var goalLine = String(ctx.goal || '').replace(/\s+/g, ' ').trim().slice(0, 160);
     var values = {
       GOAL: ctx.goal || '',
+      GOAL_LINE: goalLine,
+      SLUG: ctx.slug || slugify(ctx.goal),
       SCOPE: scopeDescription(ctx.match, ctx.yearsLabel || ''),
-      MODE: '',
       SNAPSHOT: ctx.snapshot || '',
       CATALOG_URL: ctx.catalogUrl || '',
       CANDIDATES: candidatesMarkdown(ctx.match.candidates),
       UNREACHABLE: unreachableMarkdown(ctx.match.unreachable)
     };
-    var parts = [
+    var modeKey = target === 'chat' ? 'chat' : (target === 'harness' ? 'harness' : 'agentic');
+    var parts = [];
+    if (target === 'harness' && sec.harness_header) parts.push(fill(sec.harness_header, values));
+    parts.push(
       sec.role,
       fill(sec.goal, values),
       fill(sec.scope, values),
-      (sec.mode && sec.mode[ctx.match.mode]) || '',
+      (sec.mode && sec.mode[modeKey]) || '',
       sec.data_note,
-      sec.procedure,
-      sec.run_block,
-      fill(sec.candidates_intro, values)
-    ];
+      sec.procedure
+    );
+    if (target === 'harness') {
+      if (sec.harness_workspace) parts.push(sec.harness_workspace);
+      if (sec.harness_script) parts.push(sec.harness_script);
+    } else if (target === 'chat') {
+      if (sec.chat_note) parts.push(sec.chat_note);
+    } else {
+      parts.push(sec.run_block);
+    }
+    parts.push(fill(sec.candidates_intro, values));
     if (ctx.match.unreachable.length) parts.push(fill(sec.unreachable_intro, values));
     parts.push(fill(sec.fallback, values), sec.rules,
       (sec.language && sec.language[ctx.language === 'ta' ? 'ta' : 'en']) || '');

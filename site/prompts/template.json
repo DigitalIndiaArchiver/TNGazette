@@ -1,8 +1,10 @@
 {
-  "prompt_version": 1,
+  "prompt_version": 2,
   "schema_version": 1,
   "placeholders": [
     "{{GOAL}}",
+    "{{GOAL_LINE}}",
+    "{{SLUG}}",
     "{{SCOPE}}",
     "{{SNAPSHOT}}",
     "{{CATALOG_URL}}",
@@ -24,8 +26,13 @@
       "en": "OUTPUT LANGUAGE\nRespond in English.",
       "ta": "OUTPUT LANGUAGE\nRespond in Tamil (தமிழ்). Keep notification numbers, Act and G.O. numbers, official designations and URLs exactly as printed; give the English form in parentheses on first use of an official name. Table headings may be in Tamil, but cited identifiers must remain verbatim so they can be checked against the PDF."
     },
+    "harness_header": "---\nname: tn-gazette-{{SLUG}}\ndescription: Research a Tamil Nadu gazette goal from a precomputed candidate scope — {{GOAL_LINE}}\n---\n\n# TN Gazette research task\n\nSave this file where your harness keeps skills or task instructions (Claude Code: `.claude/skills/tn-gazette-{{SLUG}}/SKILL.md`; Codex: append to `AGENTS.md` or keep as the task file; Hermes: `~/.hermes/skills/tn-gazette-{{SLUG}}/SKILL.md`), put `candidates.tsv` beside it, then run the task below autonomously.",
+    "harness_workspace": "WORKSPACE\n- `candidates.tsv` — one row per PDF: live URL <TAB> Wayback URL (download it from the builder alongside this file).\n- Save the script below as `fetch.sh`, run `chmod +x fetch.sh`, then `./fetch.sh '<search-regex>'` (example: `./fetch.sh 'dindigul.*bypass|bypass.*dindigul'`). It is resumable: reruns skip already-downloaded PDFs.\n- Outputs: `work/*.pdf`, `work/txt/*.txt`, `work/failures.txt`, and `file:page: line` grep hits on stdout.\n- If `pdftotext` is unavailable, install poppler-utils or use your PDF reader, and state which you used in the coverage statement.",
+    "harness_script": "```bash\n#!/usr/bin/env bash\nset -u\nmkdir -p work/txt\n: > work/failures.txt\nwhile IFS=$(printf '\\t') read -r url wb; do\n  [ -n \"$url\" ] || continue\n  base=$(basename \"${url%%\\?*}\")\n  if [ ! -s \"work/$base\" ]; then\n    curl -fsSL --retry 2 -o \"work/$base\" \"$url\" || curl -fsSL -o \"work/$base\" \"$wb\" || { echo \"$url\" >> work/failures.txt; continue; }\n  fi\n  pdftotext -layout \"work/$base\" \"work/txt/${base%.pdf}.txt\" 2>/dev/null || echo \"$base (no text layer)\" >> work/failures.txt\ndone < candidates.tsv\npython3 - \"$1\" <<'PY'\nimport glob, re, sys\npat = re.compile(sys.argv[1], re.I)\nfor path in sorted(glob.glob('work/txt/*.txt')):\n    for pno, page in enumerate(open(path, encoding='utf-8', errors='ignore').read().split('\\f'), 1):\n        for line in page.splitlines():\n            if pat.search(line):\n                print(f\"{path}:p{pno}: {line.strip()}\")\nPY\n```",
+    "chat_note": "WORKING WITHOUT A SHELL\n- Open the candidate PDFs one by one from the links below (at most 10). Use your reader's find for the place/entity and topic terms, then read the full notification around each hit.\n- Keep a running count as you go: opened / matched / unreadable, with URLs.\n- Do not guess details you cannot see on a page. Anything you did not open is unverified — list it in the checklist.",
     "mode": {
       "agentic": "MODE: AGENTIC\nYou may download and read every reachable PDF below, extract its text, and grep it (see run block). Complete the full procedure before answering.",
+      "harness": "MODE: AGENT HARNESS\nRun the full fetch → extract → grep → read loop autonomously in the workspace before answering. Only stop to ask the user if the goal's place/entity is still ambiguous after checking the candidates. Verify counts against the scope line before you write the answer.",
       "chat": "MODE: CHAT (no file downloads)\nYou cannot download 93 PDFs in a chat. Work only with the PDFs you can actually open from the links above (at most 10), say clearly that village, survey-number and extent details may be incomplete, and end with a verification checklist: the exact PDFs, pages and lines a person should open to finish the job."
     }
   }

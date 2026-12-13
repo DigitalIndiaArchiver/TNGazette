@@ -48,10 +48,11 @@
         <span aria-hidden="true">–</span>
         <label class="visually-hidden" for="year-to">To year</label>
         <select id="year-to"></select>
-        <label for="mode">Mode</label> <button type="button" class="tip-btn" popovertarget="tip-mode" aria-label="About mode">?</button>
+        <label for="mode">Optimized for</label> <button type="button" class="tip-btn" popovertarget="tip-mode" aria-label="About optimization target">?</button>
         <select id="mode">
-          <option value="agentic">Agentic — agent reads every PDF (recommended)</option>
-          <option value="chat">Chat — limited, may be incomplete</option>
+          <option value="harness">Agent harness — Claude Code · Codex · Hermes</option>
+          <option value="generic">General agent — any shell or tools</option>
+          <option value="chat">Chat only — ChatGPT / Claude / Gemini web</option>
         </select>
         <label for="lang">Answer language</label> <button type="button" class="tip-btn" popovertarget="tip-lang" aria-label="About answer language">?</button>
         <select id="lang">
@@ -60,7 +61,7 @@
         </select>
       </p>
     </form>
-    <div id="tip-mode" popover class="tip"><strong>Agentic</strong> lets the AI download and read every PDF in scope — use it for complete answers with survey numbers. <strong>Chat</strong> only opens a few PDFs and states what is missing; pick it only when your chat has no file or browsing access.</div>
+    <div id="tip-mode" popover class="tip"><strong>Agent harness</strong> (Claude Code, Codex, Hermes) downloads as a SKILL.md with a resumable fetch script (`fetch.sh` + `candidates.tsv`) and reads every PDF — the complete answer. <strong>General agent</strong> gets the same procedure with an inline run block. <strong>Chat</strong> drops the shell script, opens at most 10 PDFs by link, and says what is missing.</div>
     <div id="tip-lang" popover class="tip">The prompt itself stays in English so any agent follows it reliably. Choose Tamil and the <em>answer</em> comes back in Tamil, with notification numbers, Act names and URLs kept exactly as printed.</div>
 
     <dl class="schedule" aria-label="Scope of the candidate list">

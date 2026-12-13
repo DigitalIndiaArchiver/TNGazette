@@ -45,6 +45,9 @@ const ctx = {goal: goal, match: m, language:'en', yearsLabel:'2023-2023',
   catalogUrl:'https://example.invalid/artifacts/catalog.jsonl.gz'};
 const promptEn = P.buildPrompt(template, ctx);
 const promptTa = P.buildPrompt(template, Object.assign({}, ctx, {language:'ta'}));
+const promptHarness = P.buildPrompt(template, Object.assign({}, ctx, {target:'harness', slug:'dindigul-bypass'}));
+const chatMatch = P.matchRows([highwayRow, genericRow, deadRow, quarryRow], goal, {mode:'chat'});
+const promptChat = P.buildPrompt(template, Object.assign({}, ctx, {target:'chat', match:chatMatch}));
 const out = {
   classes: P.detectClasses(goal),
   terms: P.extractTerms(goal),
@@ -53,7 +56,7 @@ const out = {
   unreachable: m.unreachable.length,
   chatPdfs: chat.stats.pdfsInPrompt, chatTruncated: chat.stats.truncated,
   kwMethod: kw.method, kwMatched: kw.stats.matched,
-  promptEn: promptEn, promptTa: promptTa,
+  promptEn: promptEn, promptTa: promptTa, promptHarness: promptHarness, promptChat: promptChat,
   csv: P.candidatesToCsv(m.candidates),
   tsv: P.candidatesToTsv(m.candidates),
   md: P.candidatesMarkdown(m.candidates),
@@ -68,7 +71,8 @@ class TestTemplate(unittest.TestCase):
         tpl = json.loads(TEMPLATE.read_text(encoding="utf-8"))
         self.assertGreaterEqual(tpl["prompt_version"], 1)
         for key in ("role", "goal", "scope", "data_note", "procedure",
-                    "run_block", "fallback", "candidates_intro", "rules"):
+                    "run_block", "fallback", "candidates_intro", "rules",
+                    "harness_header", "harness_workspace", "harness_script", "chat_note"):
             self.assertIn(key, tpl["sections"], key)
             self.assertTrue(tpl["sections"][key].strip(), key)
         body = json.dumps(tpl["sections"])
@@ -136,6 +140,23 @@ class TestPromptJS(unittest.TestCase):
         self.assertIn("தமிழ்", p)
         self.assertIn("verbatim", p)
         self.assertIn("Trust the document", p)  # prompt body stays English
+
+    def test_harness_target_shape(self):
+        p = self.r["promptHarness"]
+        self.assertTrue(p.startswith("---"))
+        self.assertIn("name: tn-gazette-dindigul-bypass", p)
+        self.assertIn("SKILL.md", p)
+        self.assertIn("fetch.sh", p)
+        self.assertIn("MODE: AGENT HARNESS", p)
+        self.assertNotIn("{{", p)
+
+    def test_chat_target_shape(self):
+        p = self.r["promptChat"]
+        self.assertIn("MODE: CHAT", p)
+        self.assertIn("WORKING WITHOUT A SHELL", p)
+        self.assertNotIn("pdftotext", p)
+        self.assertNotIn("curl", p)
+        self.assertNotIn("{{", p)
 
     def test_exports(self):
         self.assertIn("172(a-5)", self.r["csv"])

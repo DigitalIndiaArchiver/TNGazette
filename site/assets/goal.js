@@ -17,7 +17,12 @@
     ver: document.getElementById('prompt-version'),
     snap: document.getElementById('snapshot'),
     chatgpt: document.getElementById('link-chatgpt'),
-    claude: document.getElementById('link-claude')
+    claude: document.getElementById('link-claude'),
+    statN: document.getElementById('stat-notifications'),
+    statP: document.getElementById('stat-pdfs'),
+    statU: document.getElementById('stat-unreachable'),
+    statY: document.getElementById('stat-years'),
+    chars: document.getElementById('prompt-chars')
   };
   if (!els.goal || !els.out) return;
 
@@ -106,6 +111,11 @@
         ' Method: ' + match.method +
         (match.classes.length ? ' (' + match.classes.join(' + ') + ')' : '') + '.';
       els.snap.textContent = snapshot;
+      if (els.statN) els.statN.textContent = s.matched.toLocaleString();
+      if (els.statP) els.statP.textContent = s.pdfsMatched.toLocaleString();
+      if (els.statU) els.statU.textContent = s.unreachablePdfs.toLocaleString();
+      if (els.statY) els.statY.textContent = from + '–' + to;
+      if (els.chars) els.chars.textContent = prompt.length.toLocaleString() + ' chars';
       renderPreview(match);
       var enc = encodeURIComponent(prompt);
       els.chatgpt.href = 'https://chatgpt.com/?q=' + enc;

@@ -84,21 +84,54 @@ footer{border-top:4px double var(--ink);text-align:center;padding:1.2rem;font-si
 .dlcard{background:var(--card);border:1px solid var(--line);border-top:4px solid var(--accent);border-radius:10px;padding:1rem}
 .dlcard .fn{font-weight:700;word-break:break-all}
 
-/* Goal prompt builder + about page */
-.chips{display:flex;flex-wrap:wrap;gap:.4rem;margin:.6rem 0}
-.chip{border:2px solid var(--ink);border-radius:999px;background:#fff;color:var(--ink);
-  padding:.35rem .85rem;font-weight:700;font-size:.88rem;cursor:pointer}
-.chip:hover{background:var(--ink);color:var(--paper)}
-#goal-form textarea,#goal{width:100%;font-size:1.05rem;padding:.7rem .9rem;border:2px solid var(--ink);
-  border-radius:10px;background:#fff;font-family:inherit}
-.goal-controls{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin:.8rem 0 0;font-size:.95rem;color:var(--muted)}
-.goal-controls select{font-size:1rem;padding:.3rem .6rem;border:1px solid var(--ink);border-radius:8px;background:#fff}
-.prompt-out{width:100%;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.82rem;line-height:1.5;
-  padding:1rem;border:2px solid var(--ink);border-radius:10px;background:#fffdf6;color:var(--ink)}
-.btnrow{display:flex;flex-wrap:wrap;align-items:center;margin:.8rem 0}
-.btnrow .button{border:2px solid var(--accent);cursor:pointer;font-size:.95rem;font-family:inherit}
-.btnrow .button.ghost{border-color:var(--ink)}
+/* About page honesty box */
 .cannot{border-top:4px solid var(--accent)}
 .limit-list li{margin:.45rem 0}
+
+/* Goal prompt builder: the page is a question form over a gazette-style
+   prompt sheet. Boldness is spent on the sheet + schedule; the rest is quiet. */
+.goal-head{max-width:1000px;margin:0 auto;padding:1.1rem 1.2rem .4rem;display:flex;
+  justify-content:space-between;align-items:baseline;gap:1rem;flex-wrap:wrap}
+.goal-brand{margin:0;font-family:var(--serif);font-size:1.05rem;font-weight:700}
+.goal-brand a{color:var(--ink);text-decoration:none}
+.goal-nav{display:flex;gap:1.1rem;font-size:.92rem}
+.goal-nav a{color:var(--ink);text-decoration:none;border-bottom:2px solid transparent;padding-bottom:.1rem}
+.goal-nav a:hover{border-bottom-color:var(--accent)}
+.goal-main{max-width:920px}
+.goal-ask h1{font-family:var(--serif);font-size:2.5rem;line-height:1.12;margin:.4rem 0 .5rem;letter-spacing:.2px}
+.goal-lede{font-size:1.02rem;color:#33475c;max-width:62ch;margin:.2rem 0 1.2rem}
+#goal-form label{font-weight:700}
+#goal-form textarea,#goal{width:100%;font-size:1.12rem;line-height:1.45;padding:.8rem .95rem;
+  border:2px solid var(--ink);border-radius:6px;background:#fff;font-family:inherit}
+.chips{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center;margin:.6rem 0 .2rem}
+.chips-label{font-size:.9rem;color:var(--muted)}
+.chip{border:1.5px solid var(--ink);border-radius:999px;background:transparent;color:var(--ink);
+  padding:.3rem .8rem;font-weight:600;font-size:.88rem;cursor:pointer;font-family:inherit}
+.chip:hover{background:var(--ink);color:var(--paper)}
+.goal-controls{display:flex;flex-wrap:wrap;gap:.5rem .7rem;align-items:center;margin:.9rem 0 0;font-size:.95rem;color:var(--muted)}
+.goal-controls label{font-weight:600;color:var(--ink)}
+.goal-controls select{font-size:1rem;padding:.35rem .6rem;border:1.5px solid var(--ink);border-radius:6px;background:#fff;max-width:100%;min-width:0}
+#goal-form textarea{min-height:8.5rem}
+.schedule{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin:1.4rem 0 .4rem;
+  border-top:2px solid var(--ink);border-bottom:1px solid var(--line)}
+.schedule div{padding:.55rem .8rem .65rem;border-left:1px solid var(--line)}
+.schedule div:first-child{border-left:0;padding-left:0}
+.schedule dt{font-size:.78rem;color:var(--muted);margin:0}
+.schedule dd{margin:.1rem 0 0;font-family:var(--serif);font-size:1.5rem;font-weight:700}
+@media(max-width:640px){.schedule{grid-template-columns:1fr 1fr}.schedule div:nth-child(3){border-left:0;padding-left:0}}
+.prompt-sheet{border:2px solid var(--ink);border-radius:6px;background:#fffdf6;overflow:hidden;margin-top:.4rem}
+.prompt-sheet-head{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;flex-wrap:wrap;
+  padding:.55rem .9rem;border-bottom:1px solid var(--line);background:#efe6cf;
+  font-family:var(--serif);font-weight:700;font-size:1rem}
+.prompt-sheet-meta{font-family:var(--sans);font-weight:400;font-size:.8rem;color:var(--muted)}
+.prompt-out{width:100%;display:block;border:0;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+  font-size:.82rem;line-height:1.55;padding:1rem;background:transparent;color:var(--ink);resize:vertical}
+.btnrow{display:flex;flex-wrap:wrap;align-items:center;margin:.9rem 0 .4rem}
+.btnrow .button{border:2px solid var(--accent);cursor:pointer;font-size:.95rem;font-family:inherit}
+.btnrow .button.ghost{border-color:var(--ink)}
+.goal-how .steps{max-width:62ch;padding-left:1.4rem}
+.goal-how .steps li{margin:.55rem 0}
+.goal-limits .limit-list{max-width:72ch;border-left:4px solid var(--accent);padding-left:1.2rem}
 details{margin:.8rem 0}
 summary{cursor:pointer;font-weight:700}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important;animation:none!important}}

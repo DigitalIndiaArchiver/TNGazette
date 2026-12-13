@@ -11,33 +11,37 @@
 </head>
 <body>
 <a class="skip" href="#main">Skip to main content</a>
-<header class="masthead">
-  <p class="kicker">Tamil Nadu · Official publications · Agent-ready research</p>
-  <h1>Build a research prompt</h1>
-  <p class="deck">Describe your goal in plain language. This page assembles a complete,
-  citable list of candidate gazette notifications and writes the prompt for you —
-  visible below, ready to copy into an agent. Nothing is uploaded anywhere:
-  everything runs in your browser against the static catalog index.</p>
-  <nav class="cta-row" aria-label="Sections">
-    <a class="button ghost" href="./">Home &amp; search</a>
-    <a class="button ghost" href="about.html">About</a>
-    <a class="button ghost" href="dashboard.html">Project dashboard</a>
+<header class="goal-head">
+  <p class="goal-brand"><a href="./">TN Gazette Archiver</a></p>
+  <nav class="goal-nav" aria-label="Sections">
+    <a href="./">Home &amp; search</a>
+    <a href="about.html">About</a>
+    <a href="dashboard.html">Project dashboard</a>
   </nav>
 </header>
 
-<main id="main">
-  <section>
-    <h2>Your goal</h2>
-    <div class="chips" aria-label="Example goals">
-      <button type="button" class="chip" data-goal="I own land near Dindigul town. Is the government acquiring land for the Dindigul bypass road? Which villages and survey numbers are affected, and what are the notification numbers?" data-from="2023" data-to="2023">Highway land acquisition</button>
-      <button type="button" class="chip" data-goal="Find change-of-name notifications in the gazette." data-from="2023" data-to="2025">Name changes</button>
-      <button type="button" class="chip" data-goal="List recent tender notifications issued by government departments." data-from="2024" data-to="2025">Tenders</button>
-      <button type="button" class="chip" data-goal="Find appointment and transfer notifications." data-from="2025" data-to="2025">Appointments</button>
-      <button type="button" class="chip" data-goal="List Tamil Nadu Bills and Acts published in the gazette." data-from="2024" data-to="2025">Bills &amp; Acts</button>
-    </div>
-    <form id="goal-form" class="card">
-      <label for="goal">Goal (any wording — English or Tamil)</label>
+<main id="main" class="goal-main">
+  <section class="goal-ask">
+    <h1>Ask the gazette a question.</h1>
+    <p class="goal-lede">Describe what you are trying to find, in your own words.
+    This page turns it into a research prompt with the complete list of candidate
+    notifications attached — ready to copy into an agent that can read PDFs.
+    Nothing leaves your browser: the catalog is fetched as static files and the
+    prompt is assembled here.</p>
+
+    <form id="goal-form">
+      <label for="goal">Your goal</label>
       <textarea id="goal" rows="3" placeholder="e.g. Is the government acquiring land for a highway near my village? Which survey numbers are affected?"></textarea>
+      <div class="chips">
+        <span class="chips-label" id="chips-label">Try one:</span>
+        <span role="group" aria-labelledby="chips-label">
+          <button type="button" class="chip" data-goal="I own land near Dindigul town. Is the government acquiring land for the Dindigul bypass road? Which villages and survey numbers are affected, and what are the notification numbers?" data-from="2023" data-to="2023">Highway land acquisition</button>
+          <button type="button" class="chip" data-goal="Find change-of-name notifications in the gazette." data-from="2023" data-to="2025">Name changes</button>
+          <button type="button" class="chip" data-goal="List recent tender notifications issued by government departments." data-from="2024" data-to="2025">Tenders</button>
+          <button type="button" class="chip" data-goal="Find appointment and transfer notifications." data-from="2025" data-to="2025">Appointments</button>
+          <button type="button" class="chip" data-goal="List Tamil Nadu Bills and Acts published in the gazette." data-from="2024" data-to="2025">Bills &amp; Acts</button>
+        </span>
+      </div>
       <p class="goal-controls">
         <label for="year-from">Years</label>
         <select id="year-from"></select>
@@ -55,16 +59,26 @@
           <option value="ta">தமிழ் (Tamil answer; prompt stays English)</option>
         </select>
       </p>
-      <p class="small" id="scope-status" role="status">Loading catalog…</p>
     </form>
+
+    <dl class="schedule" aria-label="Scope of the candidate list">
+      <div><dt>Notifications in scope</dt><dd id="stat-notifications">–</dd></div>
+      <div><dt>PDFs to read</dt><dd id="stat-pdfs">–</dd></div>
+      <div><dt>Unreachable PDFs</dt><dd id="stat-unreachable">–</dd></div>
+      <div><dt>Years searched</dt><dd id="stat-years">–</dd></div>
+    </dl>
+    <p class="small" id="scope-status" role="status">Loading catalog…</p>
   </section>
 
-  <section>
-    <h2>Your prompt — copy, download, or open in an agent</h2>
-    <p class="small">The prompt is assembled from <code>prompts/template.json</code> (v<span id="prompt-version">–</span>)
-    and the candidate scope above. It contains links + metadata only; the agent still has to open the PDFs.</p>
-    <textarea id="prompt-out" class="prompt-out" readonly rows="22"
-      aria-label="Generated research prompt"></textarea>
+  <section class="goal-prompt">
+    <div class="prompt-sheet">
+      <div class="prompt-sheet-head">
+        <span>Research prompt</span>
+        <span class="prompt-sheet-meta">template v<span id="prompt-version">–</span> · <span id="snapshot">catalog snapshot pending</span> · <span id="prompt-chars">0 chars</span></span>
+      </div>
+      <textarea id="prompt-out" class="prompt-out" readonly rows="22"
+        aria-label="Generated research prompt"></textarea>
+    </div>
     <p class="btnrow">
       <button type="button" class="button" id="btn-copy">Copy prompt</button>
       <button type="button" class="button ghost" id="btn-md">Download prompt (.md)</button>
@@ -73,44 +87,34 @@
       <a class="button ghost" id="link-chatgpt" href="https://chatgpt.com/" target="_blank" rel="noopener">Open in ChatGPT ↗</a>
       <a class="button ghost" id="link-claude" href="https://claude.ai/new" target="_blank" rel="noopener">Open in Claude ↗</a>
     </p>
-    <p class="small" id="open-note">“Open in …” prefills the prompt where the service allows it; very long prompts may be truncated by the browser — prefer Copy / Download.</p>
+    <p class="small">“Open in …” prefills the prompt where the service allows it; very long prompts may be truncated by the browser — prefer Copy or Download.
+    Plain chat cannot download dozens of PDFs, so for full survey-number detail use an agent with browsing or code execution (Claude Code, Cursor, or a chat with code execution).</p>
     <details>
       <summary>Candidate preview (first 20 notifications in scope)</summary>
       <div id="preview" class="small"><p>Build a prompt to see candidates.</p></div>
     </details>
   </section>
 
-  <section>
-    <h2>How to run it (30 seconds)</h2>
-    <div class="grid3">
-      <div class="card"><h3>1 · Copy or download</h3>
-        <p>Copy the prompt (or download the <code>.md</code>). The candidate list and a
-        worked download-and-grep script are already inside it.</p></div>
-      <div class="card"><h3>2 · Give it to an agent that can fetch files</h3>
-        <p>Claude Code, Cursor, or any chat with code execution / browsing works best:
-        the agent downloads each PDF, extracts the text, and reads the notifications.</p></div>
-      <div class="card"><h3>3 · Check the citations</h3>
-        <p>Every answer row must cite notification number · date · PDF page · link.
-        Spot-check one link yourself before relying on the result.</p></div>
-    </div>
-    <p class="small">Plain chat without browsing or code execution cannot download 93 PDFs:
-    use Chat mode above, open a few PDFs by hand from the candidate list, and expect
-    survey numbers and extents to be incomplete.</p>
+  <section class="goal-how">
+    <h2>How to run it</h2>
+    <ol class="steps">
+      <li><strong>Copy or download the prompt.</strong> The candidate list and a worked download-and-grep script are already inside it.</li>
+      <li><strong>Give it to an agent that can fetch files.</strong> The agent downloads each PDF, extracts the text, and reads the notifications.</li>
+      <li><strong>Check the citations.</strong> Every answer row should cite notification number, date, PDF page and link. Spot-check one link yourself before relying on the result.</li>
+    </ol>
   </section>
 
-  <section>
+  <section class="goal-limits">
     <h2>What this cannot do — read before you rely on it</h2>
-    <div class="card cannot">
-      <ul class="limit-list">
-        <li><strong>It does not contain PDF text.</strong> The catalog is links + metadata only. Village, survey numbers, extents and project names exist only inside the PDFs, so the agent must fetch and read them.</li>
-        <li><strong>Place filtering happens after fetching, not before.</strong> Catalog subjects are generic (“Acquisition of Lands”), so the prompt enumerates a complete class-by-year scope instead of ranking — correct answers can sit below hundreds of irrelevant rows.</li>
-        <li><strong>Some PDFs are gone everywhere.</strong> Rows marked unreachable (dead on the source site, no Wayback copy) are listed as gaps. “Not found” here never proves “never published”.</li>
-        <li><strong>Broad questions need a year range.</strong> All-years land acquisition is 1,400+ PDFs (~500 MB). Pick years on this page; the scope line tells you the size before you run anything.</li>
-        <li><strong>Scanned PDFs without a text layer cannot be grepped.</strong> They will be reported unverified, not read by OCR.</li>
-        <li><strong>The catalog notification_no can be incomplete.</strong> A PDF may print several notifications while the catalog lists one. The prompt tells the agent to trust the document.</li>
-        <li><strong>This is not legal advice and not an official record.</strong> For anything with legal weight, read the gazette PDF itself and keep your own copy.</li>
-      </ul>
-    </div>
+    <ul class="limit-list">
+      <li><strong>It does not contain PDF text.</strong> The catalog is links + metadata only. Village, survey numbers, extents and project names exist only inside the PDFs, so the agent must fetch and read them.</li>
+      <li><strong>Place filtering happens after fetching, not before.</strong> Catalog subjects are generic (“Acquisition of Lands”), so the prompt enumerates a complete class-by-year scope instead of ranking — correct answers can sit below hundreds of irrelevant rows.</li>
+      <li><strong>Some PDFs are gone everywhere.</strong> Rows marked unreachable (dead on the source site, no Wayback copy) are listed as gaps. “Not found” here never proves “never published”.</li>
+      <li><strong>Broad questions need a year range.</strong> All-years land acquisition is 1,400+ PDFs (~500 MB). Pick years above; the schedule tells you the size before you run anything.</li>
+      <li><strong>Scanned PDFs without a text layer cannot be grepped.</strong> They will be reported unverified, not read by OCR.</li>
+      <li><strong>The catalog notification_no can be incomplete.</strong> A PDF may print several notifications while the catalog lists one. The prompt tells the agent to trust the document.</li>
+      <li><strong>This is not legal advice and not an official record.</strong> For anything with legal weight, read the gazette PDF itself and keep your own copy.</li>
+    </ul>
     <p class="small">Full corpus for agents that prefer to filter everything themselves:
       <a href="artifacts/catalog.jsonl.gz">artifacts/catalog.jsonl.gz</a> ·
       <a href="catalog/manifest.json">catalog/manifest.json</a> ·
@@ -123,7 +127,7 @@
      <a href="https://www.stationeryprinting.tn.gov.in/">Source: stationeryprinting.tn.gov.in</a> ·
      Documentation: <a href="overview.html">Overview</a> · <a href="data.html">Data</a> ·
      <a href="archives.html">Archives</a> · <a href="about.html">About</a></p>
-  <p class="small">Catalog snapshot: <span id="snapshot">–</span> · The homepage search index is unchanged by this page.</p>
+  <p class="small">Independent archive, not a government website. Documents are published by the Government of Tamil Nadu.</p>
 </footer>
 
 <script src="assets/prompt.js"></script>

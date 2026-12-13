@@ -10,6 +10,7 @@
 <link rel="alternate" hreflang="ta" href="https://srikanthlogic.github.io/TNGazette/ta/">
 <link rel="alternate" hreflang="x-default" href="https://srikanthlogic.github.io/TNGazette/">
 <meta name="index-url" content="search-index.json">
+<meta name="embeddings-url" content="embeddings.bin">
 <!--JSONLD_START-->
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[
@@ -87,7 +88,9 @@
       <input id="q" type="search" autocomplete="off"
              placeholder="Search 20,000+ gazette entries…">
       <p class="small" id="search-status">The search index loads on first keystroke.</p>
-      <p class="year-filter"><label for="year-filter">Year</label>
+      <p class="year-filter"><label for="search-mode">Mode</label>
+        <select id="search-mode"><option value="keyword">Keyword</option><option value="semantic">Semantic</option></select>
+        <label for="year-filter">Year</label>
         <select id="year-filter"><option value="">All years</option>__YEAR_OPTIONS__</select></p>
       <div id="results" aria-live="polite"></div>
     </div>

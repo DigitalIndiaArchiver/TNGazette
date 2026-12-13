@@ -33,6 +33,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
+import embeddings as _emb
 from gazette_db import DB_PATH, DATA_DIR  # noqa: E402  (stdlib-only module)
 
 ARTIFACT_FILES = [
@@ -131,7 +132,7 @@ def landing_data(db_path):
     search = []
     for r in conn.execute("""
             SELECT issue_no, issue_date, gazette_number, subject, department,
-                   url, wayback_url, http_status FROM extraordinary"""):
+                   url, wayback_url, http_status FROM extraordinary ORDER BY id"""):
         best = r["url"] if r["http_status"] == 200 else (r["wayback_url"] or r["url"] or "")
         kind = "Extraordinary" + (f" · {r['department']}" if r["department"] else "")
         if r["http_status"] != 200 and r["wayback_url"]:
@@ -143,7 +144,7 @@ def landing_data(db_path):
             SELECT gi.issue_no AS issue_no, g.issue_date AS issue_date, g.part AS part,
                    g.content AS content, g.url AS url, g.wayback_url AS wayback_url,
                    g.http_status AS http_status
-            FROM gazettes g LEFT JOIN gazette_issues gi ON g.issue_id = gi.id"""):
+            FROM gazettes g LEFT JOIN gazette_issues gi ON g.issue_id = gi.id ORDER BY g.id"""):
         best = r["url"] if r["http_status"] == 200 else (r["wayback_url"] or r["url"] or "")
         kind = "Gazette" + (f" · {r['part']}" if r["part"] else "")
         if r["http_status"] != 200 and r["wayback_url"]:
@@ -281,7 +282,7 @@ def pill(status, conclusion):
     return f'<span class="pill fail">{esc(conclusion)}</span>'
 
 
-def render(stats, activity, runs, artifacts, art_bytes, repo, branch, probe, now):
+def render(stats, activity, runs, artifacts, art_bytes, repo, branch, probe, now, issuer_rows=None):
     ex, gz = stats["extraordinary"], stats["gazettes"]
     total_all = ex["total"] + gz["total"] + stats["gazette_issues_total"]
     reachable = ex["reachable"] + gz["reachable"]
@@ -421,6 +422,20 @@ def render(stats, activity, runs, artifacts, art_bytes, repo, branch, probe, now
     _checked = [v for v in (ex["last_checked"], gz["last_checked"]) if v]
     data_as_of = max(_checked) if _checked else "—"
     generated = now.strftime("%Y-%m-%d %H:%M UTC")
+    issuer_html = "<p class=\"small\">No issuer embeddings yet.</p>"
+    if issuer_rows and len(issuer_rows) > 1:
+        import itertools as _it
+        _pairs = []
+        for a, b in _it.combinations(issuer_rows[:60], 2):
+            _pairs.append((sum(x * y for x, y in zip(a["vector"], b["vector"])), a, b))
+        _pairs.sort(key=lambda t: -t[0])
+        _rows = "".join(
+            f'<tr><td style="text-align:left">{esc(a["issuer"])}</td><td>{fmt(a["count"])}</td>'
+            f'<td style="text-align:left">{esc(b["issuer"])}</td><td>{fmt(b["count"])}</td><td>{sim:.3f}</td></tr>'
+            for sim, a, b in _pairs[:8])
+        issuer_html = ("<p class=\"small\">Most similar issuing departments by embedding centroid "
+                       f"(of {fmt(len(issuer_rows))} issuers; full vectors in <a href=\"issuers.json\">issuers.json</a>).</p>"
+                       f'<table><thead><tr><th>Issuer</th><th>Entries</th><th>Issuer</th><th>Entries</th><th>Cosine</th></tr></thead><tbody>{_rows}</tbody></table>')
     return {
         "__REPO__": repo, "__REPO_URL__": f"https://github.com/{repo}",
         "__GENERATED_AT__": generated, "__DATA_AS_OF__": esc(data_as_of),
@@ -435,7 +450,8 @@ def render(stats, activity, runs, artifacts, art_bytes, repo, branch, probe, now
                            f'<tbody>{"".join(yrows)}</tbody></table>'),
         "__ACTIVITY__": activity_html, "__RECENT_COMMITS__": recent,
         "__RUNS_TABLE__": runs_html, "__RUNS_NOTE__": esc(runs_note),
-        "__ARTIFACTS_TABLE__": artifacts_html, "__WORKFLOWS__": workflows_html,
+        "__ARTIFACTS_TABLE__": artifacts_html,
+        "__ISSUER_SIMILARITY__": issuer_html, "__WORKFLOWS__": workflows_html,
     }
 
 
@@ -763,10 +779,18 @@ def main(argv=None):
             branch = ""
 
     template = (ROOT / "site" / "template.html").read_text(encoding="utf-8")
-    repl = render(stats, activity, runs, artifacts, art_bytes, repo, branch, probe, now)
+    _emb_info = {}
+    try:
+        _emb_info = _emb.build_from_db(DB_PATH, out)
+        print(f"embeddings: {_emb_info.get('documents')} docs, {_emb_info.get('issuers')} issuers")
+    except Exception as e:
+        print(f"WARNING: embeddings build failed ({e})", file=sys.stderr)
+    repl = render(stats, activity, runs, artifacts, art_bytes, repo, branch, probe, now,
+                  issuer_rows=_emb_info.get("issuer_rows"))
     payload = {"generated_at": now.isoformat(), "repo": repo, "branch": branch,
                "stats": stats, "activity": activity, "runs": runs,
-               "artifacts": artifacts, "source_site": {"online": probe[0], "detail": probe[1]}}
+               "artifacts": artifacts, "source_site": {"online": probe[0], "detail": probe[1]},
+               "embeddings": {k: v for k, v in _emb_info.items() if k != "issuer_rows"}}
     repl["__CHART_DATA_JSON__"] = json.dumps(payload).replace("</", "<\\/")
     page = template
     for k, v in repl.items():

@@ -10,6 +10,7 @@
 <link rel="alternate" hreflang="ta" href="https://srikanthlogic.github.io/TNGazette/ta/">
 <link rel="alternate" hreflang="x-default" href="https://srikanthlogic.github.io/TNGazette/">
 <meta name="index-url" content="../search-index.json">
+<meta name="embeddings-url" content="../embeddings.bin">
 <!--JSONLD_START-->
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[
@@ -88,7 +89,9 @@
       <input id="q" type="search" autocomplete="off"
              placeholder="20,000+ அரசிதழ் உள்ளீடுகளைத் தேடுங்கள்…">
       <p class="small" id="search-status">முதல் எழுத்தில் தேடல் குறியீடு ஏற்றப்படும்.</p>
-      <p class="year-filter"><label for="year-filter">ஆண்டு</label>
+      <p class="year-filter"><label for="search-mode">முறை</label>
+        <select id="search-mode"><option value="keyword">சொல் தேடல்</option><option value="semantic">பொருள் தேடல்</option></select>
+        <label for="year-filter">ஆண்டு</label>
         <select id="year-filter"><option value="">அனைத்து ஆண்டுகளும்</option>__YEAR_OPTIONS__</select></p>
       <div id="results" aria-live="polite"></div>
     </div>

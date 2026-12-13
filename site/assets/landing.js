@@ -107,6 +107,66 @@
     }
     return loading;
   }
+  var modeSel = document.getElementById('search-mode');
+  var EMB_URL = (document.querySelector('meta[name="embeddings-url"]') || {}).content || 'embeddings.bin';
+  var emb = null, embLoading = null;
+  function effnva(token) {
+    var h = 2166136261, bytes = new TextEncoder().encode(token);
+    for (var i = 0; i < bytes.length; i++) { h ^= bytes[i]; h = Math.imul(h, 16777619); }
+    return h >>> 0;
+  }
+  function loadEmbeddings() {
+    if (emb) return Promise.resolve(emb);
+    if (!embLoading) {
+      var metaUrl = EMB_URL.replace('embeddings.bin', 'embeddings-meta.json');
+      var scalesUrl = EMB_URL.replace('embeddings.bin', 'embeddings-scales.bin');
+      embLoading = Promise.all([
+        fetch(metaUrl).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }),
+        fetch(EMB_URL).then(function (r) { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); }),
+        fetch(scalesUrl).then(function (r) { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
+      ]).then(function (res) {
+        emb = { meta: res[0], codes: new Int8Array(res[1]), scales: new Float32Array(res[2]) };
+        return emb;
+      }).catch(function () { embLoading = null; throw new Error('emb load failed'); });
+    }
+    return embLoading;
+  }
+  function queryVec(q, idf) {
+    var dim = idf.length, counts = {}, v = new Array(dim).fill(0);
+    (q.toLowerCase().match(/[^\W_]+/gu) || []).filter(function (t) { return t.length >= 2; }).forEach(function (t) {
+      var h = effnva(t), b = h % dim, sgn = ((h >> 16) & 1) ? -1 : 1;
+      counts[b] = (counts[b] || 0) + sgn;
+    });
+    Object.keys(counts).forEach(function (b) {
+      var c = counts[b];
+      if (c) v[b] = (1 + Math.log(Math.abs(c))) * (c > 0 ? 1 : -1) * idf[b];
+    });
+    var n = Math.sqrt(v.reduce(function (a, x) { return a + x * x; }, 0)) || 1;
+    return v.map(function (x) { return x / n; });
+  }
+  function runSemantic(data) {
+    var q = input.value.trim();
+    if (!q) { results.innerHTML = ''; return; }
+    var isTa = document.documentElement.lang === 'ta';
+    status.textContent = isTa ? 'பொருள் தேடல் கணக்கிடப்படுகிறது…' : 'Computing semantic matches…';
+    loadEmbeddings().then(function (e) {
+      var dim = e.meta.dim, qv = queryVec(q, e.meta.idf), year = yearFilter ? yearFilter.value : '';
+      var scored = [];
+      for (var idx = 0; idx < data.length; idx++) {
+        var r = data[idx];
+        if (year && String(r.d).indexOf(year) !== 0) continue;
+        var base = idx * dim, sc = e.scales[idx] || 1, dot = 0;
+        for (var j = 0; j < dim; j++) dot += e.codes[base + j] * sc * qv[j];
+        if (dot > 0.02) scored.push([dot, idx]);
+      }
+      scored.sort(function (a, b) { return b[0] - a[0]; });
+      var hits = scored.slice(0, 50).map(function (pp) { return data[pp[1]]; });
+      render(hits, q);
+      status.textContent = scored.length.toLocaleString() + (isTa ? ' பொருத்தங்கள் (பொருள் தேடல்) — முதல் ' : ' matches (semantic) — showing first ') + hits.length + '.';
+    }).catch(function () {
+      status.textContent = isTa ? 'பொருள் தேடல் ஏற்ற முடியவில்லை — முக்கியச் சொல் தேடலுக்கு மாறவும்.' : 'Semantic search could not load — switch to Keyword mode.';
+    });
+  }
   function render(list, query) {
     if (!query) { results.innerHTML = ''; return; }
     if (!list.length) {
@@ -131,6 +191,7 @@
       return;
     }
     load().then(function (data) {
+      if (modeSel && modeSel.value === 'semantic') { runSemantic(data); return; }
       var groups = q ? queryGroups(q) : [];
       var hits = data.filter(function (r) {
         if (year && String(r.d).indexOf(year) !== 0) return false;
@@ -165,6 +226,7 @@
     });
   }
   if (yearFilter) yearFilter.addEventListener('change', runSearch);
+  if (modeSel) modeSel.addEventListener('change', runSearch);
   // Deep link: /?q=land+acquisition&year=2023
   var params = new URLSearchParams(window.location.search);
   var initialQ = params.get('q');

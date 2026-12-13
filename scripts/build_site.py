@@ -409,10 +409,11 @@ def render(stats, activity, runs, artifacts, art_bytes, repo, branch, probe, now
         ("Years covered", f"{min(years)}–{max(years)}" if years else "—", f"{len(years)} years"),
         ("Unchecked", fmt(unc_all), ""),
     ]
-    kpi_cards = "".join(
+    _kpi_inner = "".join(
         f'<div class="kpi {"red" if sub == "red" else ""}"><div class="n">{esc(n)}</div>'
         f'<div class="l">{esc(label)}</div>' + (f'<div class="small">{esc(sub)}</div>' if sub and sub != "red" else "") + "</div>"
         for label, n, sub in kpis)
+    kpi_cards = f'<div class="kpis">{_kpi_inner}</div>'
 
     banner = ""
     if branch and branch != "main":

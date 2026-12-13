@@ -4,6 +4,7 @@
   --serif:Georgia,"Times New Roman",serif; --sans:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
 }
 *{box-sizing:border-box}
+img{max-width:100%;height:auto}
 body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);line-height:1.55}
 .masthead{max-width:1000px;margin:0 auto;padding:2.2rem 1.2rem 1rem;text-align:center;border-bottom:4px double var(--ink)}
 .masthead h1{font-family:var(--serif);font-size:2.6rem;margin:.2rem 0;letter-spacing:.5px}
@@ -23,8 +24,8 @@ h3{font-family:var(--serif);margin:.4rem 0 .6rem}
 a{color:#14508c}
 .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:1rem 1.1rem;margin:.6rem 0}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
-@media(max-width:720px){.grid2{grid-template-columns:1fr}.masthead h1{font-size:2rem}}
-@media(max-width:640px){table{display:block;overflow-x:auto;max-width:100%}}
+@media(max-width:720px){.grid2{grid-template-columns:1fr}.masthead h1{font-size:2rem}.landing-mast h1{font-size:2.1rem}}
+@media(max-width:640px){table{display:block;overflow-x:auto;max-width:100%}main{padding:1rem .9rem 2rem}.masthead,.goal-head{padding-left:.9rem;padding-right:.9rem}.goal-ask h1{font-size:2rem}.kpi .n{font-size:1.35rem}}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.8rem}
 .kpi{background:var(--card);border:1px solid var(--line);border-top:4px solid var(--ink);border-radius:10px;padding:.8rem;text-align:center}
 .kpi .n{font-family:var(--serif);font-size:1.55rem;font-weight:700}
@@ -52,9 +53,10 @@ footer{border-top:4px double var(--ink);text-align:center;padding:1.2rem;font-si
 
 /* Landing page */
 .landing-mast h1{font-size:2.9rem;line-height:1.15}
+@media(max-width:720px){.landing-mast h1{font-size:2.1rem}}
 .cta-row{margin:1.1rem 0 .4rem}
-.button{display:inline-block;background:var(--accent);color:#fff;text-decoration:none;font-weight:700;
-  padding:.6rem 1.2rem;border-radius:999px;margin:.2rem}
+.button{display:inline-flex;align-items:center;justify-content:center;min-height:44px;background:var(--accent);color:#fff;text-decoration:none;font-weight:700;
+  padding:.65rem 1.2rem;border-radius:999px;margin:.2rem;line-height:1.25;text-align:center}
 .button:hover{background:#7d1a1e}
 .button.ghost{background:transparent;color:var(--ink);border:2px solid var(--ink)}
 .button.ghost:hover{background:var(--ink);color:var(--paper)}
@@ -63,12 +65,12 @@ footer{border-top:4px double var(--ink);text-align:center;padding:1.2rem;font-si
 .herostats div{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:.35rem 1rem;font-size:.92rem}
 .herostats strong{font-family:var(--serif)}
 .lang-switch{display:inline-flex;border:2px solid var(--ink);border-radius:999px;overflow:hidden;background:#fff;font-size:1rem;margin:.2rem auto .8rem}
-.lang-switch a,.lang-switch strong{padding:.4rem 1.2rem;text-decoration:none;color:var(--ink)}
+.lang-switch a,.lang-switch strong{padding:.55rem 1.3rem;text-decoration:none;color:var(--ink)}
 .lang-switch strong{background:var(--ink);color:var(--paper)}
 .lang-switch a:hover{background:#efe6cf}
 .hero-search{display:flex;gap:.5rem;justify-content:center;margin:1rem auto .2rem;flex-wrap:wrap}
-.hero-search input{width:min(560px,88vw);font-size:1.05rem;padding:.65rem 1.1rem;border:2px solid var(--ink);border-radius:999px;background:#fff}
-.hero-search button{background:var(--accent);color:#fff;border:0;border-radius:999px;padding:.65rem 1.4rem;font-weight:700;font-size:1rem;cursor:pointer}
+.hero-search input{flex:1 1 200px;width:min(560px,100%);min-width:0;font-size:1.05rem;padding:.65rem 1.1rem;border:2px solid var(--ink);border-radius:999px;background:#fff}
+.hero-search button{flex:0 0 auto;min-height:44px;background:var(--accent);color:#fff;border:0;border-radius:999px;padding:.65rem 1.4rem;font-weight:700;font-size:1rem;cursor:pointer}
 .hero-search button:hover{background:#7d1a1e}
 .year-filter{margin:.6rem 0 0;font-size:.95rem;color:var(--muted)}
 .year-filter select{font-size:1rem;padding:.3rem .6rem;border:1px solid var(--ink);border-radius:8px;background:#fff}
@@ -79,7 +81,7 @@ footer{border-top:4px double var(--ink);text-align:center;padding:1.2rem;font-si
 .years{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:.7rem}
 .yearcard{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:.7rem .85rem}
 .yearcard .y{font-family:var(--serif);font-size:1.35rem;font-weight:700}
-.yearcard a{display:block;font-size:.92rem;margin-top:.15rem;padding:.4rem 0}
+.yearcard a{display:block;font-size:.95rem;margin-top:.15rem;padding:.6rem 0}
 .dlgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:1rem}
 .dlcard{background:var(--card);border:1px solid var(--line);border-top:4px solid var(--accent);border-radius:10px;padding:1rem}
 .dlcard .fn{font-weight:700;word-break:break-all}
@@ -99,6 +101,7 @@ footer{border-top:4px double var(--ink);text-align:center;padding:1.2rem;font-si
 .goal-nav a:hover{border-bottom-color:var(--accent)}
 .goal-main{max-width:920px}
 .goal-ask h1{font-family:var(--serif);font-size:2.5rem;line-height:1.12;margin:.4rem 0 .5rem;letter-spacing:.2px}
+@media(max-width:640px){.goal-ask h1{font-size:2rem}}
 .goal-lede{font-size:1.02rem;color:#33475c;max-width:62ch;margin:.2rem 0 1.2rem}
 #goal-form label{font-weight:700}
 #goal-form textarea,#goal{width:100%;font-size:1.12rem;line-height:1.45;padding:.8rem .95rem;
@@ -106,7 +109,7 @@ footer{border-top:4px double var(--ink);text-align:center;padding:1.2rem;font-si
 .chips{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center;margin:.6rem 0 .2rem}
 .chips-label{font-size:.9rem;color:var(--muted)}
 .chip{border:1.5px solid var(--ink);border-radius:999px;background:transparent;color:var(--ink);
-  padding:.3rem .8rem;font-weight:600;font-size:.88rem;cursor:pointer;font-family:inherit}
+  padding:.45rem .9rem;min-height:40px;font-weight:600;font-size:.88rem;cursor:pointer;font-family:inherit}
 .chip:hover{background:var(--ink);color:var(--paper)}
 .goal-controls{display:flex;flex-wrap:wrap;gap:.5rem .7rem;align-items:center;margin:.9rem 0 0;font-size:.95rem;color:var(--muted)}
 .goal-controls label{font-weight:600;color:var(--ink)}
@@ -133,5 +136,5 @@ footer{border-top:4px double var(--ink);text-align:center;padding:1.2rem;font-si
 .goal-how .steps li{margin:.55rem 0}
 .goal-limits .limit-list{max-width:72ch;border-left:4px solid var(--accent);padding-left:1.2rem}
 details{margin:.8rem 0}
-summary{cursor:pointer;font-weight:700}
+summary{cursor:pointer;font-weight:700;padding:.5rem 0;min-height:44px}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important;animation:none!important}}

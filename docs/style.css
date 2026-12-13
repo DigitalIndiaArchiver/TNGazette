@@ -12,6 +12,8 @@
 
 * { box-sizing: border-box; }
 
+img { max-width: 100%; height: auto; }
+
 html { -webkit-text-size-adjust: 100%; }
 
 body {
@@ -68,8 +70,8 @@ code { background: var(--code-bg); padding: 0.1em 0.35em; border-radius: 4px; }
   letter-spacing: 0.01em;
   font-family: "Noto Sans Tamil", "Latha", sans-serif;
 }
-.site-nav { display: flex; flex-wrap: wrap; gap: 1rem; font-size: 0.92rem; }
-.site-nav a { color: var(--muted); }
+.site-nav { display: flex; flex-wrap: wrap; gap: 0.35rem 1rem; font-size: 0.92rem; }
+.site-nav a { color: var(--muted); padding: 0.3rem 0; }
 .site-nav a.active, .site-nav a:hover { color: var(--accent); }
 
 /* Hero */
@@ -176,6 +178,14 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
   h1 { font-size: 1.6rem; }
   .hero h1 { font-size: 1.7rem; }
   .stat-num { font-size: 1.3rem; }
+  .container { padding: 0 1rem; }
+}
+
+/* Narrow screens: wide data tables (e.g. weekly index) scroll instead of
+   blowing out the page width. Pages that already use .table-wrap are
+   unaffected in practice. */
+@media (max-width: 52rem) {
+  table { display: block; overflow-x: auto; max-width: 100%; white-space: nowrap; }
 }
 
 /* Years page */

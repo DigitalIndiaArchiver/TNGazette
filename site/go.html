@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>G.O. index — TN Gazette Archiver</title>
+<meta name="description" content="Search Tamil Nadu Government Orders published in the gazette by number, department or year — with stable links to the gazette PDFs that carry them.">
+<link rel="canonical" href="https://srikanthlogic.github.io/TNGazette/go.html">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🗞️</text></svg>">
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<header class="goal-head">
+  <p class="goal-brand"><a href="./">TN Gazette Archiver</a></p>
+  <nav class="goal-nav" aria-label="Sections">
+    <a href="./">Home &amp; search</a>
+    <a href="goal.html">Research prompts</a>
+    <a href="about.html">About</a>
+    <a href="dashboard.html">Project dashboard</a>
+  </nav>
+</header>
+
+<main id="main" class="goal-main">
+  <section>
+    <h1>G.O. index</h1>
+    <p class="deck" style="margin-left:0;text-align:left">Government Orders published in the gazette,
+    indexed by G.O. number — search by number (e.g. <em>116</em>), department, or keyword,
+    then open the gazette PDF that carries the order.</p>
+    <div class="card">
+      <label class="visually-hidden" for="go-q">Search G.O.s</label>
+      <input id="go-q" type="search" autocomplete="off" placeholder="G.O. number, department or keyword…"
+             style="width:100%;font-size:1.08rem;padding:.7rem .9rem;border:2px solid var(--ink);border-radius:10px;background:#fff">
+      <p class="year-filter"><label for="go-year">Year</label>
+        <select id="go-year"><option value="">All years</option></select>
+        <label for="go-type">Type</label>
+        <select id="go-type"><option value="">All types</option><option>Ms</option><option>D</option><option>Rt</option><option>P</option><option>Per</option><option>2D</option><option>4D</option></select>
+      </p>
+      <p class="small" id="go-status" role="status">The G.O. index loads on first keystroke.</p>
+      <div id="go-results" aria-live="polite"></div>
+    </div>
+    <div class="card cannot">
+      <h2 style="border:0;margin-top:0">What this index cannot do</h2>
+      <ul class="limit-list">
+        <li><strong>Gazette-published G.O.s only.</strong> Most Government Orders are never published in the gazette; this index covers those that were (mainly Part II–Section 2 notifications, 2008–2026). For the full tn.gov.in G.O. archive, search there directly.</li>
+        <li><strong>Parsed automatically.</strong> Numbers, departments and dates are extracted from notification text; older formats vary, so a few references are missed or mis-grouped. Always verify in the linked PDF.</li>
+        <li><strong>Dead PDFs stay dead.</strong> Some gazette PDFs are 404 with no Wayback copy; those references are shown as unverified, not absent.</li>
+      </ul>
+      <p class="small">Machine-readable: <a href="go/index.json">go/index.json</a> · <a href="go/manifest.json">go/manifest.json</a> · Built by <code>scripts/build_go_index.py</code> from <code>data/tngazette.db</code>.</p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p>TN Gazette Archiver · MIT-licensed code ·
+     <a href="https://www.stationeryprinting.tn.gov.in/">Source: stationeryprinting.tn.gov.in</a> ·
+     Documentation: <a href="overview.html">Overview</a> · <a href="data.html">Data</a> ·
+     <a href="archives.html">Archives</a> · <a href="about.html">About</a> · <a href="goal.html">Research prompts</a></p>
+</footer>
+
+<script src="assets/go.js"></script>
+</body>
+</html>

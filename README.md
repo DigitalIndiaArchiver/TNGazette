@@ -70,6 +70,15 @@ Validated by unit tests plus a fixture end-to-end test
 (`tests/test_goal_e2e.py`, real 2023 Dindigul-bypass gazette extracts) running
 in the Pages workflow.
 
+**G.O. index (`/go.html`):** Government Orders *published in the gazette*,
+parsed from notification references by `scripts/build_go_index.py` into
+`go/index.json` (grouped by G.O. type/number/department/year, each entry
+linking the gazette PDFs that carry it). Search by number, department or year
+at `/go.html?q=116+Public`. This is not the full tn.gov.in G.O. archive —
+G.O.s never published in the gazette are not included. Builder evals:
+`python scripts/eval_prompts.py` (ground-truth goals incl. the deleted
+Gazette 71 rate-card case).
+
 ## What Changed in v2
 
 The 2023 effort (v1) used CSV files and a single monolithic scraper. This version is a complete rewrite:

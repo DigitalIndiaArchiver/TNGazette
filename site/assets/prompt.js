@@ -67,6 +67,9 @@
     { id: 'acts', label: 'Acts & Ordinances',
       goal: function (g) { return /\bacts?\b|\border?dinance/i.test(g) || /சட்டம்/.test(g); },
       row: function (h) { return /\bacts?\b|ordinance/.test(h); } },
+    { id: 'government-order', label: 'government orders',
+      goal: function (g) { return /\bG\.?O\.?\b/i.test(g) || /government order/i.test(g); },
+      row: function (h) { return /g\.o\./.test(h); } },
     { id: 'rules', label: 'statutory rules & regulations',
       goal: function (g) { return /\brules?\b|regulation/i.test(g); },
       row: function (h) { return /rule|regulation/.test(h); } }

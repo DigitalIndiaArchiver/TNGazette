@@ -615,6 +615,7 @@ def write_seo_files(out, stats, repo, now):
 - [Project dashboard]({site}dashboard.html): coverage by year, availability, automation runs, artifact checksums
 - [Research prompt builder]({site}goal.html): turn any gazette question into a citable agent prompt with a complete candidate PDF list (static; catalog shards at catalog/<year>.json)
 - [About]({site}about.html): what this is, how the pipeline works, and explicit limits
+- [G.O. index]({site}go.html): Government Orders published in the gazette, searchable by number/department/year (data at go/index.json)
 - [GitHub repository](https://github.com/{repo}): source code, workflows, issues
 
 ## Data downloads
@@ -629,6 +630,7 @@ def write_seo_files(out, stats, repo, now):
 - [Catalog manifest (JSON)]({site}catalog/manifest.json)
 - [Catalog shards (JSON, per year)]({site}catalog/<year>.json)
 - [Full catalog (JSONL, gzip)]({site}artifacts/catalog.jsonl.gz)
+- [G.O. index (JSON)]({site}go/index.json) and [manifest]({site}go/manifest.json)
 - [Prompt template (JSON)]({site}prompts/template.json)
 
 ## Search API (client-side)
@@ -694,7 +696,7 @@ Sitemap: {site}sitemap.xml
     lastmod = now.strftime("%Y-%m-%d")
     urls = "".join(
         f"  <url><loc>{site}{loc}</loc><lastmod>{lastmod}</lastmod></url>\n"
-        for loc in ("", "ta/", "dashboard.html", "goal.html", "about.html"))
+        for loc in ("", "ta/", "dashboard.html", "goal.html", "about.html", "go.html"))
     (out / "sitemap.xml").write_text(
         '<?xml version="1.0" encoding="UTF-8"?>\n'
         '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + urls + "</urlset>\n",
@@ -822,6 +824,22 @@ def main(argv=None):
     except Exception as e:  # catalog is additive; never block the site build
         print(f"WARNING: catalog build failed ({type(e).__name__}: {e})", file=sys.stderr)
 
+    # G.O. index parsed from notification references (additive, like catalog).
+    go_manifest = None
+    try:
+        import build_go_index as _go
+        go_manifest = _go.build_go_index(DB_PATH, out)
+        artifacts.append({
+            "file": "go/index.json", "size_bytes": go_manifest["bytes"],
+            "size": human_size(go_manifest["bytes"]),
+            "sha256": go_manifest["sha256"], "modified_in_git": None,
+            "url": "go/index.json", "kind": "G.O. index (JSON)",
+        })
+        art_bytes += go_manifest["bytes"]
+        print(f"go index: {go_manifest['totals']['go_entries']} G.O.s")
+    except Exception as e:
+        print(f"WARNING: GO index build failed ({type(e).__name__}: {e})", file=sys.stderr)
+
     now = datetime.now(timezone.utc)
     branch = os.environ.get("GITHUB_REF_NAME") or ""
     if not branch:
@@ -885,6 +903,7 @@ def main(argv=None):
     (out / "ta" / "index.html").write_text(ta_page, encoding="utf-8")
     payload["languages"] = ["en", "ta"]
     payload["catalog"] = catalog_manifest
+    payload["go_index"] = go_manifest
     (out / "search-index.json").write_text(
         json.dumps(landing["search_index"], separators=(",", ":"), ensure_ascii=False),
         encoding="utf-8")
@@ -910,9 +929,15 @@ def main(argv=None):
     about_page = about_page.replace('href="assets/style.css"', f'href="assets/style.css?v={_v}"')
     (out / "about.html").write_text(about_page, encoding="utf-8")
 
+    # G.O. index search page (static; JS fetches go/index.json lazily).
+    go_page = (ROOT / "site" / "go.html").read_text(encoding="utf-8")
+    go_page = go_page.replace('href="assets/style.css"', f'href="assets/style.css?v={_v}"')
+    go_page = go_page.replace('src="assets/go.js"', f'src="assets/go.js?v={_v}"')
+    (out / "go.html").write_text(go_page, encoding="utf-8")
+
     assets = out / "assets"
     assets.mkdir(exist_ok=True)
-    for name in ("style.css", "app.js", "landing.js", "prompt.js", "goal.js", "drawer.js"):
+    for name in ("style.css", "app.js", "landing.js", "prompt.js", "goal.js", "drawer.js", "go.js"):
         shutil.copy2(ROOT / "site" / "assets" / name, assets / name)
     prompts_dir = out / "prompts"
     prompts_dir.mkdir(exist_ok=True)

@@ -35,9 +35,10 @@
     'nilam': ['land'], 'peyar': ['name'], 'kayagapaduthal': ['acquisition']
   };
 
-  /* Recognisable goal classes. A class matches a catalog row if every
-     matched class matches the row (AND), which narrows e.g.
-     "land acquisition for a highway" to acquisition ∩ highway subjects. */
+  /* Recognisable goal classes. Eval (scripts/eval_prompts.py) showed AND-ing
+     classes loses recall: subjects are generic/inconsistent (Attur bypass
+     rows say only "Acquisition of Lands"), so scope is the UNION of matched
+     classes and ranking (for truncation) rewards rows matching more classes. */
   var CLASSES = [
     { id: 'name-change', label: 'name-change',
       goal: function (g) { return /\bname\b/i.test(g) && /\bchang/i.test(g) || /பெயர்/.test(g); },
@@ -46,7 +47,7 @@
       goal: function (g) { return /\bacqui/i.test(g) || /கையகப்படுத்த/.test(g); },
       row: function (h) { return /\bacqui/.test(h); } },
     { id: 'highway', label: 'highway / bypass',
-      goal: function (g) { return /\bhighway|expressway|byepass|bye-pass|\bbypass\b/i.test(g); },
+      goal: function (g) { return /\bhighway|expressway|byepass|bye-pass|\bbypass\b/i.test(g) || /சாலை/.test(g); },
       row: function (h) { return /highway|expressway|bypass|bye-pass/.test(h); } },
     { id: 'tender', label: 'tenders',
       goal: function (g) { return /\btender/.test(g.toLowerCase()); },
@@ -134,7 +135,7 @@
       var preds = CLASSES.filter(function (c) { return classes.indexOf(c.id) !== -1; });
       matched = (rows || []).filter(function (r) {
         var h = rowHaystack(r);
-        return preds.every(function (c) { return c.row(h); });
+        return preds.some(function (c) { return c.row(h); });
       });
       method = 'class-scope';
     } else {
@@ -163,17 +164,22 @@
     var allowed = null;
     if (truncated) {
       /* Keep the most promising PDFs, not the earliest: score each PDF by
-         goal-term hits across its rows' metadata (subject/department/
-         notification_no), chronological order breaks ties. */
-      var scoreByPdf = {};
+         matched-class count (x5) + goal-term hits across its rows, density
+         (notifications per PDF) breaks ties, then URL. Eval showed dense
+         PDFs (many notifications) are far likelier to contain the target. */
+      var scoreByPdf = {}, countByPdf = {};
+      var classPreds = CLASSES.filter(function (c) { return classes.indexOf(c.id) !== -1; });
       reachable.forEach(function (r) {
         var h = rowHaystack(r), hits = 0;
         terms.forEach(function (t) { if (h.indexOf(t) !== -1) hits++; });
+        var cm = classPreds.filter(function (c) { return c.row(h); }).length;
         var k = pdfKey(r);
-        scoreByPdf[k] = (scoreByPdf[k] || 0) + hits;
+        scoreByPdf[k] = (scoreByPdf[k] || 0) + hits + cm * 5;
+        countByPdf[k] = (countByPdf[k] || 0) + 1;
       });
       var ranked = pdfs.slice().sort(function (a, b) {
-        return (scoreByPdf[b] - scoreByPdf[a]) || (a < b ? -1 : 1);
+        return (scoreByPdf[b] - scoreByPdf[a]) ||
+               (countByPdf[b] - countByPdf[a]) || (a < b ? -1 : 1);
       });
       allowed = new Set(ranked.slice(0, maxPdfs));
     }
@@ -183,7 +189,7 @@
       method: method, classes: classes, terms: terms, mode: mode,
       candidates: promptRows, unreachable: unreachable,
       stats: {
-        matched: matched.length, pdfsMatched: pdfs.length,
+        matched: matched.length, reachableNotifications: reachable.length, pdfsMatched: pdfs.length,
         pdfsInPrompt: allowed ? maxPdfs : pdfs.length,
         truncated: truncated,
         droppedPdfs: truncated ? pdfs.length - maxPdfs : 0,
@@ -247,10 +253,11 @@
   function scopeDescription(match, yearsLabel) {
     var s = match.stats;
     var what = match.method === 'class-scope'
-      ? 'complete ' + match.classes.join(' + ') + ' scope'
+      ? 'complete ' + match.classes.join(' or ') + ' scope (any matched class; subjects are unreliable, so recall beats precision)'
       : 'keyword shortlist (' + match.method + '; terms: ' + (match.terms.join(', ') || 'none') + ')';
-    var text = what + ', ' + yearsLabel + ': ' + s.matched + ' notifications in ' +
-      s.pdfsMatched + ' PDFs, of which ' + s.unreachablePdfs + ' PDF(s) unreachable at catalogue time.';
+    var text = what + ', ' + yearsLabel + ': ' + s.matched + ' notifications matched (' +
+      (s.reachableNotifications != null ? s.reachableNotifications : s.matched) + ' reachable in ' +
+      s.pdfsMatched + ' PDFs; ' + s.unreachablePdfs + ' PDF(s) unreachable at catalogue time and excluded).';
     if (s.truncated) {
       text += ' Prompt includes the ' + s.pdfsInPrompt + ' highest-ranked PDFs by goal-term match in metadata (' + s.droppedPdfs +
         ' more omitted — narrow the years to see them).';
@@ -276,6 +283,8 @@
       SNAPSHOT: ctx.snapshot || '',
       CATALOG_URL: ctx.catalogUrl || '',
       CANDIDATES: candidatesMarkdown(ctx.match.candidates),
+      CANDIDATES_SUMMARY: ctx.match.candidates.length + ' notifications in ' +
+        ctx.match.stats.pdfsInPrompt + ' PDFs — rows in candidates.jsonl, links in candidates.tsv.',
       UNREACHABLE: unreachableMarkdown(ctx.match.unreachable)
     };
     var modeKey = target === 'chat' ? 'chat' : (target === 'harness' ? 'harness' : 'agentic');
@@ -300,7 +309,14 @@
         parts.push(sec.run_block);
       }
     }
-    parts.push(fill(sec.candidates_intro, values));
+    /* Large shell-target scopes reference the sidecar files instead of
+       inlining hundreds of table rows (prompt size is the dominant token
+       cost; chat keeps inline links because it has no files). */
+    if (target !== 'chat' && ctx.match.stats && ctx.match.stats.pdfsInPrompt > 50 && sec.candidates_file) {
+      parts.push(fill(sec.candidates_file, values));
+    } else {
+      parts.push(fill(sec.candidates_intro, values));
+    }
     if (ctx.match.unreachable.length) parts.push(fill(sec.unreachable_intro, values));
     parts.push(fill(sec.fallback, values), sec.rules,
       (sec.language && sec.language[ctx.language === 'ta' ? 'ta' : 'en']) || '');

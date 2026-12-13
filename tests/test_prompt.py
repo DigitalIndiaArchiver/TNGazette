@@ -58,6 +58,14 @@ const promptTa = P.buildPrompt(template, Object.assign({}, ctx, {language:'ta'})
 const promptHarness = P.buildPrompt(template, Object.assign({}, ctx, {target:'harness', slug:'dindigul-bypass'}));
 const chatMatch = P.matchRows([highwayRow, genericRow, deadRow, quarryRow], goal, {mode:'chat'});
 const promptChat = P.buildPrompt(template, Object.assign({}, ctx, {target:'chat', match:chatMatch}));
+let bigRows = [];
+for (let i = 0; i < 55; i++) {
+  bigRows.push(row({issue_date:'2023-06-15', subject:'Acquisition of Lands--HIGHWAYS ACT notice ' + i,
+    notification_no:'Notification No. VI(1)/9(a-' + i + ')/2023',
+    url:'https://example.invalid/big' + i + '.pdf'}));
+}
+const bigMatch = P.matchRows(bigRows, goal, {mode:'agentic'});
+const promptHarnessBig = P.buildPrompt(template, Object.assign({}, ctx, {target:'harness', match:bigMatch}));
 const out = {
   classes: P.detectClasses(goal),
   terms: P.extractTerms(goal),
@@ -67,6 +75,7 @@ const out = {
   chatPdfs: chat.stats.pdfsInPrompt, chatTruncated: chat.stats.truncated,
   kwMethod: kw.method, kwMatched: kw.stats.matched,
   promptEn: promptEn, promptTa: promptTa, promptHarness: promptHarness, promptChat: promptChat,
+  promptHarnessBig: promptHarnessBig,
   rankIncluded: rankChat.candidates.map(r => r.url),
   csv: P.candidatesToCsv(m.candidates),
   jsonl: P.candidatesToJsonl(m.candidates),
@@ -121,11 +130,12 @@ class TestPromptJS(unittest.TestCase):
         self.assertNotIn("the", self.r["terms"])
 
     def test_complete_scope_not_ranked(self):
-        # The experiment: the correct row has a generic subject. Class scope
-        # must include it by construction, and partition the dead row out.
+        # Eval finding: subjects are generic/inconsistent, so class scope is
+        # a UNION (recall beats precision) — the acquisition-only row that
+        # shares the PDF must be included too, dead rows partitioned out.
         self.assertEqual(self.r["method"], "class-scope")
-        self.assertEqual(len(self.r["promptNotifications"]), 1)
-        self.assertIn("172(a-5)", self.r["promptNotifications"][0])
+        self.assertEqual(len(self.r["promptNotifications"]), 2)
+        self.assertTrue(any("172(a-5)" in n for n in self.r["promptNotifications"]))
         self.assertEqual(self.r["unreachable"], 1)
 
     def test_chat_cap(self):
@@ -181,6 +191,12 @@ class TestPromptJS(unittest.TestCase):
         self.assertIn("https://example.invalid/late-but-relevant.pdf", self.r["rankIncluded"])
         self.assertEqual(len(self.r["rankIncluded"]), 10)
         self.assertLess(len(set(self.r["rankIncluded"])), 12)
+
+    def test_harness_large_scope_uses_files(self):
+        p = self.r["promptHarnessBig"]
+        self.assertIn("CANDIDATE NOTIFICATIONS (in files, not pasted", p)
+        self.assertIn("candidates.jsonl", p)
+        self.assertLess(len(p), 20000)
 
     def test_exports(self):
         self.assertIn("172(a-5)", self.r["csv"])

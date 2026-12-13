@@ -1,12 +1,15 @@
 # TN Gazette Archiver
 
-> A free, searchable archive of Tamil Nadu government gazettes (2008-2026), published by the Stationery and Printing Department of Tamil Nadu. 12,589 entries (12,566 distinct PDFs); 12,447 reachable (98.9%) live or via the Wayback Machine; 12,447 entries backed up on the Wayback Machine. Bilingual: English and Tamil (தமிழ்).
+> A free, searchable archive of Tamil Nadu government gazettes (2008-2026), published by the Stationery and Printing Department of Tamil Nadu. 12,589 entries (12,566 distinct PDFs); 12,513 reachable (99.4%) live or via the Wayback Machine; 12,513 entries backed up on the Wayback Machine. Bilingual: English and Tamil (தமிழ்).
 
 ## Pages
 
 - [Homepage (English)](https://DigitalIndiaArchiver.github.io/TNGazette/): what this is, why it matters, search, browse by year, downloads
 - [Homepage (Tamil / தமிழ்)](https://DigitalIndiaArchiver.github.io/TNGazette/ta/): same content in Tamil
 - [Project dashboard](https://DigitalIndiaArchiver.github.io/TNGazette/dashboard.html): coverage by year, availability, automation runs, artifact checksums
+- [Research prompt builder](https://DigitalIndiaArchiver.github.io/TNGazette/goal.html): turn any gazette question into a citable agent prompt with a complete candidate PDF list (static; catalog shards at catalog/<year>.json)
+- [About](https://DigitalIndiaArchiver.github.io/TNGazette/about.html): what this is, how the pipeline works, and explicit limits
+- [G.O. index](https://DigitalIndiaArchiver.github.io/TNGazette/go.html): Government Orders published in the gazette, searchable by number/department/year (data at go/index.json)
 - [GitHub repository](https://github.com/DigitalIndiaArchiver/TNGazette): source code, workflows, issues
 
 ## Data downloads
@@ -17,10 +20,20 @@
 - [Gazette issues CSV](https://DigitalIndiaArchiver.github.io/TNGazette/artifacts/GazatteIssues.csv)
 - [Machine-readable stats (JSON)](https://DigitalIndiaArchiver.github.io/TNGazette/data.json)
 - [Search index JSON](https://DigitalIndiaArchiver.github.io/TNGazette/search-index.json)
+- [Per-issuer embedding vectors (JSON)](https://DigitalIndiaArchiver.github.io/TNGazette/issuers.json) — one 256-dim centroid per department/part, with entry counts; document embeddings in embeddings.bin (+ embeddings-meta.json)
+- [Catalog manifest (JSON)](https://DigitalIndiaArchiver.github.io/TNGazette/catalog/manifest.json)
+- [Catalog shards (JSON, per year)](https://DigitalIndiaArchiver.github.io/TNGazette/catalog/<year>.json)
+- [Full catalog (JSONL, gzip)](https://DigitalIndiaArchiver.github.io/TNGazette/artifacts/catalog.jsonl.gz)
+- [G.O. index (JSON)](https://DigitalIndiaArchiver.github.io/TNGazette/go/index.json) and [manifest](https://DigitalIndiaArchiver.github.io/TNGazette/go/manifest.json)
+- [Prompt template (JSON)](https://DigitalIndiaArchiver.github.io/TNGazette/prompts/template.json)
 
 ## Search API (client-side)
 
 The homepage search accepts deep links: `https://DigitalIndiaArchiver.github.io/TNGazette/?q=land+acquisition` and `https://DigitalIndiaArchiver.github.io/TNGazette/?q=name+change&year=2025`. The index at search-index.json contains one record per entry with issue number, date, title/subject, department/part and the live (or Wayback) document URL.
+
+## Goal prompts & catalog (agent-native)
+
+The builder at https://DigitalIndiaArchiver.github.io/TNGazette/goal.html accepts a free-text goal (English prompts; answers may be requested in Tamil) and generates a visible research prompt plus a complete candidate list. It uses the separate catalog index — per-year shards catalog/<year>.json with manifest catalog/manifest.json, and the full corpus artifacts/catalog.jsonl.gz (one row per notification: uid, issue_date, subject, notification_no, url, wayback_url, status). Catalog rows are links + metadata only; agents must open the PDFs to read villages, survey numbers and details. search-index.json is unchanged by this feature. Deep links: https://DigitalIndiaArchiver.github.io/TNGazette/goal.html?g=land+acquisition+highway&from=2023&to=2023&lang=ta
 
 ## Citation
 

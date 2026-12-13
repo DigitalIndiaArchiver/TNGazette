@@ -67,6 +67,9 @@
     { id: 'acts', label: 'Acts & Ordinances',
       goal: function (g) { return /\bacts?\b|\border?dinance/i.test(g) || /சட்டம்/.test(g); },
       row: function (h) { return /\bacts?\b|ordinance/.test(h); } },
+    { id: 'government-order', label: 'government orders',
+      goal: function (g) { return /\bG\.?O\.?\b/i.test(g) || /government order/i.test(g); },
+      row: function (h) { return /g\.o\./.test(h); } },
     { id: 'rules', label: 'statutory rules & regulations',
       goal: function (g) { return /\brules?\b|regulation/i.test(g); },
       row: function (h) { return /rule|regulation/.test(h); } }
@@ -139,8 +142,25 @@
       });
       method = 'class-scope';
     } else {
-      var groups = queryGroups(goal);
-      var scored = (rows || []).map(function (r) {
+      /* Keyword fallback, df-filtered: tokens present in >25% of rows
+         (tamil/nadu/gazette/2023/...) carry no signal and explode the scope
+         (eval: 869 PDFs for the custodial-compensation goal). Drop them,
+         keeping at least the rarest group. */
+      var allGroups = queryGroups(goal);
+      var rowsArr = rows || [];
+      var dfOf = function (g) {
+        return rowsArr.filter(function (r) {
+          var h = rowHaystack(r);
+          return g.some(function (w) { return h.indexOf(w) !== -1; });
+        }).length;
+      };
+      var groups = allGroups.filter(function (g) { return dfOf(g) <= Math.max(1, rowsArr.length * 0.25); });
+      if (!groups.length && allGroups.length) {
+        var best = allGroups[0], bestDf = Infinity;
+        allGroups.forEach(function (g) { var d = dfOf(g); if (d < bestDf) { bestDf = d; best = g; } });
+        groups = [best];
+      }
+      var scored = rowsArr.map(function (r) {
         var h = rowHaystack(r);
         var hits = groups.filter(function (g) {
           return g.some(function (w) { return h.indexOf(w) !== -1; });

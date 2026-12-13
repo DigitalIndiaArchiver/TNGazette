@@ -1,6 +1,6 @@
 # TN Gazette Archiver
 
-> A free, searchable archive of Tamil Nadu government gazettes (2008-2026), published by the Stationery and Printing Department of Tamil Nadu. 12,589 entries (12,566 distinct PDFs); 12,447 reachable (98.9%) live or via the Wayback Machine; 12,447 entries backed up on the Wayback Machine. Bilingual: English and Tamil (தமிழ்).
+> A free, searchable archive of Tamil Nadu government gazettes (2008-2026), published by the Stationery and Printing Department of Tamil Nadu. 12,589 entries (12,566 distinct PDFs); 12,513 reachable (99.4%) live or via the Wayback Machine; 12,513 entries backed up on the Wayback Machine. Bilingual: English and Tamil (தமிழ்).
 
 ## Pages
 
@@ -9,6 +9,7 @@
 - [Project dashboard](https://DigitalIndiaArchiver.github.io/TNGazette/dashboard.html): coverage by year, availability, automation runs, artifact checksums
 - [Research prompt builder](https://DigitalIndiaArchiver.github.io/TNGazette/goal.html): turn any gazette question into a citable agent prompt with a complete candidate PDF list (static; catalog shards at catalog/<year>.json)
 - [About](https://DigitalIndiaArchiver.github.io/TNGazette/about.html): what this is, how the pipeline works, and explicit limits
+- [G.O. index](https://DigitalIndiaArchiver.github.io/TNGazette/go.html): Government Orders published in the gazette, searchable by number/department/year (data at go/index.json)
 - [GitHub repository](https://github.com/DigitalIndiaArchiver/TNGazette): source code, workflows, issues
 
 ## Data downloads
@@ -23,6 +24,7 @@
 - [Catalog manifest (JSON)](https://DigitalIndiaArchiver.github.io/TNGazette/catalog/manifest.json)
 - [Catalog shards (JSON, per year)](https://DigitalIndiaArchiver.github.io/TNGazette/catalog/<year>.json)
 - [Full catalog (JSONL, gzip)](https://DigitalIndiaArchiver.github.io/TNGazette/artifacts/catalog.jsonl.gz)
+- [G.O. index (JSON)](https://DigitalIndiaArchiver.github.io/TNGazette/go/index.json) and [manifest](https://DigitalIndiaArchiver.github.io/TNGazette/go/manifest.json)
 - [Prompt template (JSON)](https://DigitalIndiaArchiver.github.io/TNGazette/prompts/template.json)
 
 ## Search API (client-side)

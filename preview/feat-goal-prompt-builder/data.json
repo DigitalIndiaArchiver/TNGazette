@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-13T06:00:18.481803+00:00",
+  "generated_at": "2026-12-13T07:55:31.283322+00:00",
   "repo": "DigitalIndiaArchiver/TNGazette",
   "branch": "37/merge",
   "stats": {
@@ -9,8 +9,8 @@
       "dead404": 0,
       "unchecked": 6037,
       "other": 0,
-      "wayback": 5978,
-      "reachable": 5978,
+      "wayback": 6006,
+      "reachable": 6006,
       "distinct_urls": 6032,
       "last_checked": null
     },
@@ -20,8 +20,8 @@
       "dead404": 0,
       "unchecked": 6552,
       "other": 0,
-      "wayback": 6469,
-      "reachable": 6469,
+      "wayback": 6507,
+      "reachable": 6507,
       "distinct_urls": 6534,
       "last_checked": null
     },
@@ -184,8 +184,8 @@
         "dead404": 0,
         "unchecked": 111,
         "other": 0,
-        "wayback": 53,
-        "reachable": 53
+        "wayback": 81,
+        "reachable": 81
       }
     ],
     "gazettes_by_year": [
@@ -346,8 +346,8 @@
         "dead404": 0,
         "unchecked": 132,
         "other": 0,
-        "wayback": 90,
-        "reachable": 90
+        "wayback": 128,
+        "reachable": 128
       }
     ],
     "years": [
@@ -424,8 +424,32 @@
       {
         "date": "2026-12-13",
         "author": "Srikanth L",
-        "subject": "Merge 982445c69e2a7c8e129494dfec32e51ff49e22bc into f68ee08052cd4164b137ade122595282128377cd",
-        "sha": "3bd97df6"
+        "subject": "Merge 4c3247970446d9af0d9d7f6203b65dc68bd6d823 into f68ee08052cd4164b137ade122595282128377cd",
+        "sha": "b6608e90"
+      },
+      {
+        "date": "2026-12-13",
+        "author": "TNGazette Bot",
+        "subject": "test(e2e): skip catalog-scope check when dataset lacks fixture PDFs",
+        "sha": "4c324797"
+      },
+      {
+        "date": "2026-12-13",
+        "author": "TNGazette Bot",
+        "subject": "data: backfill wayback_url from CDX (upstream CSVs, surgical)",
+        "sha": "9edb2657"
+      },
+      {
+        "date": "2026-12-13",
+        "author": "TNGazette Bot",
+        "subject": "feat(go): G.O. index from gazette notifications + search page",
+        "sha": "19dce7a9"
+      },
+      {
+        "date": "2026-12-13",
+        "author": "TNGazette Bot",
+        "subject": "eval+fix(goal): df-filtered keyword scope, CDX + secondary-source lanes",
+        "sha": "9ec27531"
       },
       {
         "date": "2026-12-13",
@@ -468,36 +492,12 @@
         "author": "TNGazette Bot",
         "subject": "style(goal): redesign with frontend-design skill",
         "sha": "c4694ced"
-      },
-      {
-        "date": "2026-12-13",
-        "author": "TNGazette Bot",
-        "subject": "feat: goal prompt builder, agent catalog index, and about page",
-        "sha": "8bc80e98"
-      },
-      {
-        "date": "2026-12-13",
-        "author": "TNGazette Bot",
-        "subject": "build: lazy embeddings import (site builds even without numpy)",
-        "sha": "f68ee080"
-      },
-      {
-        "date": "2026-12-13",
-        "author": "TNGazette Bot",
-        "subject": "embeddings: semantic search mode + issuer similarity (document & department vectors)",
-        "sha": "81d8a896"
-      },
-      {
-        "date": "2026-12-12",
-        "author": "TNGazette Bot",
-        "subject": "site: merge org docs pages into the Pages build (overview/data/archives/about/daily)",
-        "sha": "c5109229"
       }
     ],
     "contributors": {
       "srikanthlogic": 194,
       "Srikanth L": 54,
-      "TNGazette Bot": 35,
+      "TNGazette Bot": 39,
       "github-actions[bot]": 14,
       "Sisyphus": 12,
       "Srikanth": 4,
@@ -511,8 +511,41 @@
       "conclusion": null,
       "event": "pull_request",
       "branch": "feat/goal-prompt-builder",
-      "created_at": "2026-12-13T05:59:42Z",
+      "created_at": "2026-12-13T07:54:52Z",
       "duration_min": 0.1,
+      "html_url": "https://github.com/DigitalIndiaArchiver/TNGazette/actions/runs/49084259765",
+      "run_number": 8
+    },
+    {
+      "name": "Deploy branch preview",
+      "status": "completed",
+      "conclusion": "cancelled",
+      "event": "push",
+      "branch": "feat/goal-prompt-builder",
+      "created_at": "2026-12-13T07:54:50Z",
+      "duration_min": 0.1,
+      "html_url": "https://github.com/DigitalIndiaArchiver/TNGazette/actions/runs/49084256198",
+      "run_number": 7
+    },
+    {
+      "name": "pages build and deployment",
+      "status": "completed",
+      "conclusion": "success",
+      "event": "dynamic",
+      "branch": "gh-pages",
+      "created_at": "2026-12-13T06:00:26Z",
+      "duration_min": 0.5,
+      "html_url": "https://github.com/DigitalIndiaArchiver/TNGazette/actions/runs/49074424589",
+      "run_number": 161
+    },
+    {
+      "name": "Deploy branch preview",
+      "status": "completed",
+      "conclusion": "success",
+      "event": "pull_request",
+      "branch": "feat/goal-prompt-builder",
+      "created_at": "2026-12-13T05:59:42Z",
+      "duration_min": 0.8,
       "html_url": "https://github.com/DigitalIndiaArchiver/TNGazette/actions/runs/49074354239",
       "run_number": 6
     },
@@ -801,66 +834,33 @@
       "duration_min": 1.9,
       "html_url": "https://github.com/DigitalIndiaArchiver/TNGazette/actions/runs/47615369701",
       "run_number": 115
-    },
-    {
-      "name": "Weekly Extract",
-      "status": "completed",
-      "conclusion": "failure",
-      "event": "schedule",
-      "branch": "main",
-      "created_at": "2026-11-29T05:44:31Z",
-      "duration_min": 1.8,
-      "html_url": "https://github.com/DigitalIndiaArchiver/TNGazette/actions/runs/46230440691",
-      "run_number": 114
-    },
-    {
-      "name": "Weekly Extract",
-      "status": "completed",
-      "conclusion": "failure",
-      "event": "schedule",
-      "branch": "main",
-      "created_at": "2026-11-22T05:13:32Z",
-      "duration_min": 1.8,
-      "html_url": "https://github.com/DigitalIndiaArchiver/TNGazette/actions/runs/44988466837",
-      "run_number": 113
-    },
-    {
-      "name": "Weekly Extract",
-      "status": "completed",
-      "conclusion": "failure",
-      "event": "schedule",
-      "branch": "main",
-      "created_at": "2026-11-15T04:55:38Z",
-      "duration_min": 1.8,
-      "html_url": "https://github.com/DigitalIndiaArchiver/TNGazette/actions/runs/43678849729",
-      "run_number": 112
     }
   ],
   "artifacts": [
     {
       "file": "tngazette.db",
-      "size_bytes": 10190848,
+      "size_bytes": 10203136,
       "size": "9.7 MB",
-      "sha256": "29fc4d9a49af9d4ccbc31ee0ac69f5c1fcbc733ebc2b1a89582f75431a9cbf72",
+      "sha256": "210afbcdbaa408c64ef434cbe4725e4608e8f53b8660967ceff9231146dc2c8a",
       "modified_in_git": null,
       "url": "artifacts/tngazette.db",
       "kind": "SQLite DB"
     },
     {
       "file": "ExtraOrdinaryGazattes.csv",
-      "size_bytes": 2959526,
+      "size_bytes": 2963706,
       "size": "2.8 MB",
-      "sha256": "421b017ca92fdca7f53e30fd4238f98b6fc2a449fd16c49b724b1a33c8ced062",
-      "modified_in_git": "2023-04-23",
+      "sha256": "76adcb6977075f510d363d3a2c9c7b31595971e94bf6e6b371a16b321d1d9584",
+      "modified_in_git": "2026-12-13",
       "url": "artifacts/ExtraOrdinaryGazattes.csv",
       "kind": "CSV export"
     },
     {
       "file": "Gazattes.csv",
-      "size_bytes": 3301388,
-      "size": "3.1 MB",
-      "sha256": "34031daea76a19cb67e48f3ff1f3bd20e91e8832ab167f7284ac4c2860f01d22",
-      "modified_in_git": "2023-04-23",
+      "size_bytes": 3306386,
+      "size": "3.2 MB",
+      "sha256": "77c19a2dcae654038a9096dc19e05f097f5ed2ac12a00ee3ff827e55393d7ce2",
+      "modified_in_git": "2026-12-13",
       "url": "artifacts/Gazattes.csv",
       "kind": "CSV export"
     },
@@ -902,12 +902,21 @@
     },
     {
       "file": "catalog.jsonl.gz",
-      "size_bytes": 1107960,
+      "size_bytes": 1108966,
       "size": "1.1 MB",
-      "sha256": "a5af3bcd437ae490493fb7f5063db1bf679e881b4364cd31f710ea36be8268ae",
+      "sha256": "96b6cf515fec4d6a692b75091895acce92fd86713e6b0e790b2d3a7c8dc07603",
       "modified_in_git": null,
       "url": "artifacts/catalog.jsonl.gz",
       "kind": "JSONL (gzip) catalog"
+    },
+    {
+      "file": "go/index.json",
+      "size_bytes": 2,
+      "size": "2 B",
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "modified_in_git": null,
+      "url": "go/index.json",
+      "kind": "G.O. index (JSON)"
     }
   ],
   "source_site": {
@@ -955,15 +964,15 @@
   ],
   "catalog": {
     "schema_version": 1,
-    "generated_at": "2026-12-13T06:00:18.112378+00:00",
-    "db_sha256": "29fc4d9a49af9d4ccbc31ee0ac69f5c1fcbc733ebc2b1a89582f75431a9cbf72",
+    "generated_at": "2026-12-13T07:55:30.881499+00:00",
+    "db_sha256": "210afbcdbaa408c64ef434cbe4725e4608e8f53b8660967ceff9231146dc2c8a",
     "totals": {
       "entries": 12589,
       "extraordinary": 6037,
       "gazettes": 6552,
       "distinct_pdfs": 12566,
-      "reachable": 12447,
-      "unreachable": 142
+      "reachable": 12513,
+      "unreachable": 76
     },
     "years": {
       "2008": {
@@ -1135,20 +1144,37 @@
         "entries": 243,
         "extraordinary": 111,
         "gazettes": 132,
-        "reachable": 143,
-        "unreachable": 100,
+        "reachable": 209,
+        "unreachable": 34,
         "distinct_pdfs": 243,
         "file": "catalog/2023.json",
-        "bytes": 173911,
-        "sha256": "07128c3c086bb15315ab77d6328cbb29242070ea82297ca8cbe4fb8beb3e87d3"
+        "bytes": 182437,
+        "sha256": "ecad33f09ea7e4b87a643cb043bcd7049f366c1a2c29c17663e986fb8857bc6c"
       }
     },
     "catalog_jsonl_gz": {
       "file": "artifacts/catalog.jsonl.gz",
-      "bytes": 1107960,
-      "sha256": "a5af3bcd437ae490493fb7f5063db1bf679e881b4364cd31f710ea36be8268ae",
-      "uncompressed_bytes": 9541272
+      "bytes": 1108966,
+      "sha256": "96b6cf515fec4d6a692b75091895acce92fd86713e6b0e790b2d3a7c8dc07603",
+      "uncompressed_bytes": 9549798
     },
     "notes": "One row per notification/entry; never dedupe by URL. Gazette subject is a content excerpt. reachable = live (HTTP 200) or Wayback-backed. No PDF text is included \u2014 links + metadata only."
+  },
+  "go_index": {
+    "schema_version": 1,
+    "generated_at": "2026-12-13T07:55:31.271179+00:00",
+    "db_sha256": "210afbcdbaa408c64ef434cbe4725e4608e8f53b8660967ceff9231146dc2c8a",
+    "totals": {
+      "go_entries": 0,
+      "references": 0,
+      "rows_scanned": 0,
+      "rows_parsed": 0,
+      "parse_rate": 0
+    },
+    "years": {},
+    "file": "go/index.json",
+    "bytes": 2,
+    "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "notes": "G.O.s published in the gazette, parsed from notification references. Not a complete tn.gov.in G.O. archive. Always verify in the linked PDF."
   }
 }

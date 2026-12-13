@@ -33,7 +33,6 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-import embeddings as _emb
 from gazette_db import DB_PATH, DATA_DIR  # noqa: E402  (stdlib-only module)
 
 ARTIFACT_FILES = [
@@ -781,6 +780,7 @@ def main(argv=None):
     template = (ROOT / "site" / "template.html").read_text(encoding="utf-8")
     _emb_info = {}
     try:
+        import embeddings as _emb
         _emb_info = _emb.build_from_db(DB_PATH, out)
         print(f"embeddings: {_emb_info.get('documents')} docs, {_emb_info.get('issuers')} issuers")
     except Exception as e:

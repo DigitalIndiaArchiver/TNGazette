@@ -11,6 +11,7 @@ Usage:
   python archive_new_links.py --delay 2                    # seconds between saves
 """
 import argparse
+import csv
 import signal
 import sys
 import time
@@ -20,6 +21,9 @@ from pathlib import Path
 import pandas as pd
 import waybackpy
 from waybackpy.exceptions import NoCDXRecordFound
+
+sys.path.insert(0, str(Path(__file__).parent))
+from tn_lib import read_rows, write_rows  # noqa: E402
 
 USER_AGENT = "TNGazette Archiver (github.com/DigitalIndiaArchiver/TNGazette)"
 DATA_DIR = Path(__file__).parent / "data"
@@ -77,11 +81,21 @@ def _archive_one(url: str, max_tries: int = 5, timeout: int = 30) -> tuple:
         return None, None
 
 
+def _header(path: Path) -> list[str]:
+    with path.open(encoding="utf-8", errors="replace") as fh:
+        return [c.strip() for c in next(csv.reader([fh.readline()]))]
+
+
 def process_csv(csv_path: Path, dry_run: bool = False, delay: float = 1.0) -> dict:
     """Process a single CSV: find unarchived URLs and archive them.
     Returns a summary dict.
     """
-    df = pd.read_csv(csv_path)
+    # Read through tn_lib: Subject cells exceed pandas/csv's 128 KB default
+    # field limit, and pandas' dtype guessing turns Issue into a float on some
+    # rows. Writing must go through merge_by_key/write_rows so a re-read never
+    # drops or reformats rows the scrapers own.
+    columns = _header(csv_path)
+    df = pd.DataFrame(read_rows(csv_path, columns), columns=columns)
 
     # Determine which column holds URLs
     url_col = next((c for c in df.columns if c in URL_COLUMNS), None)
@@ -145,8 +159,13 @@ def process_csv(csv_path: Path, dry_run: bool = False, delay: float = 1.0) -> di
         if delay > 0:
             time.sleep(delay)
 
-    # Write updated CSV back
-    df.to_csv(csv_path, index=False)
+    # On-disk rows win in the merge, so carry the archival columns over by URL
+    # rather than trusting the frame's index alignment.
+    from tn_lib import merge_by_key
+    archived = {(str(r[url_col]).strip()): r for r in df.to_dict("records")}
+    merged = merge_by_key(list(archived.values()),
+                          read_rows(csv_path, columns), url_col)
+    write_rows(csv_path, columns, merged)
     return {
         "file": csv_path.name,
         "status": "done",

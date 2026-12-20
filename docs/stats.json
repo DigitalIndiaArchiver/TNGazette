@@ -1,13 +1,13 @@
 {
-  "generated_at": "2026-11-20",
+  "generated_at": "2026-12-20",
   "totals": {
-    "gazette_parts": 7125,
-    "gazette_issues": 820,
-    "extraordinary": 7339,
-    "part_years": 17,
-    "markdown_docs": 14052
+    "gazette_parts": 8086,
+    "gazette_issues": 936,
+    "extraordinary": 8132,
+    "part_years": 19,
+    "markdown_docs": 14060
   },
-  "latest_issue": 46,
+  "latest_issue": 999,
   "ordinary_years": [
     {
       "year": 2008,
@@ -106,10 +106,22 @@
       "last_date": "2023-10-18"
     },
     {
+      "year": 2024,
+      "parts": 418,
+      "first_date": "2024-01-03",
+      "last_date": "2024-12-25"
+    },
+    {
+      "year": 2025,
+      "parts": 456,
+      "first_date": "2025-01-01",
+      "last_date": "2025-12-31"
+    },
+    {
       "year": 2026,
-      "parts": 325,
+      "parts": 412,
       "first_date": "2026-01-07",
-      "last_date": "2026-11-18"
+      "last_date": "2026-12-16"
     }
   ],
   "issue_years": [
@@ -178,8 +190,16 @@
       "issues": 42
     },
     {
+      "year": 2024,
+      "issues": 50
+    },
+    {
+      "year": 2025,
+      "issues": 52
+    },
+    {
       "year": 2026,
-      "issues": 48
+      "issues": 62
     }
   ],
   "extraordinary_years": [
@@ -191,85 +211,85 @@
     },
     {
       "year": 2009,
-      "rows": 368,
+      "rows": 362,
       "first_date": "2009-01-02",
       "last_date": "2009-12-31"
     },
     {
       "year": 2010,
-      "rows": 397,
+      "rows": 391,
       "first_date": "2010-01-01",
       "last_date": "2010-12-31"
     },
     {
       "year": 2011,
-      "rows": 480,
+      "rows": 471,
       "first_date": "2011-01-01",
       "last_date": "2011-12-31"
     },
     {
       "year": 2012,
-      "rows": 359,
+      "rows": 357,
       "first_date": "2012-01-02",
       "last_date": "2012-12-28"
     },
     {
       "year": 2013,
-      "rows": 393,
+      "rows": 387,
       "first_date": "2013-01-01",
       "last_date": "2013-12-31"
     },
     {
       "year": 2014,
-      "rows": 263,
+      "rows": 261,
       "first_date": "2014-01-03",
       "last_date": "2014-12-19"
     },
     {
       "year": 2015,
-      "rows": 267,
+      "rows": 263,
       "first_date": "2015-01-02",
       "last_date": "2015-12-31"
     },
     {
       "year": 2016,
-      "rows": 302,
+      "rows": 296,
       "first_date": "2016-01-01",
       "last_date": "2016-12-31"
     },
     {
       "year": 2017,
-      "rows": 440,
+      "rows": 422,
       "first_date": "2017-01-02",
       "last_date": "2017-12-29"
     },
     {
       "year": 2018,
-      "rows": 443,
+      "rows": 429,
       "first_date": "2018-01-01",
       "last_date": "2018-12-31"
     },
     {
       "year": 2019,
-      "rows": 490,
+      "rows": 484,
       "first_date": "2019-01-03",
       "last_date": "2019-12-31"
     },
     {
       "year": 2020,
-      "rows": 564,
+      "rows": 557,
       "first_date": "2020-01-02",
       "last_date": "2020-12-31"
     },
     {
       "year": 2021,
-      "rows": 648,
+      "rows": 629,
       "first_date": "2021-01-04",
       "last_date": "2021-12-31"
     },
     {
       "year": 2022,
-      "rows": 594,
+      "rows": 583,
       "first_date": "2022-01-01",
       "last_date": "2022-12-31"
     },
@@ -286,10 +306,16 @@
       "last_date": "2024-12-31"
     },
     {
+      "year": 2025,
+      "rows": 877,
+      "first_date": "2025-01-03",
+      "last_date": "2025-12-31"
+    },
+    {
       "year": 2026,
-      "rows": 495,
+      "rows": 527,
       "first_date": "2026-01-02",
-      "last_date": "2026-11-17"
+      "last_date": "2026-12-18"
     }
   ],
   "years": [
@@ -310,7 +336,7 @@
       "year": 2009,
       "parts": 500,
       "issues": 51,
-      "extraordinary": 368,
+      "extraordinary": 362,
       "ordinary_md": 493,
       "extra_md": 361,
       "files": {
@@ -323,7 +349,7 @@
       "year": 2010,
       "parts": 462,
       "issues": 51,
-      "extraordinary": 397,
+      "extraordinary": 391,
       "ordinary_md": 457,
       "extra_md": 389,
       "files": {
@@ -336,7 +362,7 @@
       "year": 2011,
       "parts": 419,
       "issues": 49,
-      "extraordinary": 480,
+      "extraordinary": 471,
       "ordinary_md": 415,
       "extra_md": 464,
       "files": {
@@ -349,7 +375,7 @@
       "year": 2012,
       "parts": 436,
       "issues": 50,
-      "extraordinary": 359,
+      "extraordinary": 357,
       "ordinary_md": 429,
       "extra_md": 353,
       "files": {
@@ -362,7 +388,7 @@
       "year": 2013,
       "parts": 428,
       "issues": 50,
-      "extraordinary": 393,
+      "extraordinary": 387,
       "ordinary_md": 422,
       "extra_md": 381,
       "files": {
@@ -375,7 +401,7 @@
       "year": 2014,
       "parts": 426,
       "issues": 50,
-      "extraordinary": 263,
+      "extraordinary": 261,
       "ordinary_md": 423,
       "extra_md": 250,
       "files": {
@@ -388,7 +414,7 @@
       "year": 2015,
       "parts": 440,
       "issues": 52,
-      "extraordinary": 267,
+      "extraordinary": 263,
       "ordinary_md": 436,
       "extra_md": 138,
       "files": {
@@ -401,7 +427,7 @@
       "year": 2016,
       "parts": 436,
       "issues": 51,
-      "extraordinary": 302,
+      "extraordinary": 296,
       "ordinary_md": 429,
       "extra_md": 283,
       "files": {
@@ -414,7 +440,7 @@
       "year": 2017,
       "parts": 508,
       "issues": 52,
-      "extraordinary": 440,
+      "extraordinary": 422,
       "ordinary_md": 502,
       "extra_md": 415,
       "files": {
@@ -427,7 +453,7 @@
       "year": 2018,
       "parts": 509,
       "issues": 52,
-      "extraordinary": 443,
+      "extraordinary": 429,
       "ordinary_md": 506,
       "extra_md": 419,
       "files": {
@@ -440,7 +466,7 @@
       "year": 2019,
       "parts": 452,
       "issues": 52,
-      "extraordinary": 490,
+      "extraordinary": 484,
       "ordinary_md": 451,
       "extra_md": 472,
       "files": {
@@ -453,7 +479,7 @@
       "year": 2020,
       "parts": 380,
       "issues": 53,
-      "extraordinary": 564,
+      "extraordinary": 557,
       "ordinary_md": 380,
       "extra_md": 545,
       "files": {
@@ -466,7 +492,7 @@
       "year": 2021,
       "parts": 424,
       "issues": 52,
-      "extraordinary": 648,
+      "extraordinary": 629,
       "ordinary_md": 424,
       "extra_md": 628,
       "files": {
@@ -479,7 +505,7 @@
       "year": 2022,
       "parts": 458,
       "issues": 52,
-      "extraordinary": 594,
+      "extraordinary": 583,
       "ordinary_md": 457,
       "extra_md": 580,
       "files": {
@@ -503,37 +529,37 @@
     },
     {
       "year": 2024,
-      "parts": 0,
-      "issues": 0,
+      "parts": 418,
+      "issues": 50,
       "extraordinary": 439,
       "ordinary_md": 0,
       "extra_md": 430,
       "files": {
-        "parts": null,
-        "issues": null,
+        "parts": "Gazattes.csv",
+        "issues": "GazatteIssues.csv",
         "extraordinary": "ExtraOrdinaryGazattes_2024.csv"
       }
     },
     {
       "year": 2025,
-      "parts": 0,
-      "issues": 0,
-      "extraordinary": 0,
+      "parts": 456,
+      "issues": 52,
+      "extraordinary": 877,
       "ordinary_md": 0,
       "extra_md": 870,
       "files": {
-        "parts": null,
-        "issues": null,
-        "extraordinary": null
+        "parts": "Gazattes.csv",
+        "issues": "GazatteIssues.csv",
+        "extraordinary": "ExtraOrdinaryGazattes.csv"
       }
     },
     {
       "year": 2026,
-      "parts": 325,
-      "issues": 48,
-      "extraordinary": 495,
+      "parts": 412,
+      "issues": 62,
+      "extraordinary": 527,
       "ordinary_md": 0,
-      "extra_md": 489,
+      "extra_md": 497,
       "files": {
         "parts": "Gazattes_2026.csv",
         "issues": "GazatteIssues_2026.csv",
@@ -543,8 +569,8 @@
   ],
   "markdown": {
     "ordinary": 6475,
-    "extraordinary": 7577,
-    "total": 14052,
+    "extraordinary": 7585,
+    "total": 14060,
     "first_year": 2008,
     "last_year": 2026,
     "ordinary_years": [
@@ -688,7 +714,7 @@
       },
       {
         "year": 2026,
-        "docs": 489
+        "docs": 497
       }
     ]
   }

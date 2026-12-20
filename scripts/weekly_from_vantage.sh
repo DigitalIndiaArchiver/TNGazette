@@ -18,6 +18,9 @@
 set -uo pipefail
 
 cd "$(dirname "$0")/.." || exit 1
+# Same interpreter rule as daily_update.sh (project venv; see AGENTS.md).
+PY="${PYTHON:-$PWD/.venv/bin/python}"
+[ -x "$PY" ] || PY="$(command -v python3)"
 PROXY="${PROXY:-}"
 PUSH="${PUSH:-0}"
 SITE="https://www.stationeryprinting.tn.gov.in/gazette.php?id=MjAyNg=="
@@ -46,23 +49,23 @@ if [ "$code" != "200" ]; then
 fi
 
 echo "== extraordinary (current years) =="
-python3 scrape_gazettes.py || exit 1
+"$PY" scrape_gazettes.py || exit 1
 
 echo "== ordinary (latest weekly issues) =="
-python3 scrape_ordinary.py "${SCRAPE_ARGS[@]}" || exit 1
+"$PY" scrape_ordinary.py "${SCRAPE_ARGS[@]}" || exit 1
 
 echo "== dataset guard =="
-python3 scripts/assert_datasets.py || exit 1
+"$PY" scripts/assert_datasets.py || exit 1
 
 echo "== markdown extraction (new PDFs only) =="
-python3 scripts/extract_pdfs.py --gazette ordinary --years "$(date -u +%Y)" 2>/dev/null || \
+"$PY" scripts/extract_pdfs.py --gazette ordinary --years "$(date -u +%Y)" 2>/dev/null || \
   echo "   (extraction skipped - see #17 for wiring it into the weekly run)"
 
 echo "== tests =="
-python3 -m pytest tests/ -q || exit 1
+"$PY" -m pytest tests/ -q || exit 1
 
 echo "== site stats =="
-python3 scripts/build_site_stats.py || exit 1
+"$PY" scripts/build_site_stats.py || exit 1
 
 echo "== result =="
 if git diff --quiet && git diff --cached --quiet; then

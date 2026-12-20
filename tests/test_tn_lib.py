@@ -245,3 +245,45 @@ class TestReadRows:
 
     def test_missing_file_returns_empty(self, tmp_path):
         assert read_rows(tmp_path / "nope.csv", ["A"]) == []
+
+
+class TestUnspillExtraordinary:
+    """The 2024 file was graded from the top (2026-11-23 crawler).
+
+    A later row begins with its issue number, date and part label and ends
+    with its G.O. text; a graded cell holds this row's cell text, a line
+    break, later cells, then every later row in full (as on the live page:
+    "…31st December 2024.42831-12-2024Part VI - Section 1…").
+    """
+
+    @staticmethod
+    def _row(i):
+        n = 100 - i
+        return {"Issue No": str(n), "Issue Date": "31-12-2024",
+                "Extraordinary Part & Section": "Part II - Section 1",
+                "PDF Link": f"https://x/{n}.pdf",
+                "Extraordinary Type": "Notifications or Orders.",
+                "Subject": f"SUBJECT {n} about a notification.Finance Department",
+                "Department": "Finance Department",
+                "G.O No": f"Notification No. II(2)/X/{n}/2024.--G.O. Ms. No. {n}, Dept."}
+
+    @staticmethod
+    def _later(row):
+        return (f"{row['Issue No']}{row['Issue Date']}Part II - Section 1\n"
+                f"{row['Extraordinary Type']}\n{row['Subject']}\n"
+                f"{row['Department']}\n{row['G.O No']}")
+
+    def test_a_graded_subject_splits_at_the_next_row(self):
+        from tn_lib import _strip_cascade
+        rows = [self._row(i) for i in range(4)]
+        graded = rows[0]["Subject"] + "\n" + "\n".join(
+            self._later(r) for r in rows[1:])
+        got, rest = _strip_cascade(graded, self._later(rows[1]), rows[0]["G.O No"])
+        assert got == rows[0]["Subject"] + "\n"
+        # The rest still carries the later rows (the one after the next).
+        assert self._later(rows[2]) in rest
+
+    def test_clean_rows_are_left_alone(self):
+        from tn_lib import unspill_extraordinary
+        clean = [self._row(i) for i in range(4)]
+        assert unspill_extraordinary(clean) == clean

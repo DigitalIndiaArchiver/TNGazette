@@ -47,29 +47,29 @@ jobs:
           fi
 
       - name: Unit tests
-        run: python -m pytest tests/ -q
+        run: python3 -m pytest tests/ -q
 
       - name: Scrape extraordinary gazettes
         if: steps.preflight.outputs.reachable == 'true'
         timeout-minutes: 5
-        run: python scrape_gazettes.py
+        run: python3 scrape_gazettes.py
 
       - name: Scrape ordinary gazettes (latest issues)
         if: steps.preflight.outputs.reachable == 'true'
         timeout-minutes: 20
-        run: python scrape_ordinary.py
+        run: python3 scrape_ordinary.py
 
       - name: Dataset guard (all three families held or grew)
         if: steps.preflight.outputs.reachable == 'true'
-        run: python scripts/assert_datasets.py
+        run: python3 scripts/assert_datasets.py
 
       - name: Rebuild site stats
-        run: python scripts/build_site_stats.py
+        run: python3 scripts/build_site_stats.py
 
       - name: Archive unarchived PDF links to Wayback Machine
         timeout-minutes: 5
         continue-on-error: true
-        run: python archive_new_links.py --delay 2
+        run: python3 archive_new_links.py --delay 2
 
       - name: Commit and push changes
         run: |

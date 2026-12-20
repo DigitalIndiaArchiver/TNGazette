@@ -22,7 +22,7 @@ from pathlib import Path
 import requests
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from tn_lib import read_rows, GAZATTES_COLUMNS, EXTRAORDINARY_COLUMNS  # noqa: E402
+from tn_lib import read_rows, GAZATTES_COLUMNS, EXTRAORDINARY_COLUMNS, today_ist  # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from build_weekly import MARKDOWN, parse_extra_date, parse_ord_date, slugify, week_key  # noqa: E402
@@ -135,7 +135,7 @@ def prompt_for(blocks, wk):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--year", type=int, default=date.today().year)
+    ap.add_argument("--year", type=int, default=today_ist().year)
     ap.add_argument("--week", type=int, default=None,
                     help="ISO week number (default: latest week with items)")
     args = ap.parse_args()
@@ -153,7 +153,7 @@ def main():
         return False
 
     if args.week is None:
-        cur = date.today()
+        cur = today_ist()
         for back in range(4):
             cand = week_key(cur - timedelta(days=7 * back))
             if has_items(args.year, cand):

@@ -18,6 +18,10 @@ set -u
 REPO="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$REPO"
 TAG="[dtn]"
+# Same interpreter rule as daily_update.sh: the pipeline apps live in the
+# project venv, and this box's system interpreters have a broken re/datetime.
+PY="${PYTHON:-$PWD/.venv/bin/python}"
+[ -x "$PY" ] || PY="$(command -v python3)"
 OCITWO="${OCITWO:-/home/workspace/Skills/ocitwo-access/scripts/ocitwo.sh}"
 CACHE="scripts/.dtn_cache"
 LOG_DIR="$CACHE"
@@ -48,13 +52,13 @@ fi
 cp "$CACHE/sources.json" "$LOG_DIR/sources-$today.json" 2>/dev/null || true
 
 # ---- stage 2: merge + pages ------------------------------------------------
-OUT="$(python3 scripts/build_daily.py 2>&1)"; rc=$?
+OUT="$("$PY" scripts/build_daily.py 2>&1)"; rc=$?
 echo "$TAG $OUT"
 [ $rc -eq 0 ] || exit $rc
 
 # ---- stage 3: commit + push ------------------------------------------------
-if [ "${PUSH:-0}" = "1" ] && ! git diff --quiet -- data/dailytn docs/daily state/dailytn-state.json 2>/dev/null ||
-   [ -n "$(git status --porcelain -- data/dailytn docs/daily state/dailytn-state.json 2>/dev/null)" ]; then
+changed="$(git status --porcelain -- data/dailytn docs/daily state/dailytn-state.json 2>/dev/null)"
+if [ -n "$changed" ]; then
   git add data/dailytn docs/daily state/dailytn-state.json 2>/dev/null
   if ! git diff --cached --quiet 2>/dev/null; then
     if git commit -q -m "Daily TN ($today): ${OUT#DTN_BUILD: }" && git push -q origin main 2>/dev/null; then
@@ -69,10 +73,10 @@ fi
 digest_slot=0
 case "$(ist_now '+%H')" in 11|17) digest_slot=1 ;; esac
 if [ "${1:-}" = "--digest-now" ] || [ "${DTN_FORCE_DIGEST:-0}" = "1" ] || [ $digest_slot -eq 1 ]; then
-  total="$(python3 -c "import json;d=json.load(open('data/dailytn/digest-latest.json'));print(sum(d['counts'].values()))")"
+  total="$("$PY" -c "import json;d=json.load(open('data/dailytn/digest-latest.json'));print(sum(d['counts'].values()))")"
   if [ "$total" -gt 0 ]; then
     set -a; [ -f /etc/zo/tngazette.env ] && . /etc/zo/tngazette.env; set +a
-    alert_out="$(python3 scripts/dailytn_alert.py 2>&1)"; alert_rc=$?
+    alert_out="$("$PY" scripts/dailytn_alert.py 2>&1)"; alert_rc=$?
     printf '%s\n' "$alert_out" | sed 's/^/  | /'
     if [ "$alert_rc" -eq 0 ]; then
       echo "$TAG digest posted ($total items)"

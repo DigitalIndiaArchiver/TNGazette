@@ -19,7 +19,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from tn_lib import read_rows, GAZATTES_COLUMNS, EXTRAORDINARY_COLUMNS
+from tn_lib import read_rows, GAZATTES_COLUMNS, EXTRAORDINARY_COLUMNS, today_ist
 
 PROJECT = Path(__file__).resolve().parent.parent
 DOCS = PROJECT / "docs"
@@ -339,7 +339,7 @@ def week_title(wk):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--year", type=int, default=date.today().year)
+    ap.add_argument("--year", type=int, default=today_ist().year)
     args = ap.parse_args()
     year = args.year
 
@@ -367,7 +367,7 @@ def main():
         return
 
     WEEKLY.mkdir(parents=True, exist_ok=True)
-    current_wk = week_key(date.today())
+    current_wk = week_key(today_ist())
 
     for wk, data in sorted(weeks.items()):
         start, end = week_range(min(data["dates"]))

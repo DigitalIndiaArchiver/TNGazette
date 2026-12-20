@@ -23,7 +23,7 @@ import json
 import re
 import subprocess
 import sys
-from datetime import date
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 csv.field_size_limit(min(sys.maxsize, 2**31 - 1))
@@ -42,6 +42,12 @@ LEGACY_ISSUES = "GazatteIssues.csv"
 LEGACY_EXTRA = "ExtraOrdinaryGazattes.csv"
 
 DATE_RE = re.compile(r"(\d{2})-(\d{2})-(\d{4})")
+IST = timezone(timedelta(hours=5, minutes=30))
+
+
+def today_ist() -> date:
+    """The gazette year is IST-annual: 00:00-05:29 UTC is already a new day in Chennai."""
+    return datetime.now(IST).date()
 
 
 def tracked(rel: str) -> bool:
@@ -245,7 +251,7 @@ def main() -> None:
     }
 
     latest_issue = ""
-    latest_file = DATA / f"{ISSUE_PREFIX}{date.today().year}.csv"
+    latest_file = DATA / f"{ISSUE_PREFIX}{today_ist().year}.csv"
     if latest_file.exists():
         nums = []
         with latest_file.open(newline="", encoding="utf-8-sig") as f:
@@ -258,7 +264,7 @@ def main() -> None:
             latest_issue = max(nums)
 
     stats = {
-        "generated_at": date.today().isoformat(),
+        "generated_at": today_ist().isoformat(),
         "totals": {
             "gazette_parts": sum(y["parts"] for y in years),
             "gazette_issues": sum(y["issues"] for y in years),

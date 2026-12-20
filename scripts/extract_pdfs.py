@@ -34,20 +34,30 @@ utils_logger.setLevel(logging.WARNING)  # less noise from utils
 RATE_LIMITER = RateLimiter(delay=0.3)
 
 
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from tn_lib import (EXTRAORDINARY_COLUMNS, GAZATTES_COLUMNS, read_rows,  # noqa: E402
+                    read_parquet_rows)
+
+
+def _frame(rows):
+    """Dicts read through tn_lib; pandas never sees a CSV (no dtype guessing)."""
+    return pd.DataFrame(rows)
+
+
 # ── Data loaders ───────────────────────────────────────────────────────────
 
 def load_extraordinary_source(year):
     if year >= 2024:
         parquet_path = Path(f"/tmp/parquet_data/ExtraOrdinaryGazattes_{year}.parquet")
-        if parquet_path.exists():
-            df = pd.read_parquet(parquet_path)
-            df["year"] = year
-            return df, "parquet (direct URL)"
         csv_path = DATA_DIR / f"ExtraOrdinaryGazattes_{year}.csv"
         if csv_path.exists():
-            df = pd.read_csv(csv_path)
+            df = _frame(read_rows(csv_path, EXTRAORDINARY_COLUMNS))
             df["year"] = year
             return df, "CSV (direct URL)"
+        if parquet_path.exists():
+            df = _frame(read_parquet_rows(parquet_path))
+            df["year"] = year
+            return df, "parquet (direct URL)"
         logger.warning("No source for extraordinary %s", year)
         return None, None
     csv_path = DATA_DIR / "ExtraOrdinaryGazattes.csv"
@@ -63,7 +73,7 @@ def load_extraordinary_source(year):
 def load_ordinary_source(year):
     year_csv = DATA_DIR / f"Gazattes_{year}.csv"
     if year_csv.exists():
-        df = pd.read_csv(year_csv, dtype={"Issue": str})
+        df = _frame(read_rows(year_csv, GAZATTES_COLUMNS))
         df["year"] = year
         return df, "CSV (year file)"
     csv_path = DATA_DIR / "Gazattes.csv"

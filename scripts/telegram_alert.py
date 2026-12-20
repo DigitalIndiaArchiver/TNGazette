@@ -34,7 +34,7 @@ from pathlib import Path
 import requests
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from tn_lib import read_rows, GAZATTES_COLUMNS, EXTRAORDINARY_COLUMNS  # noqa: E402
+from tn_lib import read_rows, GAZATTES_COLUMNS, EXTRAORDINARY_COLUMNS, today_ist  # noqa: E402
 
 PROJECT = Path(__file__).resolve().parent.parent
 STATE_PATH = PROJECT / "data" / ".telegram_sent.json"
@@ -279,7 +279,7 @@ def main():
     args = ap.parse_args()
 
     token = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
-    today = date.today()
+    today = today_ist()
 
     try:
         fresh_init, sent, seen_all, ordinary, extraordinary = collect_items(

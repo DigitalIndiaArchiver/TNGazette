@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import csv
 import io
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -25,6 +26,13 @@ csv.field_size_limit(min(sys.maxsize, 2 ** 31 - 1))
 REPO = Path(__file__).resolve().parent.parent
 DATA = REPO / "data"
 CURRENT_YEAR = "2026"
+
+# Rows left in graded form on purpose: their own text carries a date that
+# looks like the 2026-11-23 grading's row protocol ("...dated 22-02-2024.",
+# or a receiver's stamp that repeats the line's date), so no cut can be
+# proven and the row keeps the text it was found with (see tn_lib
+# ``unspill_extraordinary``). Counted, not ignored: any new residue fails.
+KNOWN_RESIDUE = {"ExtraOrdinaryGazattes_2024.csv": 1}
 
 FAMILIES = {
     "ordinary gazettes": ("Gazattes_", "Gazattes.csv"),
@@ -38,6 +46,17 @@ KEY_COLUMN = {
     "weekly issues": "URL",
     "extraordinary gazettes": "PDF Link",
 }
+
+# The 2026-11-23 cascade wrote every later row into one cell. In an
+# extraordinary row ANY part label in the Subject is that damage; in an
+# ordinary row only a label after other text is (the Part cell legitimately
+# starts with one).
+# The label as the page renders it ("Part II - Section 1"); in the damaged
+# rows it follows the previous row's Subject text ("...2026Part II - ...").
+PART_LABEL = re.compile(r"Part [IVX]+ - Section \d+")
+BLED_LABEL = re.compile(r"[^\s]Part [IVX]+ - Section \d+")
+SPILLED = {"extraordinary gazettes": ("Subject", PART_LABEL),
+           "ordinary gazettes": ("Content", BLED_LABEL)}
 
 
 def _rows(text: str) -> list[list[str]]:
@@ -71,6 +90,25 @@ def count_rows(path: Path) -> tuple[int, int]:
 
 def _rows_data(rows: list[list[str]]) -> list[list[str]]:
     return rows
+
+
+def bled(label: str, path: Path) -> int:
+    """Rows whose field carries the next row's content (0 for other families)."""
+    if label not in SPILLED:
+        return 0
+    field, pattern = SPILLED[label]
+    if not path.exists():
+        return 0
+    rows = _rows(path.read_text(encoding="utf-8-sig", errors="replace"))
+    if not rows or field not in rows[0]:
+        return 0
+    index = rows[0].index(field)
+    return sum(1 for r in rows[1:] if len(r) > index and pattern.search(r[index]))
+
+
+def damaged_rows(label: str, path: Path) -> int:
+    """Bled rows beyond the residue documented for this file."""
+    return max(0, bled(label, path) - KNOWN_RESIDUE.get(path.name, 0))
 
 
 def _key_index(header: list[str], name: str) -> int:
@@ -119,6 +157,11 @@ def head_counts(rel: str) -> tuple[int, int] | None:
 def main() -> int:
     failures: list[str] = []
     for label, (prefix, legacy) in FAMILIES.items():
+        # Legacy pre-2024 files are rewritten only by a full re-scrape of the
+        # old site; they are cascade-checked but never row-counted as current.
+        legacy_files = [p for p in sorted(DATA.glob("*.csv"))
+                        if p.name == legacy or re.search(r"_(20(0[89]|1\d|2[0-3]))\.csv$", p.name)
+                        and p.name.startswith(prefix)]
         files = [p for p in sorted(DATA.glob(f"{prefix}*.csv")) if p.name != legacy]
         legacy_path = DATA / legacy
         if legacy_path.exists():
@@ -151,6 +194,11 @@ def main() -> int:
             failures.append(f"{label}: {current.name} missing")
         elif count_rows(current)[0] == 0:
             failures.append(f"{label}: {current.name} is empty")
+        damaged = [(p.name, damaged_rows(label, p))
+                   for p in dict.fromkeys(files + legacy_files) if damaged_rows(label, p)]
+        if damaged:
+            failures.append(f"{label}: cascade damage " + ", ".join(
+                f"{name} has {n} bled rows" for name, n in damaged))
 
     if failures:
         print("\nDataset guard failed:", file=sys.stderr)

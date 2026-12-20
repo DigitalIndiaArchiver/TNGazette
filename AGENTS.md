@@ -299,3 +299,106 @@ day pages) — zeroing now only inside the seed path; day pages fall back to
 pending items. `daily_update.sh` step 10.5 pipe no longer swallows alert
 failures (`TG_RC` reported). Lesson: verify automation deactivations and
 re-read scripts after sed surgery on wiring blocks.
+
+## 2026-11-30 incident: %PDF in URL column, cascade in the data, dead scheduler
+
+An OS upgrade on this box earlier in the month moved the login-shell `python3`
+from 3.12 (which holds the pipeline's apps) to a Linuxbrew 3.14 with none of
+them. The scheduler kept ticking, every driver run died at step 1, and the
+data froze at 2026-11-20 while the service log showed only pytest failures.
+
+1. **%PDF in the `URL` column.** Twelve hex9path rows got a raw PDF written
+   into `URL` (`Part` or `Content` = `%PDF-1.4`). Same cause class as
+   2026-11-23: a check that reads the CSV positionally broke, a browser
+   dump was saved by swapping into the canonical file instead of refusing.
+   Working tree repaired (the 12 rows live at HEAD and were changed only by
+   local work, so no provenance is lost); the source stays open in Narasimha
+   as a child case of the stationeryprinting authorization review.
+2. **bs4 cascade never reached the data.** The 2026-11-23 raw-markup
+   parser fixed the *parser*, but the data kept the bs4 reading (2026-11-19,
+   commit `088dafeb` exonerated on inspection: its tree was clean for all of
+   2026 rows — `git show HEAD:` is the check for provenance, not the local
+   file). `Subject` cells were up to 247 KB and swallowed every later row;
+   279/393 ordinary `Content` cells carried the next part; 2024/2025
+   extraordinary years had the same cascade (362 and 876 rows).
+3. **Legacy pandas round-trip corruption.** `ExtraOrdinaryGazattes_2024.csv`
+   was, at HEAD, a *single quoted CSV field* (pandas round-trip artefact),
+   and `ExtraOrdinaryGazattes_2025.csv` was a BOM-prefixed pandas dump with
+   no Wayback columns. Both rebuilt from the live 2024/2025 pages (439/877
+   rows) and re-checked.
+
+Fixes (all in this tree):
+
+- `tn_lib.py`: raw-markup repair of unclosed-cell cascades
+  (`canonical_extraordinary`, `canonical_ordinary_parts`, `repairable`,
+  `repair_row_spill`, `split_cell_blocks`), `parse_*_page` returning what the
+  page shows (distinct PDFs) for the completeness check, `today_ist`, and
+  `read_rows` now only strips NUL/CR (whitespace-preserving read; header
+  comparison is the only stripped compare). `parse_table_rows` cells carry
+  `html` for the repair.
+- Both scrapers and `scripts/vantage_latest.py` parse via the repaired
+  functions and refuse to write a page they cannot fully parse. The vantage
+  fetcher got the same treatment: a fetch failure is exit 2, a parse
+  shortfall exit 3. `vantage_latest.py --selftest` now also covers the spill
+  case.
+- `scripts/assert_datasets.py` fails on cascade damage (ordinary: a `Part …`
+  label after other text; extraordinary: any label in `Subject`), including
+  legacy years. Tests: `test_parsers.py` pins the repair and the no-bleed
+  dataset contract, plus a "published documents are real PDFs" guard.
+- Interpreter pinning: `daily_update.sh`, `dailytn_update.sh`,
+  `scheduler.sh` use `PYTHON` (default `/usr/local/bin/python3.12`), and the
+  GH Actions workflow uses `python3`.
+- IST everywhere the calendar matters (`today_ist`): year files, listing
+  year, weekly page, gist, alerts, stats. The host clock is UTC.
+- `archive_new_links.py` reads/writes through `tn_lib` (no pandas dtype
+  guessing, no lossy rewrite).
+
+Re-run/repair tooling: `scripts/repair_2026.py --work <delta dir> [--write]`
+re-derives 2026 rows from the live pages from raw markup, carries Wayback
+columns, and is resumable. Data state after the repair: ordinary 2026 = 386
+documents (was 325 — 61 documents the cascade/bs4 reread had lost), 58
+issues; extraordinary 2026 = 502 (incl. 7 new since 20 Nov), 2024 = 439,
+2025 = 877.
+
+Still open:
+- `ExtraOrdinaryGazattes_2025.csv` is ~186 MB locally (max Subject 992
+  chars now, so it can be recomputed smaller) but still gitignored by size;
+  splitting it is a publishing decision, not a parser one.
+- Ordinary 2024/2025 remain unavailable (site window; Wayback archaeology is
+  issue #16).
+- The weekly page's headings changed from "This week in the Gazette" to
+  "Gazette updates" as a side effect of the 2026-11-30 rewrite; check
+  whether that was intentional.
+
+## 2026-11-30 (later): 2024 extraordinary re-graded, interpreter repair
+
+The 2024 extraordinary file committed at HEAD was a top-graded crawl: each
+cell held its own text, then every later row in full (Issue No 429 first,
+`Subject` cells up to 215 KB). A repair (`tn_lib.unspill_extraordinary`,
+plus `cascade_problems` as its guard) walks the file from the last row, so
+resolves one row at a time. The live file was rebuilt from the graded text:
+439 rows, max Subject 1,945 chars, Department present in every row it had,
+every recovered Subject is verbatim inside its graded cell (a partition,
+not an invention), parquet regenerated. The graded original is kept at
+`/home/.z/workspaces/con_25HJM0L68ARZX2HG/backup/`.
+
+One row (issue 63, 31 KB) stays graded on purpose: its own text carries a
+date that looks like a grading prefix ("...dated 22-02-2024."), so no cut
+can be proven. `scripts/assert_datasets.py` allows exactly that one row
+(`KNOWN_RESIDUE`) and fails on any new residue.
+
+Interpreter: this host's system Pythons can answer module-level
+`re.search(r'(20[0-9])', '20x')` with a match (a digit class read as any
+string of that length), and `datetime.datetime.strptime` can be missing;
+both differ between processes, with stock files (hashes match the
+release). `re_guard.py` probes this at import of `tn_lib` and routes
+`re.Pattern.search/match/fullmatch` through a start-anchored matcher when
+it is wrong; it is a no-op on healthy machines. All scripts now use the
+project venv (`.venv`, requirements.txt, Python 3.10.16), pinned in
+`daily_update.sh`, `dailytn_update.sh`, `scheduler.sh`,
+`weekly_from_vantage.sh`; override with `PYTHON=`.
+
+Known remainder (not blocking): `unspill_extraordinary` still cuts a
+handful of clean G.O. cells in 2025/2026 (issue 249/191/115/10 in 2026,
+651/645/402/208/116/20 in 2025, 8 in 2024) on a dry re-run; the guard
+passes, but treat the full-file re-run as not yet safe before writing.

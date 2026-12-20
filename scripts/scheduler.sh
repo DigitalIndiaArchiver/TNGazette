@@ -20,6 +20,11 @@ STATE="scripts/.last_check"
 LOCK="scripts/.driver.lock"   # single-instance guard around driver runs
 CHANNEL_ID="1551896270862417920"   # LogicPlay #ungalsoththu
 TAG="[tgz-sched]"
+# The driver needs the installed pipeline apps; this box's bare python3 is a
+# Linuxbrew 3.14 without them and its system 3.12 has a broken re/datetime
+# (every tick died at step 1 on 2026-11-30). Use the project venv.
+PY="${PYTHON:-$PWD/.venv/bin/python}"
+[ -x "$PY" ] || PY="$(command -v python3)"
 
 # Bot tokens + GH_TOKEN for git push live in the root-only env file
 # (0600); service env does not inherit Zo session secrets.
@@ -33,7 +38,7 @@ ist_now() { TZ="$IST" date "$@"; }
 notify_discord() {
   [ -n "${DISCORD_BOT_TOKEN:-}" ] || { echo "$TAG no DISCORD_BOT_TOKEN, skip notify"; return 0; }
   local payload
-  payload="$(python3 -c 'import json,sys; print(json.dumps({"content": sys.argv[1]}))' "$1")"
+  payload="$("$PY" -c 'import json,sys; print(json.dumps({"content": sys.argv[1]}))' "$1")"
   curl -s -o /dev/null --max-time 20 -X POST \
     "https://discord.com/api/v10/channels/$CHANNEL_ID/messages" \
     -H "Authorization: Bot $DISCORD_BOT_TOKEN" \

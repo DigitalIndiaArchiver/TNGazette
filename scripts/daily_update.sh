@@ -15,6 +15,14 @@
 set -uo pipefail
 
 cd "$(dirname "$0")/.." || exit 1
+# Pipeline applications (pandas, requests, pytest, ...) are installed only in
+# the project venv. On 2026-11-30 the scheduler's bare "python3" was Linuxbrew
+# 3.14 with no site-packages, and every system interpreter on this box has a
+# broken re/datetime (module-level re.search finds nothing in most processes;
+# see AGENTS.md). Pin the venv; fall back only if it is missing.
+PY="${PYTHON:-$PWD/.venv/bin/python}"
+[ -x "$PY" ] || PY="$(command -v python3)"
+py() { "$PY" "$@"; }
 YEAR="$(date -u +%Y)"
 STAMP="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 WORK="$(mktemp -d /tmp/tngazette-daily.XXXXXX)"
@@ -27,7 +35,7 @@ trap cleanup EXIT INT TERM
 fail() { echo "DAILY_RESULT: failure reason=$1"; exit "${2:-1}"; }
 
 echo "== 1. state: known URLs from canonical CSVs =="
-python3 - "$WORK/state.json" "$YEAR" <<'PYEOF'
+py - "$WORK/state.json" "$YEAR" <<'PYEOF'
 import json, sys
 from pathlib import Path
 sys.path.insert(0, ".")
@@ -67,7 +75,7 @@ esac
 
 $OCITWO get "tn-latest/out/delta.json" "$WORK/delta.json" || fail "ocitwo-get-delta" 2
 
-NEW="$(python3 -c "
+NEW="$(py -c "
 import json
 d = json.load(open('$WORK/delta.json'))
 print(len(d.get('new_parts', [])), len(d.get('new_issues', [])), len(d.get('new_extraordinary', [])), len(d.get('downloads', [])))
@@ -86,7 +94,7 @@ $OCITWO exec "rm -f ~/tn-latest/out/delta.json ~/tn-latest/out/pdfs.tgz && rm -r
 
 if [ "$N_PARTS" != "0" ] || [ "$N_EXTRA" != "0" ]; then
   echo "== 5. merge delta into canonical CSVs =="
-  python3 - "$WORK/delta.json" "$YEAR" <<'PYEOF'
+  py - "$WORK/delta.json" "$YEAR" <<'PYEOF'
 import csv, json, shutil, sys
 from pathlib import Path
 import pandas as pd
@@ -140,13 +148,13 @@ fi
 
 if [ "$N_PARTS" != "0" ] || [ "$N_EXTRA" != "0" ]; then
   echo "== 5b. LLM citizen gist for the week =="
-  timeout 300 python3 scripts/generate_gist.py 2>&1 | tail -1     || echo "  (gist generation failed - non-fatal, page omits it)"
+  timeout 300 "$PY" scripts/generate_gist.py 2>&1 | tail -1     || echo "  (gist generation failed - non-fatal, page omits it)"
 fi
 
 if [ "$N_PDFS" != "0" ]; then
   echo "== 6. cache new PDFs for distilling =="
   mkdir -p scripts/.pdf_cache
-  python3 - "$WORK/delta.json" "$WORK/pdfs.tgz" "$WORK/pdfs-extract" <<'PYEOF'
+  py - "$WORK/delta.json" "$WORK/pdfs.tgz" "$WORK/pdfs-extract" <<'PYEOF'
 import json, shutil, sys, tarfile
 from pathlib import Path
 import hashlib
@@ -181,27 +189,27 @@ PYEOF
 fi
 
 echo "== 7. distill new PDFs to markdown =="
-timeout 600 python3 scripts/extract_pdfs.py --gazette ordinary --years "$YEAR" --only-cache 2>&1 | tail -2 \
+timeout 600 "$PY" scripts/extract_pdfs.py --gazette ordinary --years "$YEAR" --only-cache 2>&1 | tail -2 \
   || echo "  (ordinary distill incomplete - non-fatal, backlog drains over runs)"
-timeout 600 python3 scripts/extract_pdfs.py --gazette extraordinary --years "$YEAR" --only-cache 2>&1 | tail -2 \
+timeout 600 "$PY" scripts/extract_pdfs.py --gazette extraordinary --years "$YEAR" --only-cache 2>&1 | tail -2 \
   || echo "  (extraordinary distill incomplete - non-fatal, backlog drains over runs)"
 
 echo "== 8. dataset guard + tests =="
-python3 scripts/assert_datasets.py || fail "assert-datasets"
-python3 -m pytest tests/ -q || fail "tests"
+py scripts/assert_datasets.py || fail "assert-datasets"
+py -m pytest tests/ -q || fail "tests"
 
 echo "== 9. Wayback archival of new links =="
-timeout 480 python3 archive_new_links.py --delay 2 \
+timeout 480 "$PY" archive_new_links.py --delay 2 \
   --file "data/Gazattes_$YEAR.csv" --file "data/GazatteIssues_$YEAR.csv" \
   --file "data/ExtraOrdinaryGazattes_$YEAR.csv" 2>&1 | tail -3 \
   || echo "  (wayback step failed - non-fatal, retried next run)"
 
 echo "== 10. stats + weekly pages =="
-python3 scripts/build_site_stats.py || fail "site-stats"
-python3 scripts/build_weekly.py || fail "weekly-pages"
+py scripts/build_site_stats.py || fail "site-stats"
+py scripts/build_weekly.py || fail "weekly-pages"
 
 echo "== 10.5 Telegram channel alert =="
-TG_OUT="$(timeout 120 python3 scripts/telegram_alert.py 2>&1)"; TG_RC=$?
+TG_OUT="$(timeout 120 "$PY" scripts/telegram_alert.py 2>&1)"; TG_RC=$?
 echo "$TG_OUT" | tail -3
 [ "$TG_RC" -ne 0 ] && echo "  (telegram alert failed rc=$TG_RC - non-fatal; unsent items retry next run)"
 

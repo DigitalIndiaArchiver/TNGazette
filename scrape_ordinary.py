@@ -17,11 +17,10 @@ import time
 from datetime import datetime
 from pathlib import Path
 
-import pandas as pd
-from bs4 import BeautifulSoup
-
 from tn_lib import (BASE_URL, GAZATTES_COLUMNS, ISSUES_COLUMNS, b64_year,
-                    listing_url, norm_href, split_issue_text)
+                    listing_url, merge_by_key, norm_href, parse_issue_listing,
+                    parse_ordinary_page, read_rows, split_issue_text,
+                    to_parquet, today_ist, write_rows)
 
 DATA_DIR = "data"
 
@@ -32,74 +31,14 @@ def fetch(session, url, timeout=30):
     return resp.content
 
 
-def parse_issue_listing(html):
-    soup = BeautifulSoup(html, "html.parser")
-    table = soup.find("table")
-    if not table:
-        return []
-    issues = []
-    seen = set()
-    for row in table.find_all("tr")[1:]:
-        cells = row.find_all("td")
-        if len(cells) < 2:
-            continue
-        link = cells[0].find("a")
-        if not link:
-            continue  # nested particulars rows carry no issue link
-        issue_no, date_str = split_issue_text(link.get_text(strip=True))
-        detail_url = norm_href(link.get("href", ""))
-        if not issue_no or not date_str or not detail_url or detail_url in seen:
-            continue
-        try:
-            issue_date = datetime.strptime(date_str, "%d-%m-%Y")
-        except ValueError:
-            continue
-        seen.add(detail_url)
-        issues.append({
-            "Issue No": issue_no,
-            "Issue No and Date": link.get_text(strip=True),
-            "Date": issue_date,
-            "URL": detail_url,
-        })
-    return issues
-
-
-def parse_issue_details(html):
-    soup = BeautifulSoup(html, "html.parser")
-    table = soup.find("table")
-    if not table:
-        return []
-    rows = []
-    for row in table.find_all("tr")[1:]:
-        cells = row.find_all("td")
-        if len(cells) < 2:
-            continue
-        link = cells[0].find("a")
-        if not link:
-            continue
-        part = cells[0].get_text(strip=True)
-        content = cells[1].get_text(strip=True)
-        rows.append((part, content, norm_href(link.get("href", ""))))
-    return rows
-
-
 def read_existing(path):
-    if not path.exists():
-        cols = GAZATTES_COLUMNS if "Gazattes_" in path.name else ISSUES_COLUMNS
-        return pd.DataFrame(columns=cols)
-    return pd.read_csv(path, dtype={"Issue": str, "Issue No": str})
-
-
-def merge_year_frames(existing, fresh, key_cols):
-    if existing.empty:
-        return fresh
-    combined = pd.concat([existing, fresh], ignore_index=True)
-    return combined.drop_duplicates(subset=key_cols, keep="first")
+    cols = GAZATTES_COLUMNS if "Gazattes_" in path.name else ISSUES_COLUMNS
+    return read_rows(path, cols)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--year", type=int, default=datetime.today().year,
+    parser.add_argument("--year", type=int, default=today_ist().year,
                         help="Year id to request from the listing page")
     parser.add_argument("--delay", type=float, default=0.7,
                         help="Seconds between requests (be polite)")
@@ -118,18 +57,21 @@ def main():
 
     url = listing_url(args.year)
     print(f"Fetching ordinary gazette issue listing for {args.year}...")
-    issues = parse_issue_listing(fetch(session, url))
+    listing_html = fetch(session, url).decode("utf-8", errors="replace")
+    issues = parse_issue_listing(listing_html)
     print(f"  {len(issues)} issues listed")
     if not issues:
         print("No issues parsed from listing — site layout changed or blocked.")
         sys.exit(1)
 
-    issues_df = pd.DataFrame(issues, columns=ISSUES_COLUMNS)
-    issues_df["Date"] = pd.to_datetime(issues_df["Date"])
-
     rows = []
     for i, issue in enumerate(issues, 1):
-        detail = parse_issue_details(fetch(session, issue["URL"]))
+        page = fetch(session, issue["URL"]).decode("utf-8", errors="replace")
+        detail, shown = parse_ordinary_page(page)
+        if shown and len(detail) < shown:
+            print(f"  [{i}/{len(issues)}] issue {issue['Issue No']}: parsed "
+                  f"{len(detail)} of {shown} parts the page shows — refusing to write it")
+            sys.exit(3)
         for part, content, pdf_url in detail:
             rows.append([part, content, pdf_url,
                          issue["Date"].strftime("%Y-%m-%d"),
@@ -138,31 +80,27 @@ def main():
               f"({issue['Date'].date()}): {len(detail)} parts")
         time.sleep(args.delay)
 
-    gazattes_df = pd.DataFrame(rows, columns=GAZATTES_COLUMNS)
-
-    years = sorted({d.year for d in issues_df["Date"]})
+    gazattes = [dict(zip(GAZATTES_COLUMNS, r)) for r in rows]
+    years = sorted({d.year for d in (issue["Date"] for issue in issues)})
     for year in years:
-        issues_year = issues_df[issues_df["Date"].dt.year == year].copy()
-        gazattes_year = gazattes_df[pd.to_datetime(
-            gazattes_df["Date"], format="%Y-%m-%d").dt.year == year].copy()
+        issues_year = [{"Issue No": i["Issue No"], "Issue No and Date": i["Issue No and Date"],
+                        "Date": i["Date"].strftime("%Y-%m-%d"), "URL": i["URL"]}
+                       for i in issues if i["Date"].year == year]
+        gazattes_year = [g for g in gazattes if g["Date"].startswith(str(year))]
 
         issues_path = f"{DATA_DIR}/GazatteIssues_{year}.csv"
         gazattes_path = f"{DATA_DIR}/Gazattes_{year}.csv"
-        issues_merged = merge_year_frames(
-            read_existing(Path(issues_path)), issues_year, ["URL"])
-        gazattes_merged = merge_year_frames(
-            read_existing(Path(gazattes_path)), gazattes_year, ["URL"])
+        issues_merged = merge_by_key(read_existing(Path(issues_path)), issues_year, "URL")
+        gazattes_merged = merge_by_key(read_existing(Path(gazattes_path)), gazattes_year, "URL")
 
-        issues_merged.to_csv(issues_path, index=False, date_format="%Y-%m-%d")
-        gazattes_merged.to_csv(gazattes_path, index=False, date_format="%Y-%m-%d")
-        issues_merged.to_parquet(issues_path.replace(".csv", ".parquet"),
-                                 index=False, engine="pyarrow")
-        gazattes_merged.to_parquet(gazattes_path.replace(".csv", ".parquet"),
-                                   index=False, engine="pyarrow")
+        write_rows(Path(issues_path), ISSUES_COLUMNS, issues_merged)
+        write_rows(Path(gazattes_path), GAZATTES_COLUMNS, gazattes_merged)
+        to_parquet(issues_path.replace(".csv", ".parquet"), issues_merged, ISSUES_COLUMNS)
+        to_parquet(gazattes_path.replace(".csv", ".parquet"), gazattes_merged, GAZATTES_COLUMNS)
         print(f"  {year}: {len(gazattes_merged)} parts, "
               f"{len(issues_merged)} issues -> {gazattes_path}")
 
-    total_fetched = len(gazattes_df)
+    total_fetched = len(gazattes)
     if total_fetched == 0:
         print("Fetched issues but zero part rows parsed — site layout changed.")
         sys.exit(1)

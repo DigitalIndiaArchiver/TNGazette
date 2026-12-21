@@ -1,7 +1,7 @@
 # TN Gazette Archiver — full reference
 
 ## What this is
-An independent, free archive of Tamil Nadu government gazettes (2008-2026) from the Stationery and Printing Department (https://www.stationeryprinting.tn.gov.in/). It collects extraordinary notifications (12,165 entries) and weekly gazette sections (8,183 entries) — 26,527 entries in total mapping to 22,623 distinct PDFs (many notifications share one PDF). 26,333 entries (99.3%) are reachable live or via the Wayback Machine; 23,304 entries have a Wayback backup. Bilingual homepage: English at https://DigitalIndiaArchiver.github.io/TNGazette/ and Tamil at https://DigitalIndiaArchiver.github.io/TNGazette/ta/.
+An independent, free archive of Tamil Nadu government gazettes (2008-2026) from the Stationery and Printing Department (https://www.stationeryprinting.tn.gov.in/). It collects extraordinary notifications (12,165 entries) and weekly gazette sections (8,183 entries) — 26,542 entries in total mapping to 22,637 distinct PDFs (many notifications share one PDF). 26,359 entries (99.3%) are reachable live or via the Wayback Machine; 23,304 entries have a Wayback backup. Bilingual homepage: English at https://DigitalIndiaArchiver.github.io/TNGazette/ and Tamil at https://DigitalIndiaArchiver.github.io/TNGazette/ta/.
 
 ## Coverage by year (total entries per year)
 | Year | Entries |
@@ -24,7 +24,7 @@ An independent, free archive of Tamil Nadu government gazettes (2008-2026) from 
 | 2023 | 1405 |
 | 2024 | 926 |
 | 2025 | 1342 |
-| 2026 | 933 |
+| 2026 | 948 |
 
 ## Database schema (data/tngazette.db, SQLite)
 - extraordinary(id, issue_no, issue_date, gazette_number, category, department, subject, notification_no, uid, url, url_source, http_status, last_checked, wayback_url, wayback_date, first_seen, last_seen, notes) — uid is a content hash; many rows can share one url/PDF.
@@ -34,7 +34,7 @@ http_status: 200 = live on source, 404 = dead at source, -1 = source unreachable
 
 ## Frequently asked questions
 - What is this? A free independent archive of Tamil Nadu gazettes, 2008-2026.
-- How many documents? 26,527 entries, 22,623 distinct PDFs, 19 years.
+- How many documents? 26,542 entries, 22,637 distinct PDFs, 19 years.
 - How do I search? Homepage search box (by name, place, department, issue or keyword), year filter, or deep links like https://DigitalIndiaArchiver.github.io/TNGazette/?q=land+acquisition
 - How do I download? SQLite DB and CSVs under https://DigitalIndiaArchiver.github.io/TNGazette/artifacts/ ; see llms.txt.
 - How do I get an AI agent to research a question? Use the goal-prompt builder at https://DigitalIndiaArchiver.github.io/TNGazette/goal.html (deep link ?g=...&from=YYYY&to=YYYY&lang=ta), or fetch artifacts/catalog.jsonl.gz and filter it yourself. Prompts are in English; the answer language (including Tamil) is a prompt setting.

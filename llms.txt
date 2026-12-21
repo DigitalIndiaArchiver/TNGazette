@@ -1,6 +1,6 @@
 # TN Gazette Archiver
 
-> A free, searchable archive of Tamil Nadu government gazettes (2008-2026), published by the Stationery and Printing Department of Tamil Nadu. 26,527 entries (22,623 distinct PDFs); 26,333 reachable (99.3%) live or via the Wayback Machine; 23,304 entries backed up on the Wayback Machine. Bilingual: English and Tamil (தமிழ்).
+> A free, searchable archive of Tamil Nadu government gazettes (2008-2026), published by the Stationery and Printing Department of Tamil Nadu. 26,542 entries (22,637 distinct PDFs); 26,359 reachable (99.3%) live or via the Wayback Machine; 23,304 entries backed up on the Wayback Machine. Bilingual: English and Tamil (தமிழ்).
 
 ## Pages
 

@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-21T06:39:04.508643+00:00",
+  "generated_at": "2026-12-21T07:48:56.292725+00:00",
   "repo": "DigitalIndiaArchiver/TNGazette",
   "branch": "main",
   "stats": {
@@ -487,6 +487,12 @@
       {
         "date": "2026-12-21",
         "author": "srikanthlogic",
+        "subject": "Daily TN (2026-12-21): new=10 go=9 whatsnew=1 tnpcb_ph=0 seco=0 circulars=0 gcc_cr=0 ",
+        "sha": " pending=463|98fbb78f"
+      },
+      {
+        "date": "2026-12-21",
+        "author": "srikanthlogic",
         "subject": "Daily TN (2026-12-21): new=2 go=0 whatsnew=2 tnpcb_ph=0 seco=0 circulars=0 gcc_cr=0 ",
         "sha": " pending=454|bc84ac02"
       },
@@ -549,16 +555,10 @@
         "author": "srikanthlogic",
         "subject": "Daily TN (2026-11-19): new=4 go=4 whatsnew=0 tnpcb_ph=0 seco=0 circulars=0 gcc_cr=0 ",
         "sha": " pending=27|cf396167"
-      },
-      {
-        "date": "2026-11-19",
-        "author": "srikanthlogic",
-        "subject": "Daily TN (2026-11-19): new=0 go=0 whatsnew=0 tnpcb_ph=0 seco=0 circulars=0 gcc_cr=0 ",
-        "sha": " pending=23|be754231"
       }
     ],
     "contributors": {
-      "srikanthlogic": 303,
+      "srikanthlogic": 304,
       "Srikanth L": 54,
       "TNGazette Bot": 40,
       "github-actions[bot]": 14,
@@ -574,8 +574,41 @@
       "conclusion": null,
       "event": "push",
       "branch": "main",
+      "created_at": "2026-12-21T07:47:49Z",
+      "duration_min": 0.1,
+      "html_url": "https://github.com/DigitalIndiaArchiver/TNGazette/actions/runs/50754271133",
+      "run_number": 12
+    },
+    {
+      "name": "Datasette check",
+      "status": "completed",
+      "conclusion": "success",
+      "event": "push",
+      "branch": "main",
+      "created_at": "2026-12-21T07:47:49Z",
+      "duration_min": 0.9,
+      "html_url": "https://github.com/DigitalIndiaArchiver/TNGazette/actions/runs/50754271076",
+      "run_number": 37
+    },
+    {
+      "name": "pages build and deployment",
+      "status": "completed",
+      "conclusion": "success",
+      "event": "dynamic",
+      "branch": "gh-pages",
+      "created_at": "2026-12-21T06:39:12Z",
+      "duration_min": 0.7,
+      "html_url": "https://github.com/DigitalIndiaArchiver/TNGazette/actions/runs/50744640952",
+      "run_number": 167
+    },
+    {
+      "name": "Deploy GitHub Pages",
+      "status": "completed",
+      "conclusion": "success",
+      "event": "push",
+      "branch": "main",
       "created_at": "2026-12-21T06:37:53Z",
-      "duration_min": 0.3,
+      "duration_min": 1.4,
       "html_url": "https://github.com/DigitalIndiaArchiver/TNGazette/actions/runs/50744466182",
       "run_number": 11
     },
@@ -864,39 +897,6 @@
       "duration_min": 0.1,
       "html_url": "https://github.com/DigitalIndiaArchiver/TNGazette/actions/runs/49074350859",
       "run_number": 5
-    },
-    {
-      "name": "pages build and deployment",
-      "status": "completed",
-      "conclusion": "success",
-      "event": "dynamic",
-      "branch": "gh-pages",
-      "created_at": "2026-12-13T05:28:39Z",
-      "duration_min": 0.4,
-      "html_url": "https://github.com/DigitalIndiaArchiver/TNGazette/actions/runs/49071794977",
-      "run_number": 160
-    },
-    {
-      "name": "Deploy branch preview",
-      "status": "completed",
-      "conclusion": "success",
-      "event": "pull_request",
-      "branch": "feat/goal-prompt-builder",
-      "created_at": "2026-12-13T05:27:57Z",
-      "duration_min": 0.8,
-      "html_url": "https://github.com/DigitalIndiaArchiver/TNGazette/actions/runs/49071739265",
-      "run_number": 4
-    },
-    {
-      "name": "Deploy branch preview",
-      "status": "completed",
-      "conclusion": "cancelled",
-      "event": "push",
-      "branch": "feat/goal-prompt-builder",
-      "created_at": "2026-12-13T05:27:52Z",
-      "duration_min": 0.1,
-      "html_url": "https://github.com/DigitalIndiaArchiver/TNGazette/actions/runs/49071732082",
-      "run_number": 3
     }
   ],
   "artifacts": [
@@ -904,7 +904,7 @@
       "file": "tngazette.db",
       "size_bytes": 25350144,
       "size": "24.2 MB",
-      "sha256": "91ffb06505c9bf1328ac872308500f9f15a89a29eb05c53c4b709285cfe3e385",
+      "sha256": "9ef487ecdec1521a174b9c997c8790d1ed920cb9cef4a63b7473aeed9ad2eac3",
       "modified_in_git": "2026-12-20",
       "url": "artifacts/tngazette.db",
       "kind": "SQLite DB"
@@ -1067,8 +1067,8 @@
   ],
   "catalog": {
     "schema_version": 1,
-    "generated_at": "2026-12-21T06:39:03.502395+00:00",
-    "db_sha256": "91ffb06505c9bf1328ac872308500f9f15a89a29eb05c53c4b709285cfe3e385",
+    "generated_at": "2026-12-21T07:48:54.854549+00:00",
+    "db_sha256": "9ef487ecdec1521a174b9c997c8790d1ed920cb9cef4a63b7473aeed9ad2eac3",
     "totals": {
       "entries": 26527,
       "extraordinary": 18208,
@@ -1298,8 +1298,8 @@
   },
   "go_index": {
     "schema_version": 1,
-    "generated_at": "2026-12-21T06:39:04.312953+00:00",
-    "db_sha256": "91ffb06505c9bf1328ac872308500f9f15a89a29eb05c53c4b709285cfe3e385",
+    "generated_at": "2026-12-21T07:48:55.997758+00:00",
+    "db_sha256": "9ef487ecdec1521a174b9c997c8790d1ed920cb9cef4a63b7473aeed9ad2eac3",
     "totals": {
       "go_entries": 7037,
       "references": 7261,

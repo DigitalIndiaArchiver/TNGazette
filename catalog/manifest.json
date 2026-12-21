@@ -5,8 +5,8 @@
     "sha256": "6cd63f5f6f4f8d7c7e472d59bcfe8081bd78a14cb20ec82fdbe4f36853a12528",
     "uncompressed_bytes": 21358045
   },
-  "db_sha256": "f58b252701432dc20d8f0fef131b943bebc30a0508b11f879844371f7e0eda1f",
-  "generated_at": "2026-12-20T18:48:48.930574+00:00",
+  "db_sha256": "91ffb06505c9bf1328ac872308500f9f15a89a29eb05c53c4b709285cfe3e385",
+  "generated_at": "2026-12-21T06:39:03.502395+00:00",
   "notes": "One row per notification/entry; never dedupe by URL. Gazette subject is a content excerpt. reachable = live (HTTP 200) or Wayback-backed. No PDF text is included — links + metadata only.",
   "schema_version": 1,
   "totals": {

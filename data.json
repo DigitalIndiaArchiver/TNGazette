@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-21T15:38:19.025814+00:00",
+  "generated_at": "2026-12-22T05:36:48.112211+00:00",
   "repo": "DigitalIndiaArchiver/TNGazette",
   "branch": "main",
   "stats": {
@@ -572,10 +572,32 @@
       "name": "Deploy GitHub Pages",
       "status": "in_progress",
       "conclusion": null,
+      "event": "schedule",
+      "branch": "main",
+      "created_at": "2026-12-22T05:35:30Z",
+      "duration_min": 0.3,
+      "html_url": "https://github.com/DigitalIndiaArchiver/TNGazette/actions/runs/50982338236",
+      "run_number": 18
+    },
+    {
+      "name": "pages build and deployment",
+      "status": "completed",
+      "conclusion": "success",
+      "event": "dynamic",
+      "branch": "gh-pages",
+      "created_at": "2026-12-21T15:38:30Z",
+      "duration_min": 0.8,
+      "html_url": "https://github.com/DigitalIndiaArchiver/TNGazette/actions/runs/50836253467",
+      "run_number": 173
+    },
+    {
+      "name": "Deploy GitHub Pages",
+      "status": "completed",
+      "conclusion": "success",
       "event": "workflow_run",
       "branch": "main",
       "created_at": "2026-12-21T15:37:18Z",
-      "duration_min": 0.1,
+      "duration_min": 1.2,
       "html_url": "https://github.com/DigitalIndiaArchiver/TNGazette/actions/runs/50836016844",
       "run_number": 17
     },
@@ -875,28 +897,6 @@
       "duration_min": 1.6,
       "html_url": "https://github.com/DigitalIndiaArchiver/TNGazette/actions/runs/50568757619",
       "run_number": 9
-    },
-    {
-      "name": "Weekly Extract",
-      "status": "completed",
-      "conclusion": "failure",
-      "event": "push",
-      "branch": "main",
-      "created_at": "2026-12-20T02:08:34Z",
-      "duration_min": 1.8,
-      "html_url": "https://github.com/DigitalIndiaArchiver/TNGazette/actions/runs/50568684054",
-      "run_number": 122
-    },
-    {
-      "name": "Deploy GitHub Pages",
-      "status": "completed",
-      "conclusion": "success",
-      "event": "push",
-      "branch": "main",
-      "created_at": "2026-12-20T02:08:34Z",
-      "duration_min": 1.3,
-      "html_url": "https://github.com/DigitalIndiaArchiver/TNGazette/actions/runs/50568684017",
-      "run_number": 8
     }
   ],
   "artifacts": [
@@ -1067,7 +1067,7 @@
   ],
   "catalog": {
     "schema_version": 1,
-    "generated_at": "2026-12-21T15:38:18.049760+00:00",
+    "generated_at": "2026-12-22T05:36:47.089579+00:00",
     "db_sha256": "b4f02e05a9a3767ca44ae8571578e33a48a17e0c01aebfee8d2f9efdcb313075",
     "totals": {
       "entries": 26542,
@@ -1298,7 +1298,7 @@
   },
   "go_index": {
     "schema_version": 1,
-    "generated_at": "2026-12-21T15:38:18.837177+00:00",
+    "generated_at": "2026-12-22T05:36:47.914803+00:00",
     "db_sha256": "b4f02e05a9a3767ca44ae8571578e33a48a17e0c01aebfee8d2f9efdcb313075",
     "totals": {
       "go_entries": 7038,

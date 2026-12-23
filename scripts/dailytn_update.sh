@@ -57,14 +57,32 @@ echo "$TAG $OUT"
 [ $rc -eq 0 ] || exit $rc
 
 # ---- stage 3: commit + push ------------------------------------------------
+# Rebase onto origin/main before pushing: the weekly bot also pushes to main,
+# and a bare push after it lands is rejected forever (12 commits silently
+# stranded 2026-12-21..23). Abort cleanly on conflict; never force.
+push_main() {
+  git fetch -q origin main || { echo "$TAG push: fetch failed"; return 1; }
+  if ! git merge-base --is-ancestor origin/main HEAD; then
+    git pull --rebase --autostash -q origin main || {
+      git rebase --abort 2>/dev/null
+      echo "$TAG push: rebase onto origin/main failed; commits kept locally"
+      return 1
+    }
+  fi
+  git push -q origin main
+}
 changed="$(git status --porcelain -- data/dailytn docs/daily state/dailytn-state.json 2>/dev/null)"
 if [ -n "$changed" ]; then
   git add data/dailytn docs/daily state/dailytn-state.json 2>/dev/null
   if ! git diff --cached --quiet 2>/dev/null; then
-    if git commit -q -m "Daily TN ($today): ${OUT#DTN_BUILD: }" && git push -q origin main 2>/dev/null; then
-      echo "$TAG committed + pushed"
+    if git commit -q -m "Daily TN ($today): ${OUT#DTN_BUILD: }"; then
+      if push_main; then
+        echo "$TAG committed + pushed"
+      else
+        echo "$TAG committed; PUSH FAILED (non-fatal)"
+      fi
     else
-      echo "$TAG commit/push failed (non-fatal)"
+      echo "$TAG commit failed (non-fatal)"
     fi
   fi
 fi

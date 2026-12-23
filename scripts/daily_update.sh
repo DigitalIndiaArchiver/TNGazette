@@ -34,6 +34,20 @@ trap cleanup EXIT INT TERM
 
 fail() { echo "DAILY_RESULT: failure reason=$1"; exit "${2:-1}"; }
 
+# Push main without clobbering the weekly bot's commits: rebase onto origin/main
+# first (the bot pushes to main too), abort cleanly on conflict, never force.
+push_main() {
+  git fetch -q origin main || { echo "push: fetch failed"; return 1; }
+  if ! git merge-base --is-ancestor origin/main HEAD; then
+    git pull --rebase --autostash -q origin main || {
+      git rebase --abort 2>/dev/null
+      echo "push: rebase onto origin/main failed; commits kept locally"
+      return 1
+    }
+  fi
+  git push -q origin main
+}
+
 echo "== 1. state: known URLs from canonical CSVs =="
 py - "$WORK/state.json" "$YEAR" <<'PYEOF'
 import json, sys
@@ -223,7 +237,7 @@ git diff --cached --stat | tail -3
 git commit -q -m "Daily update ($STAMP): +$N_PARTS parts, +$N_ISSUES issues, +$N_EXTRA extraordinary" \
   || fail "commit"
 if [ "$PUSH" = "1" ]; then
-  git push -q origin main || fail "push"
+  push_main || fail "push"
   echo "DAILY_RESULT: pushed parts=$N_PARTS issues=$N_ISSUES extra=$N_EXTRA pushed=1"
 else
   echo "DAILY_RESULT: staged parts=$N_PARTS issues=$N_ISSUES extra=$N_EXTRA pushed=0 (PUSH=0)"

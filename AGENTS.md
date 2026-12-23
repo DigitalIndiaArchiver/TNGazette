@@ -11,9 +11,9 @@ Hard-won facts only. README.md describes the product; this file is about not bre
 ## Commands
 
 ```bash
-venv/bin/python -m unittest discover -s tests          # all tests (stdlib unittest, no pytest)
-venv/bin/python -m unittest tests.test_archive_wayback.TestSelectPending.test_parse_years  # single test
-venv/bin/python -m py_compile *.py scripts/build_site.py
+.venv/bin/python -m unittest discover -s tests          # all tests (stdlib unittest; CI runs them via pytest)
+.venv/bin/python -m unittest tests.test_archive_wayback.TestSelectPending.test_parse_years  # single test
+.venv/bin/python -m py_compile *.py scripts/build_site.py
 python scraper.py init|stats|report|export-csv|import-csv
 python scraper.py scrape  --years 2023-2026 --mode live --type extraordinary
 python scraper.py check   --table extraordinary --concurrency 25 --no-wayback
@@ -21,8 +21,8 @@ python scripts/build_site.py --out _site --no-probe     # local Pages build; --n
 python archive_wayback.py --years 2023-2026 --limit 100 --delay 20
 ```
 
-- No lint/typecheck/formatter is configured. Don't invent gates; `py_compile` + unittests are the verification bar.
-- CI is Python 3.12; local `venv/` is 3.14 and works. Timestamps: use `gazette_db.now_iso()` (`datetime.utcnow()` is deprecated).
+- No lint/typecheck/formatter is configured. Don't invent gates; `py_compile` + tests are the verification bar.
+- Interpreter: the project `.venv` is Python 3.10.16 (requirements.txt); the Weekly Extract workflow (`main.yml`) also uses 3.10, while the Pages/refresh workflows use 3.12. Timestamps: use `gazette_db.now_iso()` (`datetime.utcnow()` is deprecated).
 
 ## Scraper quirks (all previously caused silent data bugs)
 
@@ -366,9 +366,10 @@ Still open:
   splitting it is a publishing decision, not a parser one.
 - Ordinary 2024/2025 remain unavailable (site window; Wayback archaeology is
   issue #16).
-- The weekly page's headings changed from "This week in the Gazette" to
-  "Gazette updates" as a side effect of the 2026-11-30 rewrite; check
-  whether that was intentional.
+
+Checked 2026-12-23: the weekly heading change was intentional, not a side
+effect. `scripts/build_weekly.py` uses "This week in the Gazette" only for the
+current week and "Gazette updates" for every archived week page.
 
 ## 2026-11-30 (later): 2024 extraordinary re-graded, interpreter repair
 

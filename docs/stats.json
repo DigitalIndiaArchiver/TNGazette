@@ -1,9 +1,9 @@
 {
   "generated_at": "2026-12-23",
   "totals": {
-    "gazette_parts": 8097,
-    "gazette_issues": 936,
-    "extraordinary": 14170,
+    "gazette_parts": 8098,
+    "gazette_issues": 937,
+    "extraordinary": 14172,
     "part_years": 19,
     "markdown_docs": 14060
   },
@@ -119,9 +119,9 @@
     },
     {
       "year": 2026,
-      "parts": 422,
+      "parts": 423,
       "first_date": "2026-01-07",
-      "last_date": "2026-12-16"
+      "last_date": "2026-12-23"
     }
   ],
   "issue_years": [
@@ -199,7 +199,7 @@
     },
     {
       "year": 2026,
-      "issues": 62
+      "issues": 63
     }
   ],
   "extraordinary_years": [
@@ -313,9 +313,9 @@
     },
     {
       "year": 2026,
-      "rows": 527,
+      "rows": 529,
       "first_date": "2026-01-02",
-      "last_date": "2026-12-18"
+      "last_date": "2026-12-22"
     }
   ],
   "years": [
@@ -555,9 +555,9 @@
     },
     {
       "year": 2026,
-      "parts": 422,
-      "issues": 62,
-      "extraordinary": 527,
+      "parts": 423,
+      "issues": 63,
+      "extraordinary": 529,
       "ordinary_md": 0,
       "extra_md": 497,
       "files": {

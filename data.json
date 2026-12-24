@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-24T06:17:29.586618+00:00",
+  "generated_at": "2026-12-24T10:58:02.346359+00:00",
   "repo": "DigitalIndiaArchiver/TNGazette",
   "branch": "main",
   "stats": {
@@ -487,6 +487,18 @@
       {
         "date": "2026-12-24",
         "author": "srikanthlogic",
+        "subject": "Daily TN (2026-12-24): new=2 go=0 whatsnew=2 tnpcb_ph=0 seco=0 circulars=0 gcc_cr=0 ",
+        "sha": " pending=513|27eaccfd"
+      },
+      {
+        "date": "2026-12-24",
+        "author": "srikanthlogic",
+        "subject": "Daily TN (2026-12-24): new=0 go=0 whatsnew=0 tnpcb_ph=0 seco=0 circulars=0 gcc_cr=0 ",
+        "sha": " pending=511|25f91101"
+      },
+      {
+        "date": "2026-12-24",
+        "author": "srikanthlogic",
         "subject": "Daily TN (2026-12-24): new=1 go=0 whatsnew=0 tnpcb_ph=1 seco=0 circulars=0 gcc_cr=0 ",
         "sha": " pending=511|b7ef7269"
       },
@@ -543,22 +555,10 @@
         "author": "srikanthlogic",
         "subject": "AGENTS.md: fix stale venv path and interpreter claims; note weekly heading checked as intentional",
         "sha": "02dcfa9f"
-      },
-      {
-        "date": "2026-12-23",
-        "author": "srikanthlogic",
-        "subject": "Push: rebase onto origin/main before pushing (bot also pushes to main); abort cleanly on conflict, never force",
-        "sha": "33419422"
-      },
-      {
-        "date": "2026-12-23",
-        "author": "srikanthlogic",
-        "subject": "Reconcile: regenerate CSV exports + site stats from merged DB (post-rebase 2026-12-23)",
-        "sha": "5f918723"
       }
     ],
     "contributors": {
-      "srikanthlogic": 333,
+      "srikanthlogic": 335,
       "Srikanth L": 54,
       "TNGazette Bot": 41,
       "github-actions[bot]": 14,
@@ -568,6 +568,39 @@
     }
   },
   "runs": [
+    {
+      "name": "Deploy GitHub Pages",
+      "status": "in_progress",
+      "conclusion": null,
+      "event": "push",
+      "branch": "main",
+      "created_at": "2026-12-24T10:56:52Z",
+      "duration_min": 0.3,
+      "html_url": "https://github.com/DigitalIndiaArchiver/TNGazette/actions/runs/51570318288",
+      "run_number": 25
+    },
+    {
+      "name": "Datasette check",
+      "status": "completed",
+      "conclusion": "success",
+      "event": "push",
+      "branch": "main",
+      "created_at": "2026-12-24T10:56:52Z",
+      "duration_min": 0.9,
+      "html_url": "https://github.com/DigitalIndiaArchiver/TNGazette/actions/runs/51570318162",
+      "run_number": 48
+    },
+    {
+      "name": "pages build and deployment",
+      "status": "completed",
+      "conclusion": "success",
+      "event": "dynamic",
+      "branch": "gh-pages",
+      "created_at": "2026-12-24T06:17:36Z",
+      "duration_min": 1.0,
+      "html_url": "https://github.com/DigitalIndiaArchiver/TNGazette/actions/runs/51525210127",
+      "run_number": 180
+    },
     {
       "name": "Datasette check",
       "status": "completed",
@@ -581,12 +614,12 @@
     },
     {
       "name": "Deploy GitHub Pages",
-      "status": "in_progress",
-      "conclusion": null,
+      "status": "completed",
+      "conclusion": "success",
       "event": "push",
       "branch": "main",
       "created_at": "2026-12-24T06:16:35Z",
-      "duration_min": 0.1,
+      "duration_min": 1.1,
       "html_url": "https://github.com/DigitalIndiaArchiver/TNGazette/actions/runs/51525058557",
       "run_number": 24
     },
@@ -864,39 +897,6 @@
       "duration_min": 0.9,
       "html_url": "https://github.com/DigitalIndiaArchiver/TNGazette/actions/runs/50789427340",
       "run_number": 171
-    },
-    {
-      "name": "Datasette check",
-      "status": "completed",
-      "conclusion": "success",
-      "event": "push",
-      "branch": "main",
-      "created_at": "2026-12-21T11:20:07Z",
-      "duration_min": 0.6,
-      "html_url": "https://github.com/DigitalIndiaArchiver/TNGazette/actions/runs/50789215759",
-      "run_number": 40
-    },
-    {
-      "name": "Deploy GitHub Pages",
-      "status": "completed",
-      "conclusion": "success",
-      "event": "push",
-      "branch": "main",
-      "created_at": "2026-12-21T11:20:07Z",
-      "duration_min": 1.2,
-      "html_url": "https://github.com/DigitalIndiaArchiver/TNGazette/actions/runs/50789215663",
-      "run_number": 15
-    },
-    {
-      "name": "pages build and deployment",
-      "status": "completed",
-      "conclusion": "success",
-      "event": "dynamic",
-      "branch": "gh-pages",
-      "created_at": "2026-12-21T10:11:39Z",
-      "duration_min": 0.6,
-      "html_url": "https://github.com/DigitalIndiaArchiver/TNGazette/actions/runs/50777604495",
-      "run_number": 170
     }
   ],
   "artifacts": [
@@ -1067,7 +1067,7 @@
   ],
   "catalog": {
     "schema_version": 1,
-    "generated_at": "2026-12-24T06:17:28.535107+00:00",
+    "generated_at": "2026-12-24T10:58:01.312171+00:00",
     "db_sha256": "b4f02e05a9a3767ca44ae8571578e33a48a17e0c01aebfee8d2f9efdcb313075",
     "totals": {
       "entries": 26542,
@@ -1298,7 +1298,7 @@
   },
   "go_index": {
     "schema_version": 1,
-    "generated_at": "2026-12-24T06:17:29.385474+00:00",
+    "generated_at": "2026-12-24T10:58:02.144819+00:00",
     "db_sha256": "b4f02e05a9a3767ca44ae8571578e33a48a17e0c01aebfee8d2f9efdcb313075",
     "totals": {
       "go_entries": 7038,

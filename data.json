@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-23T14:20:40.986843+00:00",
+  "generated_at": "2026-12-24T06:17:29.586618+00:00",
   "repo": "DigitalIndiaArchiver/TNGazette",
   "branch": "main",
   "stats": {
@@ -485,6 +485,30 @@
     ],
     "recent_commits": [
       {
+        "date": "2026-12-24",
+        "author": "srikanthlogic",
+        "subject": "Daily TN (2026-12-24): new=1 go=0 whatsnew=0 tnpcb_ph=1 seco=0 circulars=0 gcc_cr=0 ",
+        "sha": " pending=511|b7ef7269"
+      },
+      {
+        "date": "2026-12-24",
+        "author": "srikanthlogic",
+        "subject": "Daily TN (2026-12-24): new=0 go=0 whatsnew=0 tnpcb_ph=0 seco=0 circulars=0 gcc_cr=0 ",
+        "sha": " pending=510|6edee934"
+      },
+      {
+        "date": "2026-12-23",
+        "author": "srikanthlogic",
+        "subject": "Daily update (2026-12-23T22:28:46Z): +0 parts, +0 issues, +0 extraordinary",
+        "sha": "0a0c955b"
+      },
+      {
+        "date": "2026-12-23",
+        "author": "srikanthlogic",
+        "subject": "Daily TN (2026-12-23): new=0 go=0 whatsnew=0 tnpcb_ph=0 seco=0 circulars=0 gcc_cr=0 ",
+        "sha": " pending=510|84b3fed8"
+      },
+      {
         "date": "2026-12-23",
         "author": "srikanthlogic",
         "subject": "Daily TN (2026-12-23): new=4 go=2 whatsnew=2 tnpcb_ph=0 seco=0 circulars=0 gcc_cr=0 ",
@@ -531,34 +555,10 @@
         "author": "srikanthlogic",
         "subject": "Reconcile: regenerate CSV exports + site stats from merged DB (post-rebase 2026-12-23)",
         "sha": "5f918723"
-      },
-      {
-        "date": "2026-12-23",
-        "author": "srikanthlogic",
-        "subject": "Daily TN (2026-12-23): new=0 go=0 whatsnew=0 tnpcb_ph=0 seco=0 circulars=0 gcc_cr=0 ",
-        "sha": " pending=501|820bb04a"
-      },
-      {
-        "date": "2026-12-23",
-        "author": "srikanthlogic",
-        "subject": "Daily TN (2026-12-23): new=1 go=1 whatsnew=0 tnpcb_ph=0 seco=0 circulars=0 gcc_cr=0 ",
-        "sha": " pending=501|9a0f6376"
-      },
-      {
-        "date": "2026-12-23",
-        "author": "srikanthlogic",
-        "subject": "Daily TN (2026-12-23): new=2 go=0 whatsnew=2 tnpcb_ph=0 seco=0 circulars=0 gcc_cr=0 ",
-        "sha": " pending=500|29c8f13e"
-      },
-      {
-        "date": "2026-12-23",
-        "author": "srikanthlogic",
-        "subject": "Daily TN (2026-12-23): new=2 go=0 whatsnew=2 tnpcb_ph=0 seco=0 circulars=0 gcc_cr=0 ",
-        "sha": " pending=498|5ae51200"
       }
     ],
     "contributors": {
-      "srikanthlogic": 329,
+      "srikanthlogic": 333,
       "Srikanth L": 54,
       "TNGazette Bot": 41,
       "github-actions[bot]": 14,
@@ -568,6 +568,39 @@
     }
   },
   "runs": [
+    {
+      "name": "Datasette check",
+      "status": "completed",
+      "conclusion": "success",
+      "event": "push",
+      "branch": "main",
+      "created_at": "2026-12-24T06:16:35Z",
+      "duration_min": 0.8,
+      "html_url": "https://github.com/DigitalIndiaArchiver/TNGazette/actions/runs/51525058648",
+      "run_number": 47
+    },
+    {
+      "name": "Deploy GitHub Pages",
+      "status": "in_progress",
+      "conclusion": null,
+      "event": "push",
+      "branch": "main",
+      "created_at": "2026-12-24T06:16:35Z",
+      "duration_min": 0.1,
+      "html_url": "https://github.com/DigitalIndiaArchiver/TNGazette/actions/runs/51525058557",
+      "run_number": 24
+    },
+    {
+      "name": "pages build and deployment",
+      "status": "completed",
+      "conclusion": "success",
+      "event": "dynamic",
+      "branch": "gh-pages",
+      "created_at": "2026-12-23T14:20:47Z",
+      "duration_min": 0.8,
+      "html_url": "https://github.com/DigitalIndiaArchiver/TNGazette/actions/runs/51354577836",
+      "run_number": 179
+    },
     {
       "name": "pages build and deployment",
       "status": "completed",
@@ -581,12 +614,12 @@
     },
     {
       "name": "Deploy GitHub Pages",
-      "status": "in_progress",
-      "conclusion": null,
+      "status": "completed",
+      "conclusion": "success",
       "event": "push",
       "branch": "main",
       "created_at": "2026-12-23T14:19:08Z",
-      "duration_min": 0.7,
+      "duration_min": 1.7,
       "html_url": "https://github.com/DigitalIndiaArchiver/TNGazette/actions/runs/51354230821",
       "run_number": 23
     },
@@ -864,39 +897,6 @@
       "duration_min": 0.6,
       "html_url": "https://github.com/DigitalIndiaArchiver/TNGazette/actions/runs/50777604495",
       "run_number": 170
-    },
-    {
-      "name": "Deploy GitHub Pages",
-      "status": "completed",
-      "conclusion": "success",
-      "event": "push",
-      "branch": "main",
-      "created_at": "2026-12-21T10:10:36Z",
-      "duration_min": 1.1,
-      "html_url": "https://github.com/DigitalIndiaArchiver/TNGazette/actions/runs/50777420394",
-      "run_number": 14
-    },
-    {
-      "name": "Datasette check",
-      "status": "completed",
-      "conclusion": "success",
-      "event": "push",
-      "branch": "main",
-      "created_at": "2026-12-21T10:10:36Z",
-      "duration_min": 0.6,
-      "html_url": "https://github.com/DigitalIndiaArchiver/TNGazette/actions/runs/50777420361",
-      "run_number": 39
-    },
-    {
-      "name": "pages build and deployment",
-      "status": "completed",
-      "conclusion": "success",
-      "event": "dynamic",
-      "branch": "gh-pages",
-      "created_at": "2026-12-21T08:58:45Z",
-      "duration_min": 0.7,
-      "html_url": "https://github.com/DigitalIndiaArchiver/TNGazette/actions/runs/50765095591",
-      "run_number": 169
     }
   ],
   "artifacts": [
@@ -1067,7 +1067,7 @@
   ],
   "catalog": {
     "schema_version": 1,
-    "generated_at": "2026-12-23T14:20:39.948707+00:00",
+    "generated_at": "2026-12-24T06:17:28.535107+00:00",
     "db_sha256": "b4f02e05a9a3767ca44ae8571578e33a48a17e0c01aebfee8d2f9efdcb313075",
     "totals": {
       "entries": 26542,
@@ -1298,7 +1298,7 @@
   },
   "go_index": {
     "schema_version": 1,
-    "generated_at": "2026-12-23T14:20:40.785206+00:00",
+    "generated_at": "2026-12-24T06:17:29.385474+00:00",
     "db_sha256": "b4f02e05a9a3767ca44ae8571578e33a48a17e0c01aebfee8d2f9efdcb313075",
     "totals": {
       "go_entries": 7038,

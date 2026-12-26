@@ -21,6 +21,7 @@ Usage:
 
 import argparse
 import csv
+import io
 import json
 import os
 import re
@@ -933,6 +934,17 @@ def generate_report(fmt: str = "text") -> str:
 
     if fmt == "json":
         return json.dumps(stats, indent=2)
+
+    if fmt == "csv":
+        output = io.StringIO()
+        writer = csv.writer(output, lineterminator="\n")
+        writer.writerow(["table", "total", "live", "deleted_404", "unchecked"])
+        for table in ("extraordinary", "gazettes"):
+            writer.writerow([table, stats[f"{table}_total"], stats[f"{table}_live"],
+                             stats[f"{table}_404"], stats[f"{table}_unchecked"]])
+        # Issue records have no HTTP status breakdown. Blank is distinct from zero.
+        writer.writerow(["gazette_issues", stats["gazette_issues_total"], "", "", ""])
+        return output.getvalue().rstrip("\n")
 
     lines = []
     lines.append("=" * 60)

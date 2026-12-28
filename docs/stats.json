@@ -3,7 +3,7 @@
   "totals": {
     "gazette_parts": 8100,
     "gazette_issues": 937,
-    "extraordinary": 14172,
+    "extraordinary": 14174,
     "part_years": 19,
     "markdown_docs": 14060
   },
@@ -313,7 +313,7 @@
     },
     {
       "year": 2026,
-      "rows": 529,
+      "rows": 531,
       "first_date": "2026-01-02",
       "last_date": "2026-12-22"
     }
@@ -557,7 +557,7 @@
       "year": 2026,
       "parts": 425,
       "issues": 63,
-      "extraordinary": 529,
+      "extraordinary": 531,
       "ordinary_md": 0,
       "extra_md": 497,
       "files": {

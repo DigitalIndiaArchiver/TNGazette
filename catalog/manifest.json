@@ -1,20 +1,20 @@
 {
   "catalog_jsonl_gz": {
-    "bytes": 2543702,
+    "bytes": 2545715,
     "file": "artifacts/catalog.jsonl.gz",
-    "sha256": "06260a99b755be322a4219bf6c0c6bf8e60a3058cab9b90e7e322c887d66cfef",
-    "uncompressed_bytes": 21340595
+    "sha256": "7862d42d32409b3277ad6167151cde340db87a584ece3dd921f285793230510e",
+    "uncompressed_bytes": 21353818
   },
-  "db_sha256": "b4f02e05a9a3767ca44ae8571578e33a48a17e0c01aebfee8d2f9efdcb313075",
-  "generated_at": "2026-12-28T10:43:37.338696+00:00",
+  "db_sha256": "d63213a4350ef07b84d6cca3c5f51330c1e98d2691bca101e575b62b28aab36b",
+  "generated_at": "2026-12-28T16:48:52.634690+00:00",
   "notes": "One row per notification/entry; never dedupe by URL. Gazette subject is a content excerpt. reachable = live (HTTP 200) or Wayback-backed. No PDF text is included — links + metadata only.",
   "schema_version": 1,
   "totals": {
-    "distinct_pdfs": 22637,
-    "entries": 26542,
-    "extraordinary": 18212,
-    "gazettes": 8330,
-    "reachable": 26359,
+    "distinct_pdfs": 22648,
+    "entries": 26553,
+    "extraordinary": 18216,
+    "gazettes": 8337,
+    "reachable": 26370,
     "unreachable": 183
   },
   "years": {
@@ -184,25 +184,25 @@
       "unreachable": 26
     },
     "2023": {
-      "bytes": 1114037,
+      "bytes": 1116339,
       "distinct_pdfs": 1142,
       "entries": 1405,
       "extraordinary": 800,
       "file": "catalog/2023.json",
       "gazettes": 605,
       "reachable": 1335,
-      "sha256": "3644bbba852f6d3ae1ccce5ae0479ec868fcb3cdfd401bf2a548cd331ac859aa",
+      "sha256": "81b7f24369ba3494fb7e99787c9843b7b35d040e51cd60cb2b818d6aef52c9a9",
       "unreachable": 70
     },
     "2024": {
-      "bytes": 743418,
+      "bytes": 745201,
       "distinct_pdfs": 855,
       "entries": 926,
       "extraordinary": 506,
       "file": "catalog/2024.json",
       "gazettes": 420,
       "reachable": 925,
-      "sha256": "58c43fe156eeec11163eaa63b5fdeb597fc0a10d8629c67e6dc99589e194a955",
+      "sha256": "e39c62ce36973f5b4246345b8d6dc5ca2fe9fbb12d012025e0c900578758af0b",
       "unreachable": 1
     },
     "2025": {
@@ -217,14 +217,14 @@
       "unreachable": 0
     },
     "2026": {
-      "bytes": 804901,
-      "distinct_pdfs": 945,
-      "entries": 948,
-      "extraordinary": 528,
+      "bytes": 814039,
+      "distinct_pdfs": 956,
+      "entries": 959,
+      "extraordinary": 532,
       "file": "catalog/2026.json",
-      "gazettes": 420,
-      "reachable": 948,
-      "sha256": "1c617af76b6f07cefa0371e79466fe7519f20753ea0357cad1529a7c253cf2b5",
+      "gazettes": 427,
+      "reachable": 959,
+      "sha256": "3ea785b04bb4131968383e678d3c277672cc8d787a42f38f9fe6344f2b30a68b",
       "unreachable": 0
     }
   }

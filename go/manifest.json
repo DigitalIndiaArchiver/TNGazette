@@ -1,17 +1,17 @@
 {
-  "bytes": 5337809,
-  "db_sha256": "b4f02e05a9a3767ca44ae8571578e33a48a17e0c01aebfee8d2f9efdcb313075",
+  "bytes": 5339721,
+  "db_sha256": "d63213a4350ef07b84d6cca3c5f51330c1e98d2691bca101e575b62b28aab36b",
   "file": "go/index.json",
-  "generated_at": "2026-12-28T10:43:38.286507+00:00",
+  "generated_at": "2026-12-28T16:48:53.361887+00:00",
   "notes": "G.O.s published in the gazette, parsed from notification references. Not a complete tn.gov.in G.O. archive. Always verify in the linked PDF.",
   "schema_version": 1,
-  "sha256": "530427e7af16ef0ef418c48a1a06f96546f0935ff58f2afd8b45525493bb2ca5",
+  "sha256": "b2b4c8888d70ba6997d05b53c33e96dae4b08fe7c17e88ff7bfe1e4f592ef2e6",
   "totals": {
-    "go_entries": 7038,
+    "go_entries": 7040,
     "parse_rate": 0.9844,
-    "references": 7262,
-    "rows_parsed": 6932,
-    "rows_scanned": 7042
+    "references": 7264,
+    "rows_parsed": 6934,
+    "rows_scanned": 7044
   },
   "years": {
     "2000": 1,
@@ -33,6 +33,6 @@
     "2023": 270,
     "2024": 214,
     "2025": 750,
-    "2026": 337
+    "2026": 339
   }
 }

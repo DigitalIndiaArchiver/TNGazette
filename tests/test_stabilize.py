@@ -77,6 +77,33 @@ class TmpDbTestCase(unittest.TestCase):
 
 
 class TestDbAndExport(TmpDbTestCase):
+    def test_import_matches_parts_by_issue_date(self):
+        # Two editions of the same issue can share a part and PDF URL.
+        (gazette_db.DATA_DIR / "GazatteIssues.csv").write_text(
+            "Issue No and Date,Particulars,URL\n"
+            "13 - dt. 02-04-2025,Second,https://x/second\n"
+            "13 - dt. 01-04-2025,First,https://x/first\n",
+            encoding="utf-8",
+        )
+        (gazette_db.DATA_DIR / "Gazattes.csv").write_text(
+            "Date,Issue,Part,Content,URL\n"
+            "2025-04-01,13,Part I,First,https://x/13.pdf\n"
+            "2025-04-02,13,Part I,Second,https://x/13.pdf\n",
+            encoding="utf-8",
+        )
+
+        gazette_db.import_csvs(self.db)
+        gazette_db.import_csvs(self.db)
+        conn = sqlite3.connect(self.db)
+        try:
+            rows = conn.execute(
+                "SELECT g.issue_date, i.issue_date FROM gazettes g "
+                "LEFT JOIN gazette_issues i ON i.id = g.issue_id ORDER BY g.issue_date"
+            ).fetchall()
+        finally:
+            conn.close()
+        self.assertEqual(rows, [("2025-04-01", "2025-04-01"), ("2025-04-02", "2025-04-02")])
+
     def test_export_writes_all_three_csvs(self):
         conn = gazette_db.get_db(self.db)
         conn.execute("INSERT INTO extraordinary (issue_no,issue_date,gazette_number,category,uid,url) "

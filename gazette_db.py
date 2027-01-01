@@ -422,10 +422,10 @@ def import_csvs(db_path: Optional[str] = None):
                     year_str = issue_date[:4] if len(issue_date) >= 4 else "2008"
                     year = int(year_str)
 
-                    # Find the issue_id
+                    # The same issue number can appear on multiple dates in a year.
                     cur.execute(
-                        "SELECT id FROM gazette_issues WHERE year = ? AND issue_no = ?",
-                        (year, issue_no)
+                        "SELECT id FROM gazette_issues WHERE year = ? AND issue_no = ? AND issue_date = ?",
+                        (year, issue_no, issue_date)
                     )
                     issue_row = cur.fetchone()
                     issue_id = issue_row["id"] if issue_row else None

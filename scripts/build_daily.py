@@ -169,8 +169,8 @@ def page_shell(title, body, rel_root="../"):
 """
 
 
-def build_day_page(day, by_source, counts, is_init=False):
-    total = sum(counts.values())
+def build_day_page(day, by_source, is_init=False):
+    total = source_count = 0
     secs = []
     if is_init:
         secs.append(
@@ -181,10 +181,13 @@ def build_day_page(day, by_source, counts, is_init=False):
         rows = by_source.get(src, [])
         if not rows:
             continue
+        total += len(rows)
+        source_count += 1
         items = "\n".join(f"  <li>{item_line(src, r)}</li>" for r in rows)
         secs.append(f"<h3>{esc(SOURCES[src])} ({len(rows)})</h3>\n<ul>\n{items}\n</ul>")
+    label = "document(s)" if is_init else "new document(s)"
     head = (f"<h2>Daily TN — {day.strftime('%d %B %Y')}</h2>\n"
-            f"<p>{total} new document(s) across {sum(1 for c in counts.values() if c)} source(s). "
+            f"<p>{total} {label} across {source_count} source(s). "
             f"Digest channel: <a href=\"https://t.me/tngazette_alerts\">@tngazette_alerts</a>.</p>")
     return page_shell(f"Daily TN {day.isoformat()}", head + "\n".join(secs))
 
@@ -316,12 +319,12 @@ def main():
         day_page_rows = (new_by_source if any(new_by_source.values())
                          else {s: pend[s] for s in ORDER if pend[s]})
     (DAILY_DOCS / f"{today_s}.html").write_text(
-        build_day_page(today, day_page_rows, counts, is_init=args.init),
+        build_day_page(today, day_page_rows, is_init=args.init),
         encoding="utf-8")
 
-    # index: walk all dated pages
+    # Each dated page emits one <li> per document, including pending rows.
     days = sorted(
-        ((date.fromisoformat(p.stem), None)
+        ((date.fromisoformat(p.stem), p.read_text(encoding="utf-8").count("<li>"))
          for p in DAILY_DOCS.glob("????-??-??.html")),
         reverse=True)
     (DAILY_DOCS / "index.html").write_text(
